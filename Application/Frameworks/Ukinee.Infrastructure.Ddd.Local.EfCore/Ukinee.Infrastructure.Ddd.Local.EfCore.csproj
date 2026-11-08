@@ -15,6 +15,7 @@
     <ItemGroup>
       <ProjectReference Include="..\Ukinee.DbAccess\Ukinee.DbAccess.csproj" />
       <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Common\Ukinee.Infrastructure.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.External.Api\Ukinee.Infrastructure.Ddd.External.Api.csproj" />
       <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Synchronization\Ukinee.Infrastructure.Ddd.Synchronization.csproj" />
     </ItemGroup>
 

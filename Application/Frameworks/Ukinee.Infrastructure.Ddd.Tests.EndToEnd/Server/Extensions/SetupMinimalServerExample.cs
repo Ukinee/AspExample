@@ -20,7 +20,6 @@ using Ukinee.Infrastructure.Ddd.DependencyInjection.DependenciesStartup;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.ApiServer;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
 using Ukinee.Infrastructure.Ddd.Local.EfCore.Postgres.DependencyInjection;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
 using Ukinee.Infrastructure.Ddd.Local.MediatR;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
@@ -78,6 +77,7 @@ public static class SetupMinimalServerExample
                 .LocalContexts.AddHardDeletionDatabaseContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.Register(dddConfigurator => dddConfigurator
                         .SetAccessPolicy(announcementPolicy)
+                        .WithVersioningFeature()
                         .AddCreateUseCase<CreateAnnouncementRequest, AnnouncementFactory>()
                         .AddUpdateUseCase<UpdateAnnouncementContentsRequest, AnnouncementFactory>()
                     )

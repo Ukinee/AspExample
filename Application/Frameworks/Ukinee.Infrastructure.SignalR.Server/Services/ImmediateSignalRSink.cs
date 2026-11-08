@@ -32,8 +32,8 @@ where THub : Hub
         var method = SignalRMethodNamesUtils.Removed<TEntity>();
 
         var groupsMap = entities.ToLookupMany(
-            identifier => routeResolver.GetGroupsForEntities(identifier, EntityEventType.Removed),
-            identifier => identifier
+            entity => routeResolver.GetGroupsForEntities(entity, EntityEventType.Removed),
+            entity => entity
         );
 
         var sendTasks = groupsMap.Select(grouping => hub.Clients.Group(grouping.Key).SendAsync(method, grouping.ToList()));

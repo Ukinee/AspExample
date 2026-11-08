@@ -7,13 +7,16 @@ using Ukinee.Infrastructure.Ddd.Common.LocalCache.Options;
 
 namespace Ukinee.Infrastructure.Ddd.Common.LocalCache.Implementations;
 
-public class VersionedEntityCache<TIdentifier, TEntity>(IOptions<CachingOptions> options, TimeProvider timeProvider) : IEntityCache<TIdentifier, TEntity>
+public class VersionedEntityCache<TIdentifier, TEntity>(IOptions<CachingOptions> options, TimeProvider timeProvider) : IVersionedEntityCache<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : struct
 {
     private readonly record struct Entry(TEntity? Entity, DateTimeOffset ExpiresAt);
 
     private readonly ConcurrentDictionary<TIdentifier, Entry> _entries = new ConcurrentDictionary<TIdentifier, Entry>();
+
+    public SyncCursor LastKnownCursor { get; private set; }
+
 
     public CacheLookupResult<TEntity> Lookup(TIdentifier id)
     {
@@ -34,8 +37,11 @@ where TIdentifier : struct
 
     public void Upsert(TEntity entity)
     {
-        if (ShouldUpdateEntry(entity))
-            SetEntry(entity.Identifier, entity);
+        if (!ShouldUpdateEntry(entity))
+            return;
+
+        SetEntry(entity.Identifier, entity);
+        LastKnownCursor = Math.Max(LastKnownCursor, entity.GlobalVersion);
     }
 
     public void Upsert(IEnumerable<TEntity> entities)
@@ -43,8 +49,13 @@ where TIdentifier : struct
         var expiresAt = GetExpiration();
 
         foreach (var entity in entities)
-            if (ShouldUpdateEntry(entity))
-                SetEntry(entity.Identifier, entity, expiresAt);
+        {
+            if (!ShouldUpdateEntry(entity))
+                continue;
+
+            SetEntry(entity.Identifier, entity, expiresAt);
+            LastKnownCursor = Math.Max(LastKnownCursor, entity.GlobalVersion);
+        }
     }
 
     public void MarkNotExists(TIdentifier id)
@@ -75,13 +86,16 @@ where TIdentifier : struct
     {
         var now = timeProvider.GetUtcNow();
 
-        foreach ((var key, var entry) in _entries)
-            if (entry.ExpiresAt <= now)
-                _entries.TryRemove(key, out _);
+        foreach (var pair in _entries)
+            if (pair.Value.ExpiresAt <= now)
+                _entries.TryRemove(pair);
     }
 
     public void Clear() =>
         _entries.Clear();
+
+    public void UpdateCursor(SyncCursor version) =>
+        LastKnownCursor = version;
 
     private DateTimeOffset GetExpiration() =>
         timeProvider.GetUtcNow() + options.Value.CacheDuration;
@@ -97,8 +111,10 @@ where TIdentifier : struct
         return entry.Entity.GlobalVersion < entity.GlobalVersion;
     }
 
-    private void SetEntry(TIdentifier identifier, TEntity? entity, DateTimeOffset expiresAt) =>
+    private void SetEntry(TIdentifier identifier, TEntity? entity, DateTimeOffset expiresAt)
+    {
         _entries[identifier] = new Entry(entity, expiresAt);
+    }
 
     private void SetEntry(TIdentifier identifier, TEntity? entity)
     {

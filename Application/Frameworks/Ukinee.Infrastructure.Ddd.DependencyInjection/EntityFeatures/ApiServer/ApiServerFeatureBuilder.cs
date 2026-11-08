@@ -9,6 +9,7 @@ using Ukinee.Infrastructure.Ddd.Common.Authorization.Domain;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
 using Ukinee.Infrastructure.Ddd.External.Api.Domain;
+using Ukinee.Infrastructure.Ddd.External.Api.GatewayServices;
 using Ukinee.Infrastructure.Ddd.External.Api.Utils;
 using Ukinee.Users.Common.ValueObjects;
 using Ukinee.Users.Domain.Contracts;
@@ -534,6 +535,13 @@ where TEntity : class, IEntity<TIdentifier>
                 builder?.Invoke(endpoint);
             }
         );
+
+        return this;
+    }
+
+    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddCustomEndpoint(Action<RouteGroupBuilder,ApiServerDefinition> endpoint)
+    {
+        Feature.AddEndpoint(endpoint);
 
         return this;
     }

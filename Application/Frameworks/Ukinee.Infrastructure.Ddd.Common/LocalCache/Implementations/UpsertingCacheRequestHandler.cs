@@ -1,6 +1,5 @@
 ﻿using MediatR;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.LocalCache.Domain;
 
@@ -10,7 +9,7 @@ public class UpsertingCacheRequestHandler<TIdentifier, TEntity>(IEntityCache<TId
     IRequestHandler<UpsertCachedEntitiesCommand<TIdentifier, TEntity>>,
     IRequestHandler<InvalidateCacheCommand<TIdentifier, TEntity>>,
     IRequestHandler<RemoveCachedEntitiesCommand<TIdentifier, TEntity>>
-where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 {
     public async Task Handle(UpsertCachedEntitiesCommand<TIdentifier, TEntity> request, CancellationToken cancellationToken)

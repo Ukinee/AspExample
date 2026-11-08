@@ -1,4 +1,5 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Infrastructure.Ddd.External.Api.Domain.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.External.Api.Utils;
 
@@ -35,6 +36,12 @@ public static class RelationalPathUtils
     where TEntity : IEntity
     {
         return $"{typeof(TEntity).Name}";
+    }
+    
+    public static string Sync<TEntity>(string template)
+    where TEntity : IEntity
+    {
+        return $"{typeof(TEntity).Name}/sync/{template}";
     }
 
     public static string Create<TEntity, TPayload>()

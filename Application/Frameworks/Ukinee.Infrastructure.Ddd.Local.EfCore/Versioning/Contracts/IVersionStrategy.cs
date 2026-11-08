@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
 
-namespace Ukinee.Infrastructure.Ddd.Local.EfCore.Contracts;
+namespace Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Contracts;
 
 public interface IVersionStrategy<TTag>
 {

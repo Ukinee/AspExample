@@ -9,7 +9,6 @@ using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.External;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.SignalRClient;
 using Ukinee.Infrastructure.Ddd.External.Api.Services;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
@@ -60,11 +59,12 @@ public static class SetupClientExtensions
                         .AddUpdateUseCase<UpdateAnnouncementContentsRequest>()
                     )
                     .SignalRClient.Register<THub, AnnouncementSignalRRequest, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
+                        .SetInvalidatingCacheHandlers()
                     )
                 )
                 .ApiClientContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                     .Ddd.Register<BorderResponse>(dddConfigurator => dddConfigurator
-                        .WithVersionedCaching()
+                        .WithVersionedCachingAndResync()
                         .WithMapper<BorderMapService>()
                         .AddCreateUseCase<CreateBorderRequest>()
                         .AddUpdateUseCase<UpdateBorderRequest>()

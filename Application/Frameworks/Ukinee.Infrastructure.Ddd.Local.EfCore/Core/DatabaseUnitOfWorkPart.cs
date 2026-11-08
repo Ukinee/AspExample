@@ -1,9 +1,7 @@
-﻿using System.Data.Entity;
-using Microsoft.EntityFrameworkCore.Storage;
+﻿using Microsoft.EntityFrameworkCore.Storage;
 using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
 
-namespace Ukinee.Infrastructure.Ddd.Local.EfCore.UnitOfWork;
+namespace Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
 
 public class DatabaseUnitOfWorkPart<TTag>(IDbContextTransaction transaction, TaggedDbContext<TTag> context, Type ownerType) : IUnitOfWorkPart
 {
@@ -23,7 +21,6 @@ public class DatabaseUnitOfWorkPart<TTag>(IDbContextTransaction transaction, Tag
     public async ValueTask CommitAsync(CancellationToken cancellationToken)
     {
         await transaction.CommitAsync(cancellationToken);
-
     }
 
     public async ValueTask RollbackAsync(CancellationToken cancellationToken)

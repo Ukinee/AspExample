@@ -22,7 +22,7 @@ where TEntity : IEntity<TIdentifier>
 
         await foreach (var response in responseStream)
         {
-            yield return await mapService.Map(response);
+            yield return await mapService.Map(response, cancellationToken);
         }
     }
 }

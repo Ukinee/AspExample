@@ -4,7 +4,7 @@ using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.UseCases;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.Core;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.Common;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Repositories;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
 using Ukinee.Infrastructure.Ddd.Local.InMemory.Repositories;
 using Ukinee.Infrastructure.Ddd.Local.InMemory.Repositories.Transacted;
 using Ukinee.Infrastructure.Ddd.Local.UseCases;
@@ -31,7 +31,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity> RegisterAsInMemoryState(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>, TrackedDddBuilder<TTag, TIdentifier, TEntity>> dddConfigurator
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>> dddConfigurator
     )
     {
         var serviceLifetime = ServiceLifetime.Scoped;
@@ -51,16 +52,22 @@ where TEntity : class, IEntity<TIdentifier>
 
         builder.SetEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>(serviceLifetime, throwOnTransaction);
 
-        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity>(builder, serviceLifetime, throwOnTransaction);
+        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>(
+            definition,
+            builder,
+            serviceLifetime,
+            throwOnTransaction
+        );
 
         dddConfigurator?.Invoke(tackedBuilder);
         definition.Features.Add(tackedBuilder.Feature);
 
         return definition;
     }
-    
+
     public ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity> RegisterAsTransactedInMemoryState(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>, TrackedDddBuilder<TTag, TIdentifier, TEntity>> dddConfigurator
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>> dddConfigurator
     )
     {
         var serviceLifetime = ServiceLifetime.Scoped;
@@ -68,7 +75,7 @@ where TEntity : class, IEntity<TIdentifier>
 
         var feature = DddFeature<TIdentifier, TEntity>.Empty;
         var builder = new DddBuilder<TTag, TIdentifier, TEntity>(feature);
-        
+
         var store = ServiceDescriptor.Singleton<InMemoryStore<TIdentifier, TEntity>, InMemoryStore<TIdentifier, TEntity>>();
 
         builder.SetRepository<TransactedInMemoryRepository<TTag, TIdentifier, TEntity>>(ServiceLifetime.Scoped, store);
@@ -82,7 +89,12 @@ where TEntity : class, IEntity<TIdentifier>
 
         builder.SetEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>(serviceLifetime, throwOnTransaction);
 
-        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity>(builder, serviceLifetime, throwOnTransaction);
+        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>(
+            definition,
+            builder,
+            serviceLifetime,
+            throwOnTransaction
+        );
 
         dddConfigurator?.Invoke(tackedBuilder);
         definition.Features.Add(tackedBuilder.Feature);
@@ -91,7 +103,8 @@ where TEntity : class, IEntity<TIdentifier>
     }
 
     public ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity> RegisterWithLocalStaticDataSource<TWeight, TDataSource>(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>, TrackedDddBuilder<TTag, TIdentifier, TEntity>> dddConfigurator
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>> dddConfigurator
     )
     where TWeight : ISynchronizationOrderByPriority, allows ref struct
     where TDataSource : class, ISynchronizationDataSource<TEntity>
@@ -105,7 +118,12 @@ where TEntity : class, IEntity<TIdentifier>
         builder.SetRepository<InMemoryRepository<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
         ProxyHelper.RegisterTrackedReaders(builder, serviceLifetime);
 
-        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity>(builder, serviceLifetime, throwOnTransaction);
+        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.InMemoryEntityDefinition<TIdentifier, TEntity>>(
+            definition,
+            builder,
+            serviceLifetime,
+            throwOnTransaction
+        );
 
         dddConfigurator?.Invoke(tackedBuilder);
         definition.Features.Add(tackedBuilder.Feature);
@@ -121,7 +139,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public ModuleDefinition<TTag>.HardDeletionDatabaseEntityDefinition<TIdentifier, TEntity> Register(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>, TrackedDddBuilder<TTag, TIdentifier, TEntity>> dddConfigurator
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.HardDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.HardDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>> dddConfigurator
     )
     {
         var serviceLifetime = ServiceLifetime.Scoped;
@@ -138,9 +157,16 @@ where TEntity : class, IEntity<TIdentifier>
             throwOnTransaction
         );
 
+        builder.Feature.Extensions.Add(sc => sc.AddSingleton<IEntityDatabaseFeature<TTag>, EntityDatabaseFeature<TIdentifier, TEntity, TTag>>());
+
         builder.SetEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>(serviceLifetime, throwOnTransaction);
 
-        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity>(builder, serviceLifetime, throwOnTransaction);
+        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.HardDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>(
+            definition,
+            builder,
+            serviceLifetime,
+            throwOnTransaction
+        );
 
         dddConfigurator?.Invoke(tackedBuilder);
         definition.Features.Add(tackedBuilder.Feature);
@@ -154,7 +180,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 {
     public ModuleDefinition<TTag>.SoftDeletionDatabaseEntityDefinition<TIdentifier, TEntity> Register(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>, TrackedDddBuilder<TTag, TIdentifier, TEntity>> dddConfigurator
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.SoftDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.SoftDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>> dddConfigurator
     )
     {
         var serviceLifetime = ServiceLifetime.Scoped;
@@ -175,7 +202,14 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 
         builder.SetEntityRemover<DeletableTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>(serviceLifetime, throwOnTransaction);
 
-        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity>(builder, serviceLifetime, throwOnTransaction);
+        builder.Feature.Extensions.Add(sc => sc.AddSingleton<IEntityDatabaseFeature<TTag>, EntityDatabaseFeature<TIdentifier, TEntity, TTag>>());
+
+        var tackedBuilder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, ModuleDefinition<TTag>.SoftDeletionDatabaseEntityDefinition<TIdentifier, TEntity>>(
+            definition,
+            builder,
+            serviceLifetime,
+            throwOnTransaction
+        );
 
         dddConfigurator?.Invoke(tackedBuilder);
         definition.Features.Add(tackedBuilder.Feature);

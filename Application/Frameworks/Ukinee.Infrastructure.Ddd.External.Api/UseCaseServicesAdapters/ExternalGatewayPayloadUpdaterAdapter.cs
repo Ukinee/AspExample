@@ -8,7 +8,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.External.Api.UseCaseServicesAdapters;
 
-public class ExternalGatewayEntityPayloadUpdaterAdapter<TIdentifier, TUpdatePayload, TEntity, TResponse>(
+public class ExternalGatewayPayloadUpdaterAdapter<TIdentifier, TUpdatePayload, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IExternalGatewayUpdater<TIdentifier, TUpdatePayload, TResponse> externalGatewayUpdater
 ) : IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
@@ -22,7 +22,7 @@ where TEntity : class, IEntity<TIdentifier>
         if (response == null)
             throw new EntityNotFoundException<TIdentifier, TEntity>(id);
 
-        return await mapService.Map(response);
+        return await mapService.Map(response, cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<TEntity>> UpdateAsync(
@@ -33,7 +33,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         var response = await externalGatewayUpdater.UpdateAsync(userContext, payloads, cancellationToken);
 
-        var result = await mapService.Map(response);
+        var result = await mapService.Map(response, cancellationToken);
 
         EntityNotFoundException.ThrowIfAnyMissing(payloads, result);
 

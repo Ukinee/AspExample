@@ -12,7 +12,7 @@ namespace Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.Exter
 
 public interface ICacheRegisterer<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public IEnumerable<ServiceDescriptor> GetCacheDescriptors();
 
@@ -28,7 +28,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 
 public class NoCacheRegisterer<TIdentifier, TEntity> : ICacheRegisterer<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public IEnumerable<ServiceDescriptor> GetCacheDescriptors() => [];
     public void DecorateIdentifierReader(List<ServiceDescriptor> descriptors) { }
@@ -41,7 +41,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 
 public class ReadCacheAndEditingInvalidationRegisterer<TIdentifier, TEntity> : ICacheRegisterer<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public IEnumerable<ServiceDescriptor> GetCacheDescriptors() => [..PayloadHelper.Singleton<IEntityCache<TIdentifier, TEntity>, EntityCache<TIdentifier, TEntity>>()];
 
@@ -72,9 +72,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 
 public class EditingUpsertRegisterer<TIdentifier, TEntity> : ICacheRegisterer<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public IEnumerable<ServiceDescriptor> GetCacheDescriptors() => [..PayloadHelper.Singleton<IEntityCache<TIdentifier, TEntity>, VersionedEntityCache<TIdentifier, TEntity>>()];
+    public IEnumerable<ServiceDescriptor> GetCacheDescriptors() => [
+        ..PayloadHelper.Singleton<IEntityCache<TIdentifier, TEntity>, VersionedEntityCache<TIdentifier, TEntity>>(),
+        ..PayloadHelper.Singleton<IVersionedEntityCache<TIdentifier, TEntity>, VersionedEntityCache<TIdentifier, TEntity>>(),
+    ];
 
     public void DecorateIdentifierReader(List<ServiceDescriptor> descriptors) =>
         ServiceDescriptorDecorators.Decorate<IIdentifierReader<TIdentifier, TEntity>, CachingIdentifierReader<TIdentifier, TEntity>>(descriptors);

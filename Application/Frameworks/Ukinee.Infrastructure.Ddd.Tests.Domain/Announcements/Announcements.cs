@@ -47,7 +47,7 @@ public readonly partial record struct AnnouncementIdentifier
 }
 
 [HasIdentifier(typeof(AnnouncementIdentifier))]
-public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWithPublicRead<Announcement>
+public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWithVersion<Announcement>, IEntityWithPublicRead<Announcement>
 {
     public required partial AnnouncementIdentifier Identifier { get; init; }
     public required bool IsAvailableForPublicRead { get; init; }
@@ -67,4 +67,10 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
             IsAvailableForPublicRead = false,
         };
     }
+
+    public Announcement WithVersion(long version)
+    {
+        throw new NotImplementedException();
+    }
+    public long GlobalVersion { get; }
 }

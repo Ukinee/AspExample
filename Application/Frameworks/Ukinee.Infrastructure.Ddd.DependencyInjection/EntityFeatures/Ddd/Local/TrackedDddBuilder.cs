@@ -14,16 +14,18 @@ using Ukinee.Infrastructure.Ddd.Local.UseCaseServices;
 
 namespace Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
 
-public class TrackedDddBuilder<TTag, TIdentifier, TEntity> : ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>
+public class TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> : ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 {
+    private readonly TDefinition _definition;
     private DddBuilder<TTag, TIdentifier, TEntity> _builder;
     private readonly ServiceLifetime _serviceLifetime;
     private readonly bool _throwOnTransaction;
 
-    public TrackedDddBuilder(DddBuilder<TTag, TIdentifier, TEntity> builder, ServiceLifetime serviceLifetime, bool throwOnTransaction)
+    public TrackedDddBuilder(TDefinition definition, DddBuilder<TTag, TIdentifier, TEntity> builder, ServiceLifetime serviceLifetime, bool throwOnTransaction)
     {
+        _definition = definition;
         _builder = builder;
         _serviceLifetime = serviceLifetime;
         _throwOnTransaction = throwOnTransaction;
@@ -31,7 +33,7 @@ where TIdentifier : struct
 
     internal DddFeature<TIdentifier, TEntity> Feature => _builder.Feature;
 
-    TrackedDddBuilder<TTag, TIdentifier, TEntity> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>.SetAccessPolicy(
+    TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>.SetAccessPolicy(
         AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition
     )
     {
@@ -41,7 +43,7 @@ where TIdentifier : struct
         return this;
     }
 
-    TrackedDddBuilder<TTag, TIdentifier, TEntity> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>.
+    TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>.
         SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory)
     {
         IEnumerable<ServiceDescriptor> descriptors = [
@@ -57,7 +59,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> SetAccessExpressionProvider<TImplementation>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>()
     where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>
     {
         IEnumerable<ServiceDescriptor> descriptors = [
@@ -73,15 +75,15 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> WithRepository<TRepository>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> WithRepository<TRepository>(ServiceLifetime lifetime = ServiceLifetime.Scoped)
     where TRepository : class, IEditableTrackedRepository<TIdentifier, TEntity>
     {
         _builder.SetRepository<TRepository>(lifetime);
 
         return this;
     }
-    
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddAsyncCreateUseCase<TCreatePayload, TFactory>()
+
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddAsyncCreateUseCase<TCreatePayload, TFactory>()
     where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
     {
         AddAsyncCreateUseCase<TCreatePayload, PassingPayloadValidator<TCreatePayload>, TFactory>();
@@ -89,7 +91,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddAsyncCreateUseCase<TCreatePayload, TValidator, TFactory>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddAsyncCreateUseCase<TCreatePayload, TValidator, TFactory>()
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
     {
@@ -108,7 +110,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddCreateUseCase<TCreatePayload, TValidator, TFactory>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddCreateUseCase<TCreatePayload, TValidator, TFactory>()
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
     {
@@ -126,7 +128,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddCreateUseCase<TCreatePayload, TFactory>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddCreateUseCase<TCreatePayload, TFactory>()
     where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
     {
         AddCreateUseCase<TCreatePayload, PassingPayloadValidator<TCreatePayload>, TFactory>();
@@ -134,7 +136,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddUpdateUseCase<TUpdatePayload, TValidator, TFactory>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddUpdateUseCase<TUpdatePayload, TValidator, TFactory>()
     where TValidator : class, IValidator<IEnumerable<TUpdatePayload>>
     where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
     {
@@ -150,7 +152,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddUpdateUseCase<TUpdatePayload, TFactory>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddUpdateUseCase<TUpdatePayload, TFactory>()
     where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
     {
         AddUpdateUseCase<TUpdatePayload, PassingPayloadValidator<TUpdatePayload>, TFactory>();
@@ -158,7 +160,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> AddRequestHandlerNoValidation<THandler, TPayload, TResponse>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddRequestHandlerNoValidation<THandler, TPayload, TResponse>()
     where THandler : class, IRequestHandler<PayloadRequest<TPayload, TResponse>, IReadOnlyCollection<TResponse>>
     {
         _builder.AddRequestHandlerFeature<THandler, TPayload, TResponse>(_serviceLifetime, []);
@@ -166,7 +168,7 @@ where TIdentifier : struct
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> WithGetOrCreate<TCreatePayload>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> WithGetOrCreate<TCreatePayload>()
     {
         _builder.AddGetOrCreateFeature<
             TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
@@ -178,15 +180,15 @@ where TIdentifier : struct
     }
 }
 
-public interface ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity>
+public interface ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 {
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> SetAccessPolicy(AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition);
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessPolicy(AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition);
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory)
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory)
     where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>;
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity> SetAccessExpressionProvider<TImplementation>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>()
     where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>;
 }

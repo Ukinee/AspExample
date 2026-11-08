@@ -1,14 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.Core;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
 
 namespace Ukinee.Infrastructure.Ddd.DependencyInjection.DataSources.Database;
 
 public class DatabaseModuleDatasourceBuilder<TTag>(ModuleBuilder<TTag> module)
 {
     public ModuleBuilder<TTag> Register<TContext>(Action<DatabaseDataSourceFactory<TTag, TContext>> databaseConfigurator)
-    where TContext : TaggedDbContext<TTag>
+    where TContext : TaggedDbContext<TTag, TContext>
     {
         if (typeof(TContext).IsAbstract)
         {
@@ -16,12 +16,10 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleBuilder<TTag> module)
         }
 
         var definition = new DatabaseDataSourceDefinition();
-
         var factory = new DatabaseDataSourceFactory<TTag, TContext>(definition);
 
         databaseConfigurator?.Invoke(factory);
         var featureConfigurations = factory.Feature.Configurations;
-
 
         factory.Feature.Extensions.Add(collection => collection
             .AddScoped<TaggedDbContext<TTag>>(sp => sp.GetRequiredService<TContext>())

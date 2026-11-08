@@ -49,7 +49,10 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         return this;
     }
 
-    public IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse> WithCache(ICacheRegisterer<TIdentifier, TEntity> cacheRegisterer)
+    public IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse> WithCache(
+        ICacheRegisterer<TIdentifier, TEntity> cacheRegisterer,
+        IEnumerable<ServiceDescriptor> extensions
+    )
     {
         if (!_isCacheable)
             throw new InvalidOperationException(
@@ -58,7 +61,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                 + $"Please, do NOT call {nameof(WithCache)} inside of {nameof(RemoteDddBuilderProxy<,,>.RegisterStartupRemoteSynchronizationToMemoryRepository)}"
             );
 
-        List<ServiceDescriptor> descriptors = [..cacheRegisterer.GetCacheDescriptors(),];
+        List<ServiceDescriptor> descriptors = [..cacheRegisterer.GetCacheDescriptors(), ..extensions];
 
         Feature.IdentifierReader.AddRange(descriptors);
 
@@ -98,7 +101,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         ];
 
         _builder
-            .AddPayloadEntityUpdateFeature<ExternalGatewayEntityPayloadUpdaterAdapter<TIdentifier, TUpdatePayload, TEntity, TResponse>, TUpdatePayload,
+            .AddPayloadEntityUpdateFeature<ExternalGatewayPayloadUpdaterAdapter<TIdentifier, TUpdatePayload, TEntity, TResponse>, TUpdatePayload,
                 UpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>>(ServiceLifetime.Singleton, extensions, true);
 
         _cacheRegisterer!.DecorateUpdater<TUpdatePayload>(Feature.PayloadEntityUpdaters);
@@ -113,9 +116,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
             TCreatePayload,
             GetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>
         >(ServiceLifetime.Singleton, [], true);
-        
+
         _cacheRegisterer!.DecorateGetOrCreate<TCreatePayload>(Feature.GetOrCreate);
-        
 
         return this;
     }
@@ -125,7 +127,10 @@ public interface ICacheRegisterer<TTag, TIdentifier, TEntity, TResponse>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 {
-    public IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse> WithCache(ICacheRegisterer<TIdentifier, TEntity> cacheRegisterer);
+    public IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse> WithCache(
+        ICacheRegisterer<TIdentifier, TEntity> cacheRegisterer,
+        IEnumerable<ServiceDescriptor> extensions
+    );
 }
 
 public interface IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>

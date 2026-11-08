@@ -66,6 +66,13 @@ public static class PayloadHelper
         yield return ServiceDescriptor.Singleton<TImplementation, TImplementation>();
         yield return ServiceDescriptor.Singleton<TInterface, TImplementation>(sc => sc.GetRequiredService<TImplementation>());
     }
+    
+    
+    public static IEnumerable<ServiceDescriptor> Singleton<TImplementation>()
+    where TImplementation : class
+    {
+        yield return ServiceDescriptor.Singleton<TImplementation, TImplementation>();
+    }
 
     public static IEnumerable<ServiceDescriptor> Service<TInterface, TImplementation>(ServiceLifetime serviceLifetime)
     where TInterface : class

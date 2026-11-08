@@ -31,7 +31,7 @@ public class AnnouncementFactory : ICreateEntityFactory<CreateAnnouncementReques
 
 public class AnnouncementMapService : IMapService<AnnouncementResponse, Announcement>
 {
-    public ValueTask<Announcement> Map(AnnouncementResponse externalEntity)
+    public ValueTask<Announcement> Map(AnnouncementResponse externalEntity, CancellationToken cancellationToken)
     {
         return ValueTask.FromResult(
             new Announcement {
@@ -42,13 +42,13 @@ public class AnnouncementMapService : IMapService<AnnouncementResponse, Announce
         );
     }
 
-    public async ValueTask<IReadOnlyCollection<Announcement>> Map(IReadOnlyCollection<AnnouncementResponse> externalEntities)
+    public async ValueTask<IReadOnlyCollection<Announcement>> Map(IReadOnlyCollection<AnnouncementResponse> externalEntities, CancellationToken cancellationToken)
     {
         var result = new List<Announcement>(externalEntities.Count);
 
         foreach (var externalEntity in externalEntities)
         {
-            var entity = await Map(externalEntity);
+            var entity = await Map(externalEntity, cancellationToken);
 
             result.Add(entity);
         }

@@ -25,7 +25,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         var response = await externalGatewayCreator.CreateAsync(userContext, payloads, cancellationToken);
 
-        return await mapService.Map(response);
+        return await mapService.Map(response, cancellationToken);
     }
 
     public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
@@ -44,6 +44,6 @@ where TEntity : class, IEntity<TIdentifier>
     {
         var response = await externalGatewayCreator.EnsureExistsAsync(userContext, payloads, cancellationToken);
 
-        return await mapService.Map(response);
+        return await mapService.Map(response, cancellationToken);
     }
 }

@@ -11,7 +11,11 @@ public sealed class EntityCache<TIdentifier, TEntity>(IOptions<CachingOptions> o
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 {
+    private readonly record struct Entry(TEntity? Entity, DateTimeOffset ExpiresAt);
+
     private readonly ConcurrentDictionary<TIdentifier, Entry> _entries = new ConcurrentDictionary<TIdentifier, Entry>();
+
+    public long LastKnownVersion => throw new NotSupportedException();
 
     public CacheLookupResult<TEntity> Lookup(TIdentifier id)
     {
@@ -74,20 +78,21 @@ where TIdentifier : struct
     {
         var now = timeProvider.GetUtcNow();
 
-        foreach ((var key, var entry) in _entries)
-        {
-            if (entry.ExpiresAt <= now)
-                _entries.TryRemove(key, out _);
-        }
+        foreach (var pair in _entries)
+            if (pair.Value.ExpiresAt <= now)
+                _entries.TryRemove(pair);
     }
 
     public void Clear()
     {
         _entries.Clear();
     }
-    
+
+    public void UpdateVersion(long version)
+    {
+        throw new NotSupportedException();
+    }
+
     private DateTimeOffset GetExpiration() =>
         timeProvider.GetUtcNow() + options.Value.CacheDuration;
-
-    private readonly record struct Entry(TEntity? Entity, DateTimeOffset ExpiresAt);
 }

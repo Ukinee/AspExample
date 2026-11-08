@@ -46,7 +46,7 @@ where TEntity : IEntity<TIdentifier>
 
     private async Task HandleUpsert(IReadOnlyCollection<TResponse> responses)
     {
-        var entities = await mapService.Map(responses);
+        var entities = await mapService.Map(responses, CancellationToken.None);
         var userContext = userContextProvider.GetActiveUserContext();
 
         var command = new UpsertCachedEntitiesCommand<TIdentifier, TEntity>(userContext, entities);
@@ -57,7 +57,7 @@ where TEntity : IEntity<TIdentifier>
 
     private async Task HandleCreated(IReadOnlyCollection<TResponse> responses)
     {
-        var entities = await mapService.Map(responses);
+        var entities = await mapService.Map(responses, CancellationToken.None);
         var userContext = userContextProvider.GetActiveUserContext();
 
         var command = new UpsertCachedEntitiesCommand<TIdentifier, TEntity>(userContext, entities);
@@ -68,7 +68,7 @@ where TEntity : IEntity<TIdentifier>
 
     private async Task HandleUpdated(IReadOnlyCollection<TResponse> responses)
     {
-        var entities = await mapService.Map(responses);
+        var entities = await mapService.Map(responses, CancellationToken.None);
 
         var updates = entities
             .Select(entity => new UpdateResult<TEntity>(entity, default))

@@ -7,12 +7,12 @@ public class MapsterMapService<TSource, TEntity>(IMapper mapper) : IMapService<T
 where TEntity : notnull
 where TSource : notnull
 {
-    public async ValueTask<TEntity> Map(TSource externalEntity)
+    public async ValueTask<TEntity> Map(TSource externalEntity, CancellationToken cancellationToken)
     {
         return mapper.Map<TEntity>(externalEntity);
     }
 
-    public async ValueTask<IReadOnlyCollection<TEntity>> Map(IReadOnlyCollection<TSource> externalEntities)
+    public async ValueTask<IReadOnlyCollection<TEntity>> Map(IReadOnlyCollection<TSource> externalEntities, CancellationToken cancellationToken)
     {
         return mapper.Map<IReadOnlyCollection<TEntity>>(externalEntities);
     }

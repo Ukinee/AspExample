@@ -1,4 +1,5 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
 
@@ -34,4 +35,15 @@ where TIdentifier : struct
 
     void CleanupExpired();
     void Clear();
+}
+
+public interface IVersionedEntityCache<TIdentifier, TEntity> : IEntityCache<TIdentifier, TEntity>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TIdentifier : struct
+{
+    SyncCursor LastKnownCursor { get; }
+    void UpdateCursor(SyncCursor version);
+
+    void MarkNotExists(DeletedEntry<TIdentifier> id);
+    void MarkNotExists(IEnumerable<DeletedEntry<TIdentifier>> ids);
 }

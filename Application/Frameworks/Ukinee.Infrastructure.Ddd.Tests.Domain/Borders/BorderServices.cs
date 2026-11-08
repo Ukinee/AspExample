@@ -29,7 +29,7 @@ public class BorderFactory : ICreateEntityFactory<CreateBorderRequest, Border>, 
 
 public class BorderMapService : IMapService<BorderResponse, Border>
 {
-    public ValueTask<Border> Map(BorderResponse externalEntity)
+    public ValueTask<Border> Map(BorderResponse externalEntity, CancellationToken cancellationToken)
     {
         return ValueTask.FromResult(
             new Border {
@@ -40,13 +40,13 @@ public class BorderMapService : IMapService<BorderResponse, Border>
         );
     }
 
-    public async ValueTask<IReadOnlyCollection<Border>> Map(IReadOnlyCollection<BorderResponse> externalEntities)
+    public async ValueTask<IReadOnlyCollection<Border>> Map(IReadOnlyCollection<BorderResponse> externalEntities, CancellationToken cancellationToken)
     {
         var result = new List<Border>(externalEntities.Count);
 
         foreach (var externalEntity in externalEntities)
         {
-            var entity = await Map(externalEntity);
+            var entity = await Map(externalEntity, cancellationToken);
 
             result.Add(entity);
         }

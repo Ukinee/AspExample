@@ -1,8 +1,7 @@
-﻿using System.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Contracts;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Domain;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Contracts;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Domain;
 
 namespace Ukinee.Infrastructure.Ddd.Local.EfCore.Postgres.Services;
 
@@ -20,15 +19,15 @@ public class PostgresVersionStrategy<TTag> : IVersionStrategy<TTag>
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
 
         command.CommandText = $"""
-                                          UPDATE "{ChangeSequenceUtils<TTag>.TableName}" 
-                                          SET "Value" = "Value" + 1 
-                                          WHERE "Tag" = @tag 
-                                          RETURNING "Value";
-                              """;
+                                           UPDATE "{ChangeSequenceEntryUtils<TTag>.TableName}" 
+                                           SET {nameof(ChangeSequenceEntry.Value)} = {nameof(ChangeSequenceEntry.Value)} + 1 
+                                           WHERE {nameof(ChangeSequenceEntry.Tag)} = @tag 
+                                           RETURNING {nameof(ChangeSequenceEntry.Value)};
+                               """;
 
         var param = command.CreateParameter();
         param.ParameterName = "@tag";
-        param.Value = ChangeSequenceUtils<TTag>.TagName;
+        param.Value = ChangeSequenceEntryUtils<TTag>.Key;
 
         command.Parameters.Add(param);
 
@@ -36,7 +35,7 @@ public class PostgresVersionStrategy<TTag> : IVersionStrategy<TTag>
 
         if (result == null || result == DBNull.Value)
         {
-            throw new InvalidOperationException($"Sequence for tag '{typeof(TTag).Name}' was not seeded in {ChangeSequenceUtils<TTag>.TableName} table.");
+            throw new InvalidOperationException($"Sequence for tag '{typeof(TTag).Name}' was not seeded in {ChangeSequenceEntryUtils<TTag>.TableName} table.");
         }
 
         return Convert.ToInt64(result);

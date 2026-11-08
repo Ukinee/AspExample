@@ -17,14 +17,11 @@ public class ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>(
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {
-    public async IAsyncEnumerable<TEntity> GetAllAsync(UserContext userContext, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public IAsyncEnumerable<TEntity> GetAllAsync(UserContext userContext, CancellationToken cancellationToken)
     {
         var responseStream = externalGateway.GetAllAsync(userContext, cancellationToken);
 
-        await foreach (var response in responseStream) // todo: chunks
-        {
-            yield return await mapService.Map(response);
-        }
+        return mapService.Map(responseStream, cancellationToken);
     }
 
     public async Task<TEntity?> FindByIdAsync(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken)
@@ -34,17 +31,14 @@ where TEntity : class, IEntity<TIdentifier>
         if (response is null)
             return null;
 
-        return await mapService.Map(response);
+        return await mapService.Map(response, cancellationToken);
     }
 
-    public async IAsyncEnumerable<TEntity> FindManyByIdAsync(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public IAsyncEnumerable<TEntity> FindManyByIdAsync(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, CancellationToken cancellationToken)
     {
         var responseStream = externalGateway.FindManyByIdAsync(userContext, identifiers, cancellationToken);
 
-        await foreach (var response in responseStream) // todo: chunks
-        {
-            yield return await mapService.Map(response);
-        }
+        return mapService.Map(responseStream, cancellationToken);
     }
 
     public async Task<IReadOnlyDictionary<TIdentifier, TEntity>> GetManyByIdAsync(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, CancellationToken cancellationToken)

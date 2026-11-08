@@ -29,7 +29,7 @@ public class CookieFactory : ICreateEntityFactory<CreateCookieRequest, Cookie>, 
 
 public class CookieMapService : IMapService<CookieResponse, Cookie>
 {
-    public ValueTask<Cookie> Map(CookieResponse externalEntity)
+    public ValueTask<Cookie> Map(CookieResponse externalEntity, CancellationToken cancellationToken)
     {
         return ValueTask.FromResult(
             new Cookie {
@@ -40,13 +40,13 @@ public class CookieMapService : IMapService<CookieResponse, Cookie>
         );
     }
 
-    public async ValueTask<IReadOnlyCollection<Cookie>> Map(IReadOnlyCollection<CookieResponse> externalEntities)
+    public async ValueTask<IReadOnlyCollection<Cookie>> Map(IReadOnlyCollection<CookieResponse> externalEntities, CancellationToken cancellationToken)
     {
         var result = new List<Cookie>(externalEntities.Count);
 
         foreach (var externalEntity in externalEntities)
         {
-            var entity = await Map(externalEntity);
+            var entity = await Map(externalEntity, cancellationToken);
 
             result.Add(entity);
         }

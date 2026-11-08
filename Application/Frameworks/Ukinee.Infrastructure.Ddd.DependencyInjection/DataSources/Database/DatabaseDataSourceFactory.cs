@@ -1,15 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.Utils;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Contracts;
-using Ukinee.Infrastructure.Ddd.Local.EfCore.Services;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Contracts;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Features;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Services;
 
 namespace Ukinee.Infrastructure.Ddd.DependencyInjection.DataSources.Database;
 
 public class DatabaseDataSourceFactory<TTag, TContext>
 {
     private ServiceLifetime _serviceLifetime = ServiceLifetime.Scoped;
-    
+
     public DatabaseDataSourceFactory(DatabaseDataSourceDefinition feature)
     {
         Feature = feature;
@@ -30,10 +32,11 @@ public class DatabaseDataSourceFactory<TTag, TContext>
         Feature.Versioning.Clear();
 
         IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IVersionStrategy<TTag>, T>(_serviceLifetime),
-            ..PayloadHelper.Service<SaveChangesVersionInterceptor<TTag>>(_serviceLifetime),
+            ..PayloadHelper.Singleton<IVersionStrategy<TTag>, T>(),
+            ..PayloadHelper.Singleton<SaveChangesVersionInterceptor<TTag>>(),
+            ..PayloadHelper.Singleton<IEntityDatabaseFeature<TTag>, VersioningDatabaseFeature<TTag>>(),
         ];
-        
+
         Feature.Versioning.AddRange(descriptors);
 
         return this;

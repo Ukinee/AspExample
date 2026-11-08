@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.ApiServer;
+using Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
 using Ukinee.Infrastructure.SignalR.Client.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.DependencyInjection.Core;
@@ -28,7 +29,8 @@ public sealed class RegistrationPolicy
     
     public static RegistrationPolicy Server => new RegistrationPolicy()
         .Ignore<IDisposable>()
-        .AllowMultiple<ApiServerDefinition>();
+        .AllowMultiple<ApiServerDefinition>()
+        .AllowMultiple(typeof(IEntityDatabaseFeature<>));
 
     public RegistrationPolicy Ignore<T>()
     {
