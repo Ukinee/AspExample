@@ -4,6 +4,7 @@ using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Local.EfCore.Core;
 using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Contracts;
 using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Domain;
+using Ukinee.Infrastructure.Ddd.Local.Tombstones;
 
 namespace Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Services;
 

@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Services;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;

@@ -20,6 +20,7 @@
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Local.EfCore/Ukinee.Infrastructure.Ddd.Local.EfCore.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Local.InMemory/Ukinee.Infrastructure.Ddd.Local.InMemory.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Local/Ukinee.Infrastructure.Ddd.Local.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Authorization/Ukinee.Authorization.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Common/Ukinee.Infrastructure.Ddd.Common.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Synchronization/Ukinee.Infrastructure.Ddd.Synchronization.csproj" />
   </Folder>

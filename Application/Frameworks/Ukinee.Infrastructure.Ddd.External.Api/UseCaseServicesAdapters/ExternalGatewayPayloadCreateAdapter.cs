@@ -1,5 +1,6 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Contracts;
+using Ukinee.Infrastructure.Ddd.External.Api.Domain.Contracts;
 using Ukinee.Infrastructure.Ddd.Synchronization.Contracts;
 using Ukinee.Infrastructure.Ddd.External.Contracts;
 using Ukinee.Users;
@@ -10,7 +11,7 @@ namespace Ukinee.Infrastructure.Ddd.External.Api.UseCaseServicesAdapters;
 public class ExternalGatewayPayloadCreateAdapter<TIdentifier, TCreatePayload, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IExternalGatewayCreator<TIdentifier, TCreatePayload, TResponse> externalGatewayCreator
-) : IEntityCreator<TEntity, TCreatePayload>, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
+) : IRemoteEntityCreator<TEntity, TCreatePayload>, IRemoteEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {

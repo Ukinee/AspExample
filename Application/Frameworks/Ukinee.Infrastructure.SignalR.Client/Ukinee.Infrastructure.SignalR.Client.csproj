@@ -13,9 +13,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Common\Ukinee.Infrastructure.Ddd.Common.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Synchronization\Ukinee.Infrastructure.Ddd.Synchronization.csproj" />
       <ProjectReference Include="..\Ukinee.Infrastructure.SignalR.Common\Ukinee.Infrastructure.SignalR.Common.csproj" />
-      <ProjectReference Include="..\Ukinee.Users.Infrastructure\Ukinee.Users.Infrastructure.csproj" />
     </ItemGroup>
 
 </Project>

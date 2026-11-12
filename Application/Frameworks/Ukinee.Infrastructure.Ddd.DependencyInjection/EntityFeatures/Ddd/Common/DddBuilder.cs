@@ -186,14 +186,14 @@ where TIdentifier : struct
     }
 
     internal DddBuilder<TTag, TIdentifier, TEntity> SetIdentifierReader<TImplementation, TUseCase>(ServiceLifetime serviceLifetime)
-    where TImplementation : class, IIdentifierReader<TIdentifier, TEntity>
+    where TImplementation : class, IEntityReader<TIdentifier, TEntity>
     where TUseCase : class, IGetEntityUseCase<TIdentifier, TEntity>
     {
         Feature.IdentifierReader.Clear();
 
         IEnumerable<ServiceDescriptor> descriptors = [
             ..PayloadHelper.Service<IGetEntityUseCase<TIdentifier, TEntity>, TUseCase>(serviceLifetime),
-            ..PayloadHelper.Service<IIdentifierReader<TIdentifier, TEntity>, TImplementation>(serviceLifetime),
+            ..PayloadHelper.Service<IEntityReader<TIdentifier, TEntity>, TImplementation>(serviceLifetime),
         ];
 
         Feature.IdentifierReader.AddRange(descriptors);

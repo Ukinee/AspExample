@@ -51,7 +51,7 @@ public partial record Border : IEntity<BorderIdentifier>, IEntityWithPublicRead<
         throw new NotImplementedException();
     }
 
-    public Border WithVersion(long version)
+    public Border WithVersion(long version, int cursor)
     {
         return this with {
             GlobalVersion = version,

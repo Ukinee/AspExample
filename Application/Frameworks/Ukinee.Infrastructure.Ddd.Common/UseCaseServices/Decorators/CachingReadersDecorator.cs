@@ -1,66 +1,27 @@
 ﻿using System.Runtime.CompilerServices;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
+using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Infrastructure.Ddd.Common.Replica.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Decorators;
 
-public class CachingAllEntityReader<TIdentifier, TEntity>(
-    IEntityCache<TIdentifier, TEntity> cache,
-    IAllEntityReader<TIdentifier, TEntity> inner
-) : IAllEntityReader<TIdentifier, TEntity>
+public class RemoteEntityReaderDecorator<TIdentifier, TEntity>(
+    IReplicaRepository<TIdentifier, TEntity> replica,
+    IEntityReader<TIdentifier, TEntity> inner
+) : IEntityReader<TIdentifier, TEntity>
 where TIdentifier : struct
-where TEntity : class, IEntity<TIdentifier>
-{
-    public async IAsyncEnumerable<TEntity> GetAllAsync(UserContext userContext, [EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        cache.Clear();
-
-        var innerStream = inner.GetAllAsync(userContext, cancellationToken);
-
-        await foreach (var entity in innerStream)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            cache.Upsert(entity);
-
-            yield return entity;
-        }
-    }
-}
-
-public class CachingIdentifierReader<TIdentifier, TEntity>(
-    IEntityCache<TIdentifier, TEntity> cache,
-    IIdentifierReader<TIdentifier, TEntity> inner
-) : IIdentifierReader<TIdentifier, TEntity>
-where TIdentifier : struct
-where TEntity : class, IEntity<TIdentifier>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 {
     public async Task<TEntity?> FindByIdAsync(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken)
     {
-        var lookup = cache.Lookup(identifier);
+        var innerResult = await inner.FindByIdAsync(userContext, identifier, cancellationToken);
 
-        switch (lookup.Status)
-        {
-            case CacheLookupStatus.Unknown:
-                var innerResult = await inner.FindByIdAsync(userContext, identifier, cancellationToken);
+        if (innerResult == null)
+            await replica.MarkNotExists(identifier);
 
-                if (innerResult == null)
-                {
-                    cache.MarkNotExists(identifier);
-
-                    return null;
-                }
-
-                cache.Upsert(innerResult);
-
-                return innerResult;
-
-            case CacheLookupStatus.Hit: return lookup.Entity;
-            case CacheLookupStatus.KnownMissing: return null;
-            default: throw new ArgumentOutOfRangeException();
-        }
+        return innerResult;
     }
 
     public async IAsyncEnumerable<TEntity> FindManyByIdAsync(
@@ -69,42 +30,19 @@ where TEntity : class, IEntity<TIdentifier>
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var unknownIds = new List<TIdentifier>();
+        var foundIdentifiers = new HashSet<TIdentifier>();
 
-        foreach (var identifier in identifiers)
-        {
-            var lookup = cache.Lookup(identifier);
-
-            switch (lookup.Status)
-            {
-                case CacheLookupStatus.Hit: yield return lookup.Entity!; break;
-                case CacheLookupStatus.Unknown: unknownIds.Add(identifier); break;
-
-                case CacheLookupStatus.KnownMissing:
-                default:
-                    break;
-            }
-        }
-
-        if (unknownIds.Count == 0)
-            yield break;
-
-        var foundIds = new HashSet<TIdentifier>();
-
-        await foreach (var entity in inner.FindManyByIdAsync(userContext, unknownIds, cancellationToken))
+        await foreach (var entity in inner.FindManyByIdAsync(userContext, identifiers, cancellationToken))
         {
             cancellationToken.ThrowIfCancellationRequested();
-
-            cache.Upsert(entity);
-            foundIds.Add(entity.Identifier);
+            foundIdentifiers.Add(entity.Identifier);
 
             yield return entity;
         }
 
-        var notFoundIds = unknownIds.Where(id => !foundIds.Contains(id)).ToArray();
+        var missingIdentifiers = identifiers.Where(identifier => foundIdentifiers.Contains(identifier));
 
-        if (notFoundIds.Length > 0)
-            cache.MarkNotExists(notFoundIds);
+        await replica.MarkNotExists(missingIdentifiers);
     }
 
     public async Task<IReadOnlyDictionary<TIdentifier, TEntity>> GetManyByIdAsync(
@@ -115,8 +53,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         var innerResult = await inner.GetManyByIdAsync(userContext, identifiers, cancellationToken);
 
-        foreach ((_, var entity) in innerResult)
-            cache.Upsert(entity);
+        await replica.Upsert(innerResult.Values);
 
         return innerResult;
     }

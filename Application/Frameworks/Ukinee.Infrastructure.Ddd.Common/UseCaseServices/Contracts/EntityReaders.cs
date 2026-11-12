@@ -1,10 +1,9 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Users;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Contracts;
 
-public interface IIdentifierReader<TIdentifier, TEntity>
+public interface IEntityReader<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {
@@ -14,7 +13,8 @@ where TEntity : class, IEntity<TIdentifier>
 }
 
 public interface IAllEntityReader<in TIdentifier, out TEntity>
-where TEntity : IEntity
+where TIdentifier : notnull
+where TEntity : class, IEntity<TIdentifier>
 {
     public IAsyncEnumerable<TEntity> GetAllAsync(UserContext userContext, CancellationToken cancellationToken);
 }

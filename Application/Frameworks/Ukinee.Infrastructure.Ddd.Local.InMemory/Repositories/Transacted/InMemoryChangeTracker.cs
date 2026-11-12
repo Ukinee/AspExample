@@ -35,11 +35,11 @@ public record InMemoryEntry<TIdentifier, TEntity>(
     InMemoryEntityState EntityState,
     long OriginalVersion
 )
-where TEntity : class, IEntity<TIdentifier>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : notnull;
 
 public class InMemoryChangeTracker<TIdentifier, TEntity>
-where TEntity : class, IEntity<TIdentifier>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : notnull
 {
     private readonly ReaderWriterLockSlim _locker = new ReaderWriterLockSlim();
@@ -104,7 +104,7 @@ where TIdentifier : notnull
                 return entry;
             }
 
-            return new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, InMemoryEntityState.Detached, GetVersionOrZero(entity));
+            return new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, InMemoryEntityState.Detached, entity.GlobalVersion);
         }
         finally
         {
@@ -132,7 +132,7 @@ where TIdentifier : notnull
                 if (inMemoryEntry.EntityState == InMemoryEntityState.Deleted)
                     throw new InvalidOperationException($"Cannot add entity with id {entity.Identifier} back.");
 
-                var entry = new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, InMemoryEntityState.Added, GetVersionOrZero(entity));
+                var entry = new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, InMemoryEntityState.Added, entity.GlobalVersion);
 
                 _entries[entity.Identifier] = entry;
             }
@@ -181,18 +181,13 @@ where TIdentifier : notnull
                     ? InMemoryEntityState.Added
                     : InMemoryEntityState.Modified;
 
-                _entries[entity.Identifier] = new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, newState, GetVersionOrZero(entity));
+                _entries[entity.Identifier] = new InMemoryEntry<TIdentifier, TEntity>(entity.Identifier, entity, newState, entity.GlobalVersion);
             }
         }
         finally
         {
             _locker.ExitWriteLock();
         }
-    }
-
-    private long GetVersionOrZero(TEntity entity)
-    {
-        return VersionPolicy<TEntity>.GetVersionOrDefault(entity);
     }
 
     private void ThrowIfFrozen()

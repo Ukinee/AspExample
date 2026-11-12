@@ -16,10 +16,12 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Authorization\Ukinee.Authorization.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Replica\Domain\" />
       <Folder Include="MediatR\UseCases\" />
     </ItemGroup>
 

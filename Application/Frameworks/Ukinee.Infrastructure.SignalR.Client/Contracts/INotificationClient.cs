@@ -6,8 +6,8 @@ public interface INotificationClient<THubTag>
 {
     public HubConnectionState State { get; }
 
-    public void RegisterHandlerAsync(); // to connect?
-    public void UnregisterHandlerAsync();
+    public void RegisterHandler(); // to connect?
+    public void UnregisterHandler();
 
     public Task SubscribeAsync<TEntity, TPayload>(TPayload payload);
     public Task UnsubscribeAsync<TEntity, TPayload>(TPayload payload);

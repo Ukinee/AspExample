@@ -31,6 +31,7 @@ public static class ApiServerFeatureBuilderExtensions
                             async (
                                 [FromRoute] long fromVersion,
                                 [FromServices] IVersionReader<TEntity> versionReader,
+                                [FromServices] GetEntitiesSyncDataUseCase<TIdentifier, TEntity> useCase,
                                 [FromServices] IMapper mapper,
                                 [FromServices] IUserContextProvider userContextProvider,
                                 CancellationToken ct
@@ -42,6 +43,8 @@ public static class ApiServerFeatureBuilderExtensions
                                     return TypedResults.StatusCode((int)HttpStatusCode.Gone);
 
                                 var userContext = userContextProvider.GetActiveUserContext();
+
+                                var result = await useCase.Execute(userContext);
 
                                 return (IResult)TypedResults.Ok(response);
                             }

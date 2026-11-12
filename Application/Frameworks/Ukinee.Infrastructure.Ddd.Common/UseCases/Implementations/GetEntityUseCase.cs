@@ -9,18 +9,18 @@ namespace Ukinee.Infrastructure.Ddd.Common.UseCases;
 
 public class GetEntityUseCase<TIdentifier, TEntity>(
     IAllEntityReader<TIdentifier, TEntity> allEntityReader,
-    IIdentifierReader<TIdentifier, TEntity> identifierReader
+    IEntityReader<TIdentifier, TEntity> entityReader
 ) : IGetEntityUseCase<TIdentifier, TEntity>, IGetAllEntityUseCase<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 {
-    protected readonly IIdentifierReader<TIdentifier, TEntity> IdentifierReader = identifierReader;
+    protected readonly IEntityReader<TIdentifier, TEntity> EntityReader = entityReader;
 
     public IAsyncEnumerable<TEntity> ExecuteAll(UserContext userContext, CancellationToken cancellationToken) =>
         allEntityReader.GetAllAsync(userContext, cancellationToken);
 
     public async Task<TEntity> Execute(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken) =>
-        await IdentifierReader.GetByIdAsync(userContext, identifier, cancellationToken);
+        await EntityReader.GetByIdAsync(userContext, identifier, cancellationToken);
 
     public async Task<TEntity?> Execute(UserContext userContext, TIdentifier? identifier, CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ where TIdentifier : struct
     }
 
     public IAsyncEnumerable<TEntity> ExecuteSoft(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, CancellationToken cancellationToken) =>
-        IdentifierReader.FindManyByIdAsync(userContext, identifiers, cancellationToken);
+        EntityReader.FindManyByIdAsync(userContext, identifiers, cancellationToken);
 
     public async Task<IReadOnlyDictionary<TIdentifier, TEntity>> ExecuteStrict(
         UserContext userContext,
@@ -39,6 +39,6 @@ where TIdentifier : struct
         CancellationToken ct
     )
     {
-        return await IdentifierReader.GetManyByIdAsync(userContext, identifiers, ct);
+        return await EntityReader.GetManyByIdAsync(userContext, identifiers, ct);
     }
 }

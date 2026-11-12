@@ -8,10 +8,10 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.External.Api.GatewayServices;
 
-public class ExternalGatewayUpdater<TTag, TIdentifier, TPayload, TEntity, TResponse>(
+public class HttpGatewayUpdater<TTag, TIdentifier, TPayload, TEntity, TResponse>(
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
-) : ExternalGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayUpdater<TIdentifier, TPayload, TResponse>
+) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayUpdater<TIdentifier, TPayload, TResponse>
 where TIdentifier : notnull, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {

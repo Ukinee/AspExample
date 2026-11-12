@@ -4,6 +4,7 @@ using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Extensions;
 using Ukinee.Infrastructure.Ddd.External.Domain;
 using Ukinee.Infrastructure.Ddd.Local.EfCore.Versioning.Domain;
+using Ukinee.Infrastructure.Ddd.Local.Tombstones;
 using Ukinee.Infrastructure.Ddd.Local.UseCaseServices.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -80,7 +81,7 @@ where TIdentifier : notnull
             Deleted = mergedResult
                 .Items
                 .OfType<TombstoneItem>()
-                .Select(t => new DeletedEntry<TIdentifier>(t.Tombstone.EntityIdentifier, t.Tombstone.GlobalVersion))
+                .Select(t => new UpdatedVersionedEntry<TIdentifier>(t.Tombstone.EntityIdentifier, t.Tombstone.GlobalVersion))
                 .ToList(),
             NextCursor = next,
             HasMore = mergedResult.HasMore,

@@ -6,7 +6,6 @@ using Ukinee.Infrastructure.SignalR.Common;
 namespace Ukinee.Infrastructure.SignalR.Client.Services;
 
 public class NotificationClient<THubTag>(
-    ILogger<NotificationClient<THubTag>> logger,
     IEnumerable<IHubConnectionRegisterer<THubTag>> registerers,
     IHubConnectionFactory<THubTag> factory
 ) : INotificationClient<THubTag>, IAsyncDisposable
@@ -15,13 +14,13 @@ public class NotificationClient<THubTag>(
 
     public HubConnectionState State => _connection.State;
 
-    public void RegisterHandlerAsync()
+    public void RegisterHandler()
     {
         foreach (var registerer in registerers)
             registerer.Register(_connection);
     }
 
-    public void UnregisterHandlerAsync()
+    public void UnregisterHandler()
     {
         foreach (var registerer in registerers)
              registerer.Unregister(_connection);

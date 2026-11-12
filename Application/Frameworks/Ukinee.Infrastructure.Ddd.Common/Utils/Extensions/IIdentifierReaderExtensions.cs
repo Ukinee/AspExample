@@ -9,7 +9,7 @@ namespace Ukinee.Infrastructure.Ddd.Common.Utils.Extensions;
 
 public static class IIdentifierReaderExtensions
 {
-    extension<TIdentifier, TEntity>(IIdentifierReader<TIdentifier, TEntity> reader)
+    extension<TIdentifier, TEntity>(IEntityReader<TIdentifier, TEntity> reader)
     where TIdentifier : notnull
     where TEntity : class, IEntity<TIdentifier>
     {

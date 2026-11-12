@@ -22,7 +22,7 @@ public static class SignalRServerBuilderExtensions
 
         public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest, TViewModel> WithRealTimeSink()
         {
-            definition.SetSignalRSink<ImmediateSignalRSink<TRequest, TIdentifier, TEntity, TViewModel, THub>>();
+            definition.SetSignalRSink<VersionedImmediateSignalRSink<TRequest, TIdentifier, TEntity, TViewModel, THub>>();
 
             return definition;
         }

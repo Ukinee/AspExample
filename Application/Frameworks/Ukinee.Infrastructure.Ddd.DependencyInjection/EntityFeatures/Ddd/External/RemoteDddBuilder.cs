@@ -1,8 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Implementations;
 using Ukinee.Infrastructure.Ddd.Common.UseCases;
 using Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Decorators;
@@ -79,7 +77,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         IEnumerable<ServiceDescriptor> extensions = [
             ..PayloadHelper.Service<
                 IExternalGatewayCreator<TIdentifier, TCreatePayload, TResponse>,
-                ExternalGatewayCreator<TTag, TIdentifier, TCreatePayload, TEntity, TResponse>
+                HttpGatewayCreator<TTag, TIdentifier, TCreatePayload, TEntity, TResponse>
             >(ServiceLifetime.Singleton),
         ];
 
@@ -97,7 +95,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         IEnumerable<ServiceDescriptor> extensions = [
             ..PayloadHelper.Service<
                 IExternalGatewayUpdater<TIdentifier, TUpdatePayload, TResponse>,
-                ExternalGatewayUpdater<TTag, TIdentifier, TUpdatePayload, TEntity, TResponse>>(ServiceLifetime.Singleton),
+                HttpGatewayUpdater<TTag, TIdentifier, TUpdatePayload, TEntity, TResponse>>(ServiceLifetime.Singleton),
         ];
 
         _builder

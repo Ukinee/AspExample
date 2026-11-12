@@ -1,6 +1,7 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Common.Exceptions;
 using Ukinee.Infrastructure.Ddd.Common.UseCaseServices.Contracts;
+using Ukinee.Infrastructure.Ddd.External.Api.Domain.Contracts;
 using Ukinee.Infrastructure.Ddd.Synchronization.Contracts;
 using Ukinee.Infrastructure.Ddd.External.Contracts;
 using Ukinee.Users;
@@ -11,7 +12,7 @@ namespace Ukinee.Infrastructure.Ddd.External.Api.UseCaseServicesAdapters;
 public class ExternalGatewayPayloadUpdaterAdapter<TIdentifier, TUpdatePayload, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IExternalGatewayUpdater<TIdentifier, TUpdatePayload, TResponse> externalGatewayUpdater
-) : IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
+) : IRemoteEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {

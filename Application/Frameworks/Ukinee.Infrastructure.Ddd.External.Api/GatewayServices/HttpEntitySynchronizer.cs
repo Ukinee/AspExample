@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Net;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.External.Api.Domain;
@@ -13,28 +12,15 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.External.Api.GatewayServices;
 
-public class ExternalEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
+public class HttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
-) : ExternalGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IEntityResyncService<TIdentifier, TEntity>
+) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IEntityResyncService<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : struct, IRouteParams
 where TResponse : class
 {
-    public async Task CatchUpOrResync<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
-    where TTarget : IEntitySyncTarget<TIdentifier, TEntity>
-    {
-        try
-        {
-            await CatchUpInternal(userContext, target, cancellationToken);
-        }
-        catch (HttpRequestException e) when (e.StatusCode is HttpStatusCode.Gone)
-        {
-            await ClearAndResync(userContext, target, cancellationToken);
-        }
-    }
-
     public async Task CatchUp<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
     where TTarget : IEntitySyncTarget<TIdentifier, TEntity>
     {
@@ -46,7 +32,7 @@ where TResponse : class
     {
         await target.Clear(cancellationToken);
 
-        var requestUri = RelationalPathUtils.FindAll<TEntity>();
+        var requestUri = RelationalPathUtils.FindAll<TEntity>(); // todo: to separate endpoint
         using var request = CreateRequest(userContext, HttpMethod.Get, requestUri);
 
         var responses = ReadJsonStreamAsync<TResponse>(request, cancellationToken);
@@ -54,7 +40,11 @@ where TResponse : class
         await target.Upsert(entities, cancellationToken);
     }
 
-    private async Task CatchUpInternal<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
+    private async Task CatchUpInternal<TTarget>(
+        UserContext? userContext,
+        TTarget target,
+        CancellationToken cancellationToken
+    )
     where TTarget : IEntitySyncTarget<TIdentifier, TEntity>
     {
         SyncResponse<TIdentifier, TResponse> response;
@@ -85,6 +75,6 @@ where TResponse : class
                 "ApplyBatch must persist NextCursor atomically with data"
             );
         }
-        while (response.HasMore);
+        while (response.HasMore && !cancellationToken.IsCancellationRequested);
     }
 }

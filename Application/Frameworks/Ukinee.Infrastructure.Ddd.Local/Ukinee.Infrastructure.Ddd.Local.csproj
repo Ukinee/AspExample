@@ -17,8 +17,4 @@
       <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Common\Ukinee.Infrastructure.Ddd.Common.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="AccessValidation\Domain\" />
-    </ItemGroup>
-
 </Project>

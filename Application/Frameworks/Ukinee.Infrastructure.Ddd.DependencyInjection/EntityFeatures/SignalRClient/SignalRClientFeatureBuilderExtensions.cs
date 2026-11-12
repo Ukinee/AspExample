@@ -1,6 +1,5 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Implementations;
 
 namespace Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.SignalRClient;
 

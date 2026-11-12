@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.EventBuses.Events;
-using Ukinee.Users;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Common.EventBuses.Extensions;
@@ -36,6 +36,16 @@ public static class EventBusExtensions
 
         public Task PublishClientRemovedEvent<TIdentifier, TEntity>(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, CancellationToken cancellation)
         where TEntity : IEntity<TIdentifier>
+        {
+            return bus.Publish(ClientDomainEvents.Removed<TIdentifier, TEntity>(userContext, identifiers), cancellation);
+        }
+
+        public Task PublishClientRemovedEvent<TIdentifier, TEntity>(
+            UserContext userContext,
+            IReadOnlyCollection<UpdatedVersionedEntry<TIdentifier>> identifiers,
+            CancellationToken cancellation
+        )
+        where TEntity : IEntity<TIdentifier>, IEntityWithVersion<TEntity>
         {
             return bus.Publish(ClientDomainEvents.Removed<TIdentifier, TEntity>(userContext, identifiers), cancellation);
         }

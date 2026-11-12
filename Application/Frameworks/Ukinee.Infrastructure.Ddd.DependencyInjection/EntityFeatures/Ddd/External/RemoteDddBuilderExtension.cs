@@ -58,9 +58,9 @@ public static class RemoteDddBuilderExtension
         public IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse> WithVersionedCachingAndResync()
         {
             IEnumerable<ServiceDescriptor> extensions = [
-                ..PayloadHelper.Singleton<IEntityResyncService<TIdentifier, TEntity>, ExternalEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>>(),
-                ..PayloadHelper.Singleton<IEntityCacheResyncService<TIdentifier, TEntity>, EntityCacheResyncService<TIdentifier, TEntity>>(),
-                ..PayloadHelper.Singleton<IEntityCacheResyncService, EntityCacheResyncService<TIdentifier, TEntity>>(),
+                ..PayloadHelper.Singleton<IEntityResyncService<TIdentifier, TEntity>, HttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>>(),
+                ..PayloadHelper.Singleton<IEntityResyncService, EntityCacheResyncService<TIdentifier, TEntity>>(),
+                ..PayloadHelper.Singleton<IEntityResyncService, EntityCacheResyncService<TIdentifier, TEntity>>(),
             ];
 
             return cacheRegisterer.WithCache(new EditingUpsertRegisterer<TIdentifier, TEntity>(), extensions);

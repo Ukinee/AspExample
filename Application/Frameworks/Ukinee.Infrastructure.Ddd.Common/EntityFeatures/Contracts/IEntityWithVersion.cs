@@ -8,10 +8,11 @@ public interface IEntityWithVersion
 
 public interface IEntityWithVersion<out TSelf> : IEntityWithVersion
 {
-    TSelf WithVersion(long version);
+    TSelf WithVersion(long version, int cursor);
 }
 
-public readonly record struct DeletedEntry<TIdentifier>(TIdentifier Identifier, long GlobalVersion);
+public readonly record struct UpdatedVersionedEntry<TIdentifier>(TIdentifier Identifier, long GlobalVersion);
+public readonly record struct UpdatedEntry<TIdentifier>(TIdentifier Identifier);
 
 public readonly record struct SyncCursor(long GlobalVersion, int EntityCursor, int TombstoneCursor)
 {

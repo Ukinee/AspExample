@@ -1,5 +1,5 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
+using Ukinee.Infrastructure.Ddd.Common.Replica.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Services;
 
@@ -68,7 +68,7 @@ where TIdentifier : struct
     }
     
 
-    public CacheLookupResult<TEntity> Lookup(TIdentifier id) =>
+    public LookupResult<TEntity> Lookup(TIdentifier id) =>
         _inner.Lookup(id);
 
     public void Upsert(TEntity entity)

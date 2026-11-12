@@ -21,7 +21,7 @@ file class ProxyHelper
     where TResponse : class
     {
         serviceCollection
-            .AddSingleton<IExternalGateway<TIdentifier, TResponse>, ExternalGateway<TTag, TIdentifier, TEntity, TResponse>>()
+            .AddSingleton<IExternalGateway<TIdentifier, TResponse>, HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>>()
             ;
     }
 }
@@ -42,8 +42,8 @@ where TEntity : class, IEntity<TIdentifier>
 
         builder.Feature.Extensions.Add(ProxyHelper.RegisterGateway<TTag, TIdentifier, TEntity, TResponse>);
 
-        builder.SetEntityReader<ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
-        builder.SetIdentifierReader<ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
+        builder.SetEntityReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
+        builder.SetIdentifierReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
 
         var remoteBuilder = new RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>(builder, true);
         factory.Invoke(remoteBuilder);
@@ -94,9 +94,9 @@ where TEntity : class, IEntity<TIdentifier>
 
         builder.Feature.Extensions.Add(ProxyHelper.RegisterGateway<TTag, TIdentifier, TEntity, TResponse>);
 
-        builder.SetEntityReader<ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
-        builder.SetIdentifierReader<ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
-        builder.SetEntityRemover<ExternalGatewayAdapter<TIdentifier, TEntity, TResponse>, RemoveEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton, true);
+        builder.SetEntityReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
+        builder.SetIdentifierReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
+        builder.SetEntityRemover<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, RemoveEntityUseCase<TIdentifier, TEntity>>(ServiceLifetime.Singleton, true);
 
         var remoteBuilder = new RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>(builder, true);
         factory.Invoke(remoteBuilder);

@@ -1,4 +1,5 @@
 ﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.Exceptions;
 using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
 
@@ -10,7 +11,7 @@ public class InMemoryUnitOfWorkPart<TIdentifier, TEntity>(
     InMemoryChangeTracker<TIdentifier, TEntity> changeTracker,
     Action onComplete
 ) : IUnitOfWorkPart
-where TEntity : class, IEntity<TIdentifier>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : notnull
 {
     private bool _isCompleted;

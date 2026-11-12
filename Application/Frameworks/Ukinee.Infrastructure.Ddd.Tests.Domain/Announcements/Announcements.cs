@@ -68,7 +68,7 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
         };
     }
 
-    public Announcement WithVersion(long version)
+    public Announcement WithVersion(long version, int cursor)
     {
         throw new NotImplementedException();
     }

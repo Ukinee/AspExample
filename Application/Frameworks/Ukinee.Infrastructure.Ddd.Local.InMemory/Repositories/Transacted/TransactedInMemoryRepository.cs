@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using Ardalis.Specification;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.EventBuses.Events;
 using Ukinee.Infrastructure.Ddd.Common.Exceptions;
 using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
@@ -16,7 +17,7 @@ public class TransactedInMemoryRepository<TTag, TIdentifier, TEntity>(
     IUnitOfWorkProvider unitOfWorkProvider,
     InMemoryStore<TIdentifier, TEntity> store
 ) : IEditableTrackedRepository<TIdentifier, TEntity>
-where TEntity : class, IEntity<TIdentifier>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : notnull
 {
     protected InMemoryChangeTracker<TIdentifier, TEntity>? ChangeTracker;

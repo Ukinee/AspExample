@@ -13,7 +13,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
-public abstract class ExternalGatewayBase<TTag, TIdentifier, TEntity>(
+public abstract class HttpGatewayBase<TTag, TIdentifier, TEntity>(
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
 )

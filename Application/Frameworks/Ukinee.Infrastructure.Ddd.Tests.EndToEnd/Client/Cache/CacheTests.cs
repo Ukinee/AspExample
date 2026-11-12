@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
 using Ukinee.Infrastructure.Ddd.External.Api.UseCaseServicesAdapters;
 using Ukinee.Infrastructure.Ddd.External.Contracts;
@@ -108,13 +107,13 @@ public class CacheTests : ClientTestBase
         // Client A — тот, что под тестом (текущий scope)
         var createUseCase = GetService<ICreateEntityUseCase<Border, CreateBorderRequest>>();
         var cache = GetService<IEntityCache<BorderIdentifier, Border>>();
-        var resyncService = GetService<IEntityCacheResyncService<BorderIdentifier, Border>>();
+        var resyncService = GetService<IEntityResyncService>();
 
         // Client B — отдельный scope, чтобы его cache invalidation не трогал cache клиента A
         using var scopeB = GetService<IServiceScopeFactory>().CreateScope();
         var createUseCaseB = scopeB.ServiceProvider.GetRequiredService<ExternalGatewayPayloadCreateAdapter<BorderIdentifier, CreateBorderRequest, Border, BorderResponse>>();
         var updateUseCaseB = scopeB.ServiceProvider.GetRequiredService<ExternalGatewayPayloadUpdaterAdapter<BorderIdentifier, UpdateBorderRequest, Border, BorderResponse>>();
-        var removeUseCaseB = scopeB.ServiceProvider.GetRequiredService<ExternalGatewayAdapter<BorderIdentifier, Border, BorderResponse>>();
+        var removeUseCaseB = scopeB.ServiceProvider.GetRequiredService<ExternalGatewayReaderAdapter<BorderIdentifier, Border, BorderResponse>>();
 
         // --- Наполняем сервер ---
         var a1 = await createUseCase.Execute(actor, ExampleBorderFactory.CreateRequest1, CancellationToken.None);

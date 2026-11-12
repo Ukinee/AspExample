@@ -11,7 +11,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Infrastructure.Ddd.Local.UseCaseServices;
 
 public class TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>(
-    IIdentifierReader<TIdentifier, TEntity> reader,
+    IEntityReader<TIdentifier, TEntity> reader,
     IEntityCreator<TEntity, TCreatePayload> creator
 ) : IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
 where TEntity : class, IEntity<TIdentifier>

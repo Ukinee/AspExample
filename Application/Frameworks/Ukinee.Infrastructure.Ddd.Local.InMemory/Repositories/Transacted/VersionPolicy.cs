@@ -4,24 +4,22 @@ using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
 namespace Ukinee.Infrastructure.Ddd.Local.InMemory.Repositories.Transacted;
 
 internal static class VersionPolicy<TEntity>
-where TEntity : IEntity
+where TEntity : IEntity, IEntityWithVersion<TEntity>
 {
-    public static long GetVersionOrDefault(TEntity entity, long defaultVersion = 0)
-    {
-        if (entity is not IEntityWithVersion<TEntity> versioned)
-            return defaultVersion;
+    public static long GetVersion(TEntity entity) => entity.GlobalVersion;
+    public static int GetCursor(TEntity entity) => entity.Cursor;
 
-        return versioned.GlobalVersion;
-    }
-
-    public static TEntity Materialize(TEntity entity, long version)
+    public static TEntity Materialize(TEntity entity, long version, int cursor)
     {
-        if (entity is not IEntityWithVersion<TEntity> versioned)
+        if (entity.GlobalVersion == version && entity.Cursor == cursor)
             return entity;
 
-        if (versioned.GlobalVersion == version)
-            return entity;
+        var result = entity.WithVersion(version, cursor);
 
-        return versioned.WithVersion(version);
+        if (result.GlobalVersion != version || result.Cursor != cursor)
+            throw new InvalidOperationException(
+                $"WithVersion did not set GlobalVersion/Cursor to ({version}, {cursor}).");
+
+        return result;
     }
 }

@@ -8,11 +8,11 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.External.Api.GatewayServices;
 
-public class ExternalGatewayCreator<TTag, TIdentifier, TPayload, TEntity, TResponse>(
+public class HttpGatewayCreator<TTag, TIdentifier, TPayload, TEntity, TResponse>(
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
-) : ExternalGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayCreator<TIdentifier, TPayload, TResponse>
-where TIdentifier : notnull, IRouteParams
+) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayCreator<TIdentifier, TPayload, TResponse>
+where TIdentifier : IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task<IReadOnlyCollection<TResponse>> CreateAsync(
