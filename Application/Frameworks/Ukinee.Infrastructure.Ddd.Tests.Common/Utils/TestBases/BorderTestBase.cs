@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using Ukinee.Infrastructure.Ddd.Local.Repositories;
+using Ukinee.Ddd.Local.Repositories;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;

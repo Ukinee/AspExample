@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Ukinee.Common.Identifiers.Attributes;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.DbAccess.Utils;
 
 namespace Ukinee.DbAccess.Extensions;

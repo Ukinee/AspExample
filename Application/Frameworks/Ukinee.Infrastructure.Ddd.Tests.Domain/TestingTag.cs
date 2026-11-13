@@ -1,4 +1,4 @@
-﻿using Ukinee.Infrastructure.Ddd.External.Api.Domain;
+﻿using Ukinee.Ddd.External.Api.Domain;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain;
 

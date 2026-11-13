@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.External.Api.Domain\Ukinee.Ddd.External.Api.Domain.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.SignalR.Client\Ukinee.Ddd.SignalR.Client.csproj" />
+      <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />
+    </ItemGroup>
+
+</Project>

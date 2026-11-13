@@ -1,9 +1,9 @@
 using Scalar.AspNetCore;
 using Serilog;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.Core;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.DependenciesStartup;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.EntityFeatures.ApiServer;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.Services;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Ddd.DependencyInjection.EntityFeatures.ApiServer;
+using Ukinee.Ddd.DependencyInjection.Services;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;

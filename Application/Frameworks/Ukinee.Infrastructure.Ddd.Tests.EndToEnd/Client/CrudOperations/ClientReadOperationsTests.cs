@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using Scrutor;
 using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.Utils;
+using Ukinee.Ddd.DependencyInjection.Utils;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Services;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;

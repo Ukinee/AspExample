@@ -1,8 +1,8 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
 using Ardalis.Specification;
-using Ukinee.Common.Identifiers.Attributes;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
+using Ukinee.Ddd.Common.Entities;
 
 namespace Ukinee.DbAccess.Extensions
 {

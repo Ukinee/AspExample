@@ -32,7 +32,7 @@
     <ItemGroup>
 
 
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.DependencyInjection\Ukinee.Infrastructure.Ddd.DependencyInjection.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.DependencyInjection\Ukinee.Ddd.DependencyInjection.csproj" />
 
 
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />

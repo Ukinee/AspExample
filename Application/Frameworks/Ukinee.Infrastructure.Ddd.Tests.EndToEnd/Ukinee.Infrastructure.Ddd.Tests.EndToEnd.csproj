@@ -24,8 +24,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.DependencyInjection\Ukinee.Infrastructure.Ddd.DependencyInjection.csproj"/>
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Local.EfCore.Postgres\Ukinee.Infrastructure.Ddd.Local.EfCore.Postgres.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.DependencyInjection\Ukinee.Ddd.DependencyInjection.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Local.EfCore.Postgres\Ukinee.Ddd.Local.EfCore.Postgres.csproj" />
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj"/>
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj"/>
         <ProjectReference Include="..\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj"/>

@@ -4,8 +4,8 @@ using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Infrastructure.Common.Contracts;
 using Ukinee.Infrastructure.Common.Services;
-using Ukinee.Infrastructure.Ddd.DependencyInjection.DependenciesStartup;
-using Ukinee.Infrastructure.Ddd.External.Api.Domain.ValueObjects;
+using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Ddd.External.Api.Domain.ValueObjects;
 using Ukinee.Infrastructure.Json.Extensions.ServiceCollections;
 using Ukinee.Infrastructure.Json.Services;
 

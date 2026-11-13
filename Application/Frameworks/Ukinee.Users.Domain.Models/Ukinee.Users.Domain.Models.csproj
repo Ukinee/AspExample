@@ -13,11 +13,12 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="$(SourceGeneratorsPath)Ukinee.Common.Identifiers.SourceGenerators.csproj"
-                          OutputItemType="Analyzer"
-                          ReferenceOutputAssembly="false"/>
-        <ProjectReference Include="..\Ukinee.Common.Identifiers\Ukinee.Common.Identifiers.csproj" />
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Common\Ukinee.Infrastructure.Ddd.Common.csproj"/>
+        <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers.SourceGenerators\Ukinee.Ddd.Common.Identifiers.SourceGenerators.csproj">
+          <OutputItemType>Analyzer</OutputItemType>
+          <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+        </ProjectReference>
+        <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers\Ukinee.Ddd.Common.Identifiers.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
     </ItemGroup>
 
 </Project>

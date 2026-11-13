@@ -22,7 +22,7 @@
 
     <ItemGroup>
 
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.DependencyInjection\Ukinee.Infrastructure.Ddd.DependencyInjection.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.DependencyInjection\Ukinee.Ddd.DependencyInjection.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.EndToEnd\Ukinee.Infrastructure.Ddd.Tests.EndToEnd.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj" />

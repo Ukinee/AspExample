@@ -1,7 +1,8 @@
-﻿using Ukinee.Common.Identifiers.Attributes;
-using Ukinee.Infrastructure.Ddd.Common.Authorization.Domain;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.EntityFeatures.Contracts;
+﻿using Ukinee.Authorization.Domain;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
+using Ukinee.Ddd.Common.Authorization.Domain;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;

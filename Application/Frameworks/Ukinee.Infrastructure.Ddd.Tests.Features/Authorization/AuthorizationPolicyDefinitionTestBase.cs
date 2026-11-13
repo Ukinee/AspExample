@@ -1,5 +1,5 @@
-﻿using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Local.AccessValidation.Contracts;
+﻿using Ukinee.Ddd.Local.Authorization.Contracts;
+using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;
 using Ukinee.Users.Common.ValueObjects;

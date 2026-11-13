@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Ukinee.Common.Identifiers.Attributes;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
+using Ukinee.Ddd.Common.Entities;
 
 namespace Ukinee.DbAccess.Extensions;
 

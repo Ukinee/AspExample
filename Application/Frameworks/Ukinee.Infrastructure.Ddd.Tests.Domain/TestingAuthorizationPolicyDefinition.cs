@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
-using Ukinee.Infrastructure.Ddd.Common.Authorization.Domain;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Authorization.Domain;
+using Ukinee.Ddd.Common.Entities;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain;
 

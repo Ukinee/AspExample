@@ -8,15 +8,15 @@
 
 
     <ItemGroup>
-    <ProjectReference Include="$(SourceGeneratorsPath)Ukinee.Common.Identifiers.SourceGenerators.csproj"
-                      OutputItemType="Analyzer"
-                      ReferenceOutputAssembly="false"/>
-      <ProjectReference Include="..\Ukinee.Common.Identifiers\Ukinee.Common.Identifiers.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Common\Ukinee.Infrastructure.Ddd.Common.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.External.Api.Domain\Ukinee.Infrastructure.Ddd.External.Api.Domain.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Local\Ukinee.Infrastructure.Ddd.Local.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Synchronization\Ukinee.Infrastructure.Ddd.Synchronization.csproj" />
-      <ProjectReference Include="..\Ukinee.Infrastructure.SignalR.Server\Ukinee.Infrastructure.SignalR.Server.csproj" />
+    <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers.SourceGenerators\Ukinee.Ddd.Common.Identifiers.SourceGenerators.csproj">
+      <OutputItemType>Analyzer</OutputItemType>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers\Ukinee.Ddd.Common.Identifiers.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.External.Api.Domain\Ukinee.Ddd.External.Api.Domain.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.SignalR.Server\Ukinee.Ddd.SignalR.Server.csproj" />
     </ItemGroup>
 
 

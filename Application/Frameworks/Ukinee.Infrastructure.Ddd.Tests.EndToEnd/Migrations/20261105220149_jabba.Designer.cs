@@ -25,7 +25,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Ukinee.Infrastructure.Ddd.Local.EfCore.Features.Versioning.ChangeSequenceEntry", b =>
+            modelBuilder.Entity("Ukinee.Ddd.Local.EfCore.Features.Versioning.ChangeSequenceEntry", b =>
                 {
                     b.Property<string>("Tag")
                         .HasMaxLength(128)

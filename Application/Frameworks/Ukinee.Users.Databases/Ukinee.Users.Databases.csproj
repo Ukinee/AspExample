@@ -11,7 +11,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Local.EfCore\Ukinee.Infrastructure.Ddd.Local.EfCore.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Local.EfCore\Ukinee.Ddd.Local.EfCore.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />
     </ItemGroup>
 

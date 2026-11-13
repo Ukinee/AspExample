@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
-using Ukinee.Infrastructure.Ddd.External.Api.UseCaseServicesAdapters;
+using Ukinee.Ddd.External.Api.UseCaseServicesAdapters;
 using Ukinee.Infrastructure.Ddd.External.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;

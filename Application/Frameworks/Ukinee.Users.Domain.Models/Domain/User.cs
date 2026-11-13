@@ -1,6 +1,6 @@
 ﻿using System.Collections.Immutable;
-using Ukinee.Common.Identifiers.Attributes;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
+using Ukinee.Ddd.Common.Entities;
 
 namespace Ukinee.Users.Domain;
 

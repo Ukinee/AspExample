@@ -1,9 +1,9 @@
 ﻿using FluentValidation;
-using Ukinee.Infrastructure.Ddd.Local;
+using Ukinee.Ddd.Local;
+using Ukinee.Ddd.SignalR.Server.Services;
 using Ukinee.Infrastructure.Ddd.Synchronization.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.SignalR.Server.Contracts;
-using Ukinee.Infrastructure.SignalR.Server.Services;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
