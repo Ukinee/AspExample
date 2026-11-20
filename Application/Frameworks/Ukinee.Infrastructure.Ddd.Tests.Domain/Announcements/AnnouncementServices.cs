@@ -1,10 +1,8 @@
-﻿using System.Collections.Immutable;
-using System.Diagnostics;
-using FluentValidation;
-using Ukinee.Ddd.Common.Authorization.Domain;
-using Ukinee.Ddd.Local;
-using Ukinee.Infrastructure.Ddd.Synchronization.Contracts;
-using Ukinee.Infrastructure.SignalR.Server.Contracts;
+﻿using FluentValidation;
+using Ukinee.Ddd.External.Contracts;
+using Ukinee.Ddd.Local.Contracts;
+using Ukinee.Ddd.SignalR.Server.Contracts;
+using Ukinee.Ddd.SignalR.Server.Services;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
@@ -61,8 +59,8 @@ public class UpdateAnnouncementContentsRequestValidator : AbstractValidator<IEnu
 
 public class AnnouncementSignalRRouteResolver : DefaultRouteResolver<TestingTag, AnnouncementIdentifier, Announcement, AnnouncementSignalRRequest>
 {
-    public AnnouncementSignalRRouteResolver(IAccessTagger<AnnouncementIdentifier, Announcement, AnnouncementSignalRRequest> accessPolicy) : base(
-        accessPolicy
+    public AnnouncementSignalRRouteResolver(IEntityAccessTagger<AnnouncementIdentifier, Announcement> entityAccessPolicy) : base(
+        entityAccessPolicy
     ) { }
 }
 

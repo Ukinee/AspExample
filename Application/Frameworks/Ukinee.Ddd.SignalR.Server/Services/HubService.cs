@@ -12,7 +12,7 @@ public sealed class HubService<TIdentifier, TEntity, TRequest>(
     IRouteResolver<TIdentifier, TEntity, TRequest> routeResolver,
     ISignalRConnectionStateStore store,
     IServiceScopeFactory scopeFactory
-) : IHubService<TRequest>
+) : IHubService<TIdentifier, TEntity, TRequest>
 where TEntity : IEntity<TIdentifier>
 where TRequest : ISignalRSubscribeRequest
 {

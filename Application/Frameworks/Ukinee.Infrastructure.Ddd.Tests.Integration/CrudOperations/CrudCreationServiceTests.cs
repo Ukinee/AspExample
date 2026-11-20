@@ -1,15 +1,17 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
-using Ukinee.Infrastructure.Ddd.Common.Exceptions;
-using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Exceptions;
+using Ukinee.Ddd.Common.UnitOfWork.Startup;
+using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DataSources;
 using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
-using Ukinee.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
-using Ukinee.Ddd.Local.Authorization.Exceptions;
-using Ukinee.Ddd.Local.Repositories;
+using Ukinee.Ddd.External.Api.Dsl;
+using Ukinee.Ddd.Local.Authorization;
+using Ukinee.Ddd.Local.Contracts;
+using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.InMemory.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
@@ -55,21 +57,21 @@ public class CrudCreationServiceTests : TestBase
                         .SetHandlerLifetime(TimeSpan.FromMinutes(3));
                 }
             )
-            .LocalContexts.AddInMemoryContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+            .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                 .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                     .SetAccessPolicy(announcementPolicy)
                     .AddCreateUseCase<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
                     .AddUpdateUseCase<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                 )
             )
-            .LocalContexts.AddInMemoryContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+            .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                 .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                     .SetAccessPolicy(borderPolicy)
                     .AddCreateUseCase<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
                     .AddUpdateUseCase<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
                 )
             )
-            .LocalContexts.AddInMemoryContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
+            .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
                 .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                     .SetAccessPolicy(cookiePolicy)
                     .AddCreateUseCase<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()

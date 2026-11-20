@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Replication\Ukinee.Ddd.Extensions.Replication.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.External\Ukinee.Ddd.External.csproj" />
       <ProjectReference Include="..\Ukinee.Infrastructure.Json\Ukinee.Infrastructure.Json.csproj" />

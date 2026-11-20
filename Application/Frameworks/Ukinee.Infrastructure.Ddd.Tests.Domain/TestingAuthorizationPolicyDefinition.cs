@@ -1,5 +1,4 @@
 ﻿using System.Linq.Expressions;
-using Ukinee.Ddd.Common.Authorization.Domain;
 using Ukinee.Ddd.Common.Entities;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain;

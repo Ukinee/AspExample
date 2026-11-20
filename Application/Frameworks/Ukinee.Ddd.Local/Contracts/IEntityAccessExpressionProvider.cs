@@ -2,7 +2,7 @@
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.Authorization.Contracts;
+namespace Ukinee.Ddd.Local.Contracts;
 
 public interface IEntityAccessExpressionProvider<TIdentifier, TEntity> :
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity>,

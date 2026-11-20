@@ -10,6 +10,9 @@ using Ukinee.Ddd.DependencyInjection.DataSources;
 using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
 using Ukinee.Ddd.DependencyInjection.EntityFeatures.ApiServer;
 using Ukinee.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
+using Ukinee.Ddd.Local.AspNetCore;
+using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.InMemory.Dsl;
 using Ukinee.Ddd.SignalR.Server.Services;
 using Ukinee.Ddd.SignalR.Server.Startup;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
@@ -69,53 +72,51 @@ public static class SetupServerServices
 
             serviceCollection
                 .RegisterModule<ServerTag>()
-                .LocalContexts.AddInMemoryContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+                .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                         .SetAccessPolicy(announcementPolicy)
-                        .AddCreateUseCase<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                        .AddUpdateUseCase<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
+                        .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+                        .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                     )
                     .ApiServer.Register<AnnouncementResponse>(
                         config.ApiBaseRoute,
-                        announcementPolicy,
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                     )
-                    .SignalRServer.Register<THub, AnnouncementSignalRRequest, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
+                    .SignalRServer.Register<THub, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
                         .SetGroupResolver<AnnouncementSignalRRouteResolver>()
                         .SetAccessValidationService<AnnouncementSignalRAccessValidator>()
                     )
                 )
-                .LocalContexts.AddInMemoryContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+                .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                         .SetAccessPolicy(borderPolicy)
-                        .AddCreateUseCase<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
-                        .AddUpdateUseCase<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
+                        .AddCreateFeature<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
+                        .AddUpdateFeature<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
                     )
                     .ApiServer.Register<BorderResponse>(
                         config.ApiBaseRoute,
-                        borderPolicy,
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
                     )
-                    .SignalRServer.Register<THub, BorderSignalRRequest, BorderResponse>(signalRConfigurator => signalRConfigurator
+                    .SignalRServer.Register<THub, BorderSignalRRequest>(signalRConfigurator => signalRConfigurator
                         .SetGroupResolver<BorderSignalRRouteResolver>()
                         .SetAccessValidationService<BorderSignalRAccessValidator>()
                     )
                 )
-                .LocalContexts.AddInMemoryContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
+                .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .SetAccessPolicy(cookiePolicy)
-                        .AddCreateUseCase<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
-                        .AddUpdateUseCase<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
+                        // .SetAccessPolicy(cookiePolicy)
+                        .AllowAllAccess()
+                        .AddCreateFeature<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
+                        .AddUpdateFeature<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
                     )
                     .ApiServer.Register<CookieResponse>(
                         config.ApiBaseRoute,
-                        cookiePolicy,
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateCookieRequest, UpdateCookieRequest>()
                     )
-                    .SignalRServer.Register<THub, CookieSignalRRequest, CookieResponse>(signalRConfigurator => signalRConfigurator
+                    .SignalRServer.Register<THub, CookieSignalRRequest>(signalRConfigurator => signalRConfigurator
                         .SetGroupResolver<CookieSignalRRouteResolver>()
                         .SetAccessValidationService<CookieSignalRAccessValidator>()
                     )

@@ -1,8 +1,6 @@
-﻿using Ukinee.Authorization.Domain;
-using Ukinee.Ddd.Common.Identifiers.Attributes;
-using Ukinee.Ddd.Common.Authorization.Domain;
+﻿using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.SignalR.Server.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
@@ -39,7 +37,7 @@ public record CookieResponse
     public required bool IsAvailableForPublicRead { get; init; }
 }
 
-public record CookieSignalRRequest(Guid Identifier, SubscribeAccessModes AccessModes) : ISignalRSubscribeRequest { }
+public record CookieSignalRRequest(Guid Identifier) : ISignalRSubscribeRequest;
 
 [HasIdentifier(typeof(CookieIdentifier))]
 public partial record Cookie : IEntity<CookieIdentifier>, IEntityWithPublicRead<Cookie>

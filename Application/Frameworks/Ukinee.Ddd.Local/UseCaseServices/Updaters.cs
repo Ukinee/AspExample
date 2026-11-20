@@ -4,9 +4,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
-using Ukinee.Ddd.Local.Authorization.Contracts;
-using Ukinee.Ddd.Local.Repositories;
-using Ukinee.Ddd.Local.UseCaseServices.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;

@@ -10,14 +10,20 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
+using Ukinee.Ddd.Common.UnitOfWork.Contacts;
+using Ukinee.Ddd.Common.UnitOfWork.Implementations;
 using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Implementations;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.DataSources;
-using Ukinee.Ddd.DependencyInjection.DataSources.Database;
 using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
 using Ukinee.Ddd.DependencyInjection.EntityFeatures.ApiServer;
 using Ukinee.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
+using Ukinee.Ddd.Extensions.Versioning.EfCore.Dsl;
+using Ukinee.Ddd.Local.AspNetCore;
+using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.EfCore.Dsl;
+using Ukinee.Ddd.Local.EfCore.Postgres.Versioning;
 using Ukinee.Ddd.Local.MediatR;
 using Ukinee.Ddd.SignalR.Server.Services;
 using Ukinee.Ddd.SignalR.Server.Startup;
@@ -72,21 +78,21 @@ public static class SetupMinimalServerExample
                         }
                     )
                 )
-                .LocalContexts.AddHardDeletionDatabaseContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+                .DatabaseContext.AddHardDeletionContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.Register(dddConfigurator => dddConfigurator
-                        .SetAccessPolicy(announcementPolicy)
+                        // .SetAccessPolicy(announcementPolicy)
+                        .AllowAllAccess()
                         .WithVersioningFeature()
-                        .AddCreateUseCase<CreateAnnouncementRequest, AnnouncementFactory>()
-                        .AddUpdateUseCase<UpdateAnnouncementContentsRequest, AnnouncementFactory>()
+                        .AddCreateFeature<CreateAnnouncementRequest, AnnouncementFactory>()
+                        .AddUpdateFeature<UpdateAnnouncementContentsRequest, AnnouncementFactory>()
                     )
                     .ApiServer.Register<AnnouncementResponse>(
                         config.ApiBaseRoute,
-                        announcementPolicy,
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                             .AddGroupConfiguration(builder => builder.AllowAnonymous())
                     )
-                    .SignalRServer.Register<THub, AnnouncementSignalRRequest, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
+                    .SignalRServer.Register<THub, AnnouncementSignalRRequest>(signalRConfigurator => signalRConfigurator
                         .SetGroupResolver<AnnouncementSignalRRouteResolver>()
                         .SetAccessValidationService<AnnouncementSignalRAccessValidator>()
                     )

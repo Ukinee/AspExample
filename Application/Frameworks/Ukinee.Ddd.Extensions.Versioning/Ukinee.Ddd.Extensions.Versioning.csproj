@@ -8,7 +8,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Replication\Ukinee.Ddd.Extensions.Replication.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
+      <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
     </ItemGroup>
 
 </Project>

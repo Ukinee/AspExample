@@ -13,6 +13,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.SignalR.Common\Ukinee.Ddd.SignalR.Common.csproj" />
     </ItemGroup>
 

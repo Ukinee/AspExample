@@ -1,6 +1,8 @@
 ﻿using Ardalis.Specification;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
 using Ukinee.Users.Common.ValueObjects;
 

@@ -32,14 +32,16 @@
     <ItemGroup>
 
 
-        <ProjectReference Include="..\Ukinee.Ddd.DependencyInjection\Ukinee.Ddd.DependencyInjection.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning.InMemory\Ukinee.Ddd.Extensions.Versioning.InMemory.csproj" />
+
+
+        <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj" />
+
+
+        <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
 
 
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Services\Repositories\" />
     </ItemGroup>
 
 </Project>

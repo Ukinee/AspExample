@@ -32,3 +32,5 @@ public record PayloadRequest<TPayload, TResponse> : IRequest<IReadOnlyCollection
     public required UserContext UserContext { get; init; }
     public required IReadOnlyCollection<TPayload> Contents { get; init; }
 }
+
+public readonly record struct UpdatedEntry<TIdentifier>(TIdentifier Identifier);

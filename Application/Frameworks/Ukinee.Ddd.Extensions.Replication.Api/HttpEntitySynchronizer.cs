@@ -1,8 +1,8 @@
 ﻿using System.Diagnostics;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Extensions.Replication.Contracts;
-using Ukinee.Ddd.Extensions.Replication.Domain;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.External.Api.Domain.ValueObjects;
 using Ukinee.Ddd.External.Api.GatewayServices;

@@ -20,10 +20,5 @@ public static class SpecificationExtensions
         {
             return predicate == null ? specification : specification.Where(predicate);
         }
-
-        public ISpecificationBuilder<TEntity> NotSoftDeleted()
-        {
-            return specification.Where(DddExpressionFactory.NotSoftDeleted<TEntity>());
-        }
     }
 }

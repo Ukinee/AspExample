@@ -1,9 +1,8 @@
 ﻿using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Local.Authorization.Contracts;
-using Ukinee.Ddd.Local.Authorization.Exceptions;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.Authorization.Extensions;
+namespace Ukinee.Ddd.Local.Authorization;
 
 public static class EnsureHasAccessExtensions
 {

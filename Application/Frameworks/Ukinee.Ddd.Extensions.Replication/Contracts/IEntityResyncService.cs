@@ -1,6 +1,6 @@
 ﻿using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
-using Ukinee.Ddd.Extensions.Replication.Domain;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Extensions.Replication.Contracts;

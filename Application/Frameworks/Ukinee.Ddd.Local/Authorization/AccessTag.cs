@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Ddd.Local.Authorization.Domain;
+﻿namespace Ukinee.Ddd.Local.Authorization;
 
 public abstract record AccessTag
 {

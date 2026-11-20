@@ -1,4 +1,4 @@
-﻿using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
+﻿using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.Mocks;
 

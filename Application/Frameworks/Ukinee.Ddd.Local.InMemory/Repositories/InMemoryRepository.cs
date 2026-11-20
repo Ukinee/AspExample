@@ -4,7 +4,7 @@ using Ardalis.Specification;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.Common.Exceptions;
-using Ukinee.Ddd.Local.Repositories;
+using Ukinee.Ddd.Local.Contracts;
 
 namespace Ukinee.Ddd.Local.InMemory.Repositories;
 

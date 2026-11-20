@@ -1,5 +1,6 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.InMemory.Transacted;
 

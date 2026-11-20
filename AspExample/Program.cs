@@ -1,20 +1,26 @@
 using Scalar.AspNetCore;
 using Serilog;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
-using Ukinee.Ddd.DependencyInjection.EntityFeatures.ApiServer;
-using Ukinee.Ddd.DependencyInjection.Services;
-using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
+using Ukinee.Ddd.Local.AspNetCore;
+using Ukinee.Ddd.Local.AspNetCore.ExceptionHandlers;
+using Ukinee.Ddd.Local.EfCore.Contracts;
+using Ukinee.Ddd.SignalR.Client.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
-using Ukinee.Infrastructure.Json.OpenApi;
-using Ukinee.Users.Domain;
-using Ukinee.Users.Startup;
 
 namespace AspExample;
 
 public static class Program
 {
+    public static RegistrationPolicy Client => new RegistrationPolicy()
+        .Ignore<IDisposable>()
+        .AllowMultiple(typeof(IHubConnectionRegisterer<>));
+
+    public static RegistrationPolicy Server => new RegistrationPolicy()
+        .Ignore<IDisposable>()
+        .AllowMultiple<ApiServerDefinition>()
+        .AllowMultiple(typeof(IDatabaseFeature<>));
+
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +37,6 @@ public static class Program
 
     private static void ConfigureAppBuilder(WebApplicationBuilder builder)
     {
-      
         builder.Host.UseSerilog((context, dServices, loggerConfiguration) =>
             {
                 loggerConfiguration
@@ -45,21 +50,22 @@ public static class Program
         {
             builder.Services.AddProblemDetails();
         }
-        
+
         builder.Host.UseDefaultServiceProvider(options =>
-        {
-            options.ValidateOnBuild = true; 
-            options.ValidateScopes = true;  
-        });
+            {
+                options.ValidateOnBuild = true;
+                options.ValidateScopes = true;
+            }
+        );
     }
 
     private static void ConfigureApp(WebApplication app)
     {
         var definitions = app.Services.GetServices<ApiServerDefinition>();
-        
+
         foreach (var def in definitions)
         {
-            def.RegistrationAction(app);
+            def.RegisterAction(app);
         }
 
         if (app.Environment.IsDevelopment())

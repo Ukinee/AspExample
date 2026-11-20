@@ -7,7 +7,8 @@ using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Ddd.Local.Repositories;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 
 #pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
 

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Services;

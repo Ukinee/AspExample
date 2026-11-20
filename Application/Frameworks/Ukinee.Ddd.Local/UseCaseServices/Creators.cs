@@ -3,9 +3,8 @@ using MediatR;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
-using Ukinee.Ddd.Local.Authorization.Contracts;
-using Ukinee.Ddd.Local.Authorization.Extensions;
-using Ukinee.Ddd.Local.Repositories;
+using Ukinee.Ddd.Local.Authorization;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;

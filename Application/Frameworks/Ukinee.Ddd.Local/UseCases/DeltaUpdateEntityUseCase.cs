@@ -1,7 +1,6 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Ddd.Local.UseCases.Contracts;
-using Ukinee.Ddd.Local.UseCaseServices.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCases;

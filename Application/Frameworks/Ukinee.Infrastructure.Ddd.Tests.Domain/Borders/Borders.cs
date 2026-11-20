@@ -1,8 +1,7 @@
-﻿using Ukinee.Authorization.Domain;
+﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
-using Ukinee.Ddd.Common.Authorization.Domain;
-using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.SignalR.Server.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 
@@ -30,10 +29,10 @@ public record BorderResponse
     public required bool IsAvailableForPublicRead { get; init; }
 }
 
-public record BorderSignalRRequest(Guid Identifier, SubscribeAccessModes AccessModes) : ISignalRSubscribeRequest { }
+public record BorderSignalRRequest(Guid Identifier) : ISignalRSubscribeRequest;
 
 [HasIdentifier(typeof(BorderIdentifier))]
-public partial record Border : IEntity<BorderIdentifier>, IEntityWithPublicRead<Border>, IEntityWithVersion<Border>
+public partial record Border : IEntity<BorderIdentifier>, IEntityWithVersion<Border>, IEntityWithPublicRead<Border>
 {
     public required partial BorderIdentifier Identifier { get; init; }
     

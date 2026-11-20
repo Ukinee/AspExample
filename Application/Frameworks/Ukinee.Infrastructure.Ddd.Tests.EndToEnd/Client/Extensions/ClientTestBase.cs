@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Ukinee.Infrastructure.Ddd.Common.LocalCache.Options;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Ddd.Local.Dsl;
 using Ukinee.Infrastructure.Ddd.External.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;

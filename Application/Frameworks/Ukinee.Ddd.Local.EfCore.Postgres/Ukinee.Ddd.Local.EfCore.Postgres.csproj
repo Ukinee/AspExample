@@ -7,7 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Ukinee.Ddd.DependencyInjection\Ukinee.Ddd.DependencyInjection.csproj" />
+      <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning.EfCore\Ukinee.Ddd.Extensions.Versioning.EfCore.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Local.EfCore\Ukinee.Ddd.Local.EfCore.csproj" />
     </ItemGroup>

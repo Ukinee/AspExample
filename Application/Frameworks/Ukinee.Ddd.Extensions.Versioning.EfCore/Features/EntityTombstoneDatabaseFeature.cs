@@ -4,16 +4,18 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Ukinee.DbAccess.Extensions;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
-using Ukinee.Ddd.Local.Authorization.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 using Ukinee.Ddd.Local.Tombstones;
 
 namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 
 public class EntityTombstoneDatabaseFeature<TTag, TIdentifier, TEntity>(
-    IAccessTagger<TIdentifier, TEntity> accessTagger,
+    IEntityAccessTagger<TIdentifier, TEntity> entityAccessTagger,
     TimeProvider timeProvider
 ) : IEntityVersionSaveChangesInterceptor<TTag>,
     IDatabaseFeature<TTag>
@@ -35,7 +37,7 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
 
         foreach (var entry in changedEntries)
         {
-            var tags = accessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).ToImmutableArray();
+            var tags = entityAccessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).ToImmutableArray();
 
             var tombstone = new Tombstone<TIdentifier, TEntity> {
                 Identifier = Guid.NewGuid(),
@@ -68,7 +70,7 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
 }
 
 public class AccessRevocationEntityTombstoneDatabaseFeature<TTag, TIdentifier, TEntity>(
-    IAccessTagger<TIdentifier, TEntity> accessTagger,
+    IEntityAccessTagger<TIdentifier, TEntity> entityAccessTagger,
     TimeProvider timeProvider
 ) : IEntityVersionSaveChangesInterceptor<TTag>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
@@ -110,8 +112,8 @@ where TIdentifier : struct
             if (!oldById.TryGetValue(entry.Entity.Identifier, out var oldEntity))
                 continue;
 
-            var oldTags = accessTagger.GetTags(oldEntity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
-            var newTags = accessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
+            var oldTags = entityAccessTagger.GetTags(oldEntity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
+            var newTags = entityAccessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
 
             if (oldTags.SequenceEqual(newTags))
                 continue;

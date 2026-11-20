@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Local.Authorization.Contracts;
+﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;

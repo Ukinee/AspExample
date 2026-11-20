@@ -5,9 +5,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Utils.Extensions;
-using Ukinee.Ddd.Local.Authorization.Contracts;
-using Ukinee.Ddd.Local.Repositories;
-using Ukinee.Ddd.Local.UseCaseServices.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;

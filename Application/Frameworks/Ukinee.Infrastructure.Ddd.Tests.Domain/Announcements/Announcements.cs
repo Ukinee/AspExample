@@ -1,8 +1,7 @@
-﻿using Ukinee.Authorization.Domain;
+﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
-using Ukinee.Ddd.Common.Authorization.Domain;
-using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.SignalR.Server.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
@@ -25,11 +24,7 @@ public class AnnouncementResponse
     public required string Contents { get; init; }
 }
 
-public class AnnouncementSignalRRequest : ISignalRSubscribeRequest
-{
-    public Guid Identifier { get; init; }
-    public SubscribeAccessModes AccessModes { get; init; }
-}
+public record AnnouncementSignalRRequest(Guid Identifier) : ISignalRSubscribeRequest;
 
 [ApiIdentifier]
 [Identifier(nameof(UserGuid), nameof(Guid))]
@@ -53,6 +48,8 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
     public required partial AnnouncementIdentifier Identifier { get; init; }
     public required bool IsAvailableForPublicRead { get; init; }
 
+    public long GlobalVersion { get; }
+
     public required string Contents { get; init; }
 
     public Announcement OpenPublicRead()
@@ -73,5 +70,4 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
     {
         throw new NotImplementedException();
     }
-    public long GlobalVersion { get; }
 }

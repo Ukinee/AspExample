@@ -1,7 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.Authorization.Exceptions;
+namespace Ukinee.Ddd.Local.Authorization;
 
 public abstract class EntityCreationAccessDeniedException : Exception
 {

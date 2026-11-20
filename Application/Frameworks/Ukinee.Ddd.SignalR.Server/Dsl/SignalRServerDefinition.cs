@@ -1,0 +1,29 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Utils;
+
+namespace Ukinee.Ddd.SignalR.Server.Dsl;
+
+public class SignalRServerDefinition<THub> : IBuildable
+{
+    private List<Action<IServiceCollection>> _services = [];
+
+    public List<ServiceDescriptor> RouteResolver { get; } = [];
+    public List<ServiceDescriptor> AccessValidator { get; } = [];
+    public List<ServiceDescriptor> Sink { get; } = [];
+
+    public void AddServices(Action<IServiceCollection> services)
+    {
+        _services.Add(services);
+    }
+
+    public void Build(RegistrationPolicy policy, IServiceCollection serviceCollection)
+    {
+        foreach (var service in _services)
+            service.Invoke(serviceCollection);
+
+        PayloadHelper.AddFiltered(serviceCollection, policy, RouteResolver);
+        PayloadHelper.AddFiltered(serviceCollection, policy, AccessValidator);
+        PayloadHelper.AddFiltered(serviceCollection, policy, Sink);
+    }
+}

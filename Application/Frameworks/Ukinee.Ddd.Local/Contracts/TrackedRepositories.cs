@@ -3,7 +3,7 @@ using Ardalis.Specification;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Events;
 
-namespace Ukinee.Ddd.Local.Repositories;
+namespace Ukinee.Ddd.Local.Contracts;
 
 public interface ITrackedRepository<in TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>

@@ -1,7 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.UseCases.Contracts;
+namespace Ukinee.Ddd.Local.Contracts;
 
 public interface IDeltaUpdateEntityUseCase<in TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>

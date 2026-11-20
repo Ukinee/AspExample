@@ -1,7 +1,7 @@
 using Ardalis.Specification;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.UseCaseServices.Contracts;
+namespace Ukinee.Ddd.Local.Contracts;
 
 public interface ISpecificationReader<TIdentifier, TEntity>
 {

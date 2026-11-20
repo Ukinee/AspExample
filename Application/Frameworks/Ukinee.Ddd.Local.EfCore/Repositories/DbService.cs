@@ -9,8 +9,8 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Ddd.Local.EfCore.Context;
-using Ukinee.Ddd.Local.Repositories;
 
 namespace Ukinee.Ddd.Local.EfCore.Repositories;
 

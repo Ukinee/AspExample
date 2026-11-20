@@ -2,10 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Ddd.Common.UnitOfWork.Contacts;
+using Ukinee.Ddd.Common.UnitOfWork.Startup;
+using Ukinee.Ddd.Local.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Services;
-using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.Mocks;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 

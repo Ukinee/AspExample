@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 

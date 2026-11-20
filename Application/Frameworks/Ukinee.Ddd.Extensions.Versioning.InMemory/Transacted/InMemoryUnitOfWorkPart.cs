@@ -2,6 +2,7 @@
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.InMemory.Transacted;
 
@@ -139,19 +140,21 @@ where TIdentifier : notnull
         var snapshot = _snapshot;
         _snapshot = null;
 
-        await store.WriteAsync(
-            session =>
-            {
-                foreach (var entry in snapshot)
-                {
-                    if (entry.Original is null)
-                        session.ForceRemove(entry.Identifier);
-                    else
-                        session.ForceUpsert(entry.Original, entry.OriginalVersion);
-                }
-            },
-            cancellationToken
-        );
+        throw new NotImplementedException();
+
+        // await store.WriteAsync(
+        //     session =>
+        //     {
+        //         foreach (var entry in snapshot)
+        //         {
+        //             if (entry.Original is null)
+        //                 session.ForceRemove(entry.Identifier);
+        //             else
+        //                 session.ForceUpsert(entry.Original, entry.OriginalVersion);
+        //         }
+        //     },
+        //     cancellationToken
+        // );
 
         return true;
     }

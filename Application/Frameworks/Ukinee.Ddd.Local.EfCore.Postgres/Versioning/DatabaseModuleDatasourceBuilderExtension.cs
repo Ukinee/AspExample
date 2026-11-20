@@ -1,7 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.DependencyInjection.DataSources.Database;
+using Ukinee.Ddd.Extensions.Versioning.EfCore.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Services;
 using Ukinee.Ddd.Local.EfCore.Context;
+using Ukinee.Ddd.Local.EfCore.Dsl;
 
 namespace Ukinee.Ddd.Local.EfCore.Postgres.Versioning;
 
@@ -12,7 +13,7 @@ public static class PostgresDatabaseDatasourceModuleBuilderExtensions
     {
         public DatabaseDataSourceFactory<TTag, TContext> RegisterPostgresVersioning()
         {
-            factory.SetVersioning<PostgresVersionStrategy<TTag>>();
+            factory.SetVersioning<TTag, TContext, PostgresVersionStrategy<TTag>>();
 
             factory.ConfigureContext((sp, builder) =>
                 {

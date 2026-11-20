@@ -1,7 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Local.UseCaseServices.Contracts;
+namespace Ukinee.Ddd.Local.Contracts;
 
 public interface IEntityDeltaUpdater<in TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
