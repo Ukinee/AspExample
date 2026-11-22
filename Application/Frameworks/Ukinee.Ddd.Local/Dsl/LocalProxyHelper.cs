@@ -28,9 +28,9 @@ public static class LocalProxyHelper
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     {
-        builder.OverwriteEntityReader<TrackedReader<TIdentifier, TEntity>, GetEntityUseCase<TIdentifier, TEntity>>();
-        builder.OverwriteIdentifierReader<TrackedReader<TIdentifier, TEntity>, GetEntityUseCase<TIdentifier, TEntity>>();
-        builder.OverwriteSpecificationReader<TrackedReader<TIdentifier, TEntity>>();
-        builder.OverwriteTrackedReader<TrackedReader<TIdentifier, TEntity>>();
+        builder.OverwriteEntityReader<LocalReader<TIdentifier, TEntity>, GetEntityUseCase<TIdentifier, TEntity>>();
+        builder.OverwriteIdentifierReader<LocalReader<TIdentifier, TEntity>, GetEntityUseCase<TIdentifier, TEntity>>();
+        builder.OverwriteSpecificationReader<LocalReader<TIdentifier, TEntity>>();
+        builder.OverwriteTrackedReader<LocalReader<TIdentifier, TEntity>>();
     }
 }

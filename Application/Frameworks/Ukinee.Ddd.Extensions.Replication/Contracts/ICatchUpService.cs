@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -12,10 +11,7 @@ public interface ICatchUpService<TIdentifier, TEntity>
     public Task CatchUp(UserContext? userContext, long globalVersion, CancellationToken cancellationToken);
 }
 
-public class CatchUpService<TIdentifier, TEntity>(
-    IEntityResyncService<TIdentifier, TEntity> resyncService,
-    IServiceProvider serviceProvider
-) : ICatchUpService<TIdentifier, TEntity>
+public class CatchUpService<TIdentifier, TEntity>(IServiceScopeFactory serviceProvider) : ICatchUpService<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : struct
 {
@@ -26,8 +22,10 @@ where TIdentifier : struct
 
     public async Task CatchUp(UserContext? userContext, long globalVersion, CancellationToken cancellationToken)
     {
-        var scope = serviceProvider.CreateScope();
+        using var scope = serviceProvider.CreateScope();
+
         var syncTarget = scope.ServiceProvider.GetRequiredService<IEntitySyncTarget<TIdentifier, TEntity>>();
+        var resyncService = scope.ServiceProvider.GetRequiredService<IEntityResyncService<TIdentifier, TEntity>>();
 
         var cursor = await syncTarget.GetLastKnownCursor(cancellationToken);
 

@@ -11,7 +11,7 @@ namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Services;
 
 public class EfCoreSyncDataReader<TIdentifier, TEntity>(
     ITombstoneReader<TIdentifier, TEntity> tombstoneReader,
-    ITrackedReader<TIdentifier, TEntity> trackedReader
+    ILocalReader<TIdentifier, TEntity> localReader
 ) : ISyncDataReader<TIdentifier, TEntity>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
 where TIdentifier : notnull
@@ -37,7 +37,7 @@ where TIdentifier : notnull
             .Take(maxEntries + 1)
             .Specification;
 
-        var entities = await trackedReader.FindManyAsync(userContext, entitySpecification, cancellationToken).ToListAsync(cancellationToken);
+        var entities = await localReader.FindManyAsync(userContext, entitySpecification, cancellationToken).ToListAsync(cancellationToken);
 
         var tombstoneSpecification = Specification
             .For<Tombstone<TIdentifier, TEntity>>()

@@ -10,10 +10,10 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;
 
-public class TrackedReader<TIdentifier, TEntity>(
+public class LocalReader<TIdentifier, TEntity>(
     ITrackedRepository<TIdentifier, TEntity> repository,
     IEntityReadAccessExpressionProvider<TIdentifier, TEntity> accessValidator
-) : ITrackedReader<TIdentifier, TEntity>
+) : ILocalReader<TIdentifier, TEntity>
 where TIdentifier : struct
 where TEntity : class, IEntity<TIdentifier>
 {

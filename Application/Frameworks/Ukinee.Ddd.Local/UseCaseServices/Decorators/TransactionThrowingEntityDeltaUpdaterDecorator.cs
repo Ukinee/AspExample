@@ -7,8 +7,8 @@ namespace Ukinee.Ddd.Local.UseCaseServices.Decorators;
 
 public class TransactionThrowingEntityDeltaUpdaterDecorator<TIdentifier, TEntity>(
     IUnitOfWorkProvider uowProvider,
-    IEntityDeltaUpdater<TIdentifier, TEntity> inner
-) : IEntityDeltaUpdater<TIdentifier, TEntity>
+    ILocalEntityDeltaUpdater<TIdentifier, TEntity> inner
+) : ILocalEntityDeltaUpdater<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 {
     public Task<TEntity> Update(UserContext userContext, TIdentifier identifier, Func<TEntity, TEntity> updateFactory, CancellationToken cancellationToken)

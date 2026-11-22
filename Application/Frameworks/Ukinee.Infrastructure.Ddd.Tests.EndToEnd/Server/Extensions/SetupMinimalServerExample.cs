@@ -61,8 +61,6 @@ public static class SetupMinimalServerExample
 
             serviceCollection.AddScoped<IUserContextProvider, TestingUserContextProvider>(_ => new TestingUserContextProvider(UserContext.Test));
 
-            // var announcementPolicy = AuthorizationPolicyDefinition.GuestReadAndOwnerEdit<AnnouncementIdentifier, Announcement>(identifier => identifier.UserGuid);
-
             serviceCollection
                 .RegisterModule<ServerTag>()
                 .DatabaseDatasource.Register<ServerDbContext>(databaseConfigurator => databaseConfigurator
@@ -75,7 +73,6 @@ public static class SetupMinimalServerExample
                 )
                 .DatabaseContext.AddHardDeletionContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.Register(dddConfigurator => dddConfigurator
-                        // .SetAccessPolicy(announcementPolicy)
                         .AllowAllAccess()
                         .WithVersioningFeature()
                         .AddCreateFeature<CreateAnnouncementRequest, AnnouncementFactory>()

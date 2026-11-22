@@ -163,21 +163,21 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     }
 
     public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> OverwriteDeltaEntityUpdater<TImplementation, TUseCase>()
-    where TImplementation : class, IEntityDeltaUpdater<TIdentifier, TEntity>
+    where TImplementation : class, ILocalEntityDeltaUpdater<TIdentifier, TEntity>
     where TUseCase : class, IDeltaUpdateEntityUseCase<TIdentifier, TEntity>
     {
         Feature.DeltaEntityUpdater.Clear();
 
         IEnumerable<ServiceDescriptor> descriptors = [
             ..PayloadHelper.Service<IDeltaUpdateEntityUseCase<TIdentifier, TEntity>, TUseCase>(ServiceLifetime),
-            ..PayloadHelper.Service<IEntityDeltaUpdater<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),
+            ..PayloadHelper.Service<ILocalEntityDeltaUpdater<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),
         ];
 
         Feature.DeltaEntityUpdater.AddRange(descriptors);
 
         if (ThrowOnTransaction)
         {
-            ServiceDescriptorDecorators.Decorate<IEntityDeltaUpdater<TIdentifier, TEntity>, TransactionThrowingEntityDeltaUpdaterDecorator<TIdentifier, TEntity>>(
+            ServiceDescriptorDecorators.Decorate<ILocalEntityDeltaUpdater<TIdentifier, TEntity>, TransactionThrowingEntityDeltaUpdaterDecorator<TIdentifier, TEntity>>(
                 Feature.DeltaEntityUpdater
             );
         }
@@ -193,11 +193,11 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     }
 
     public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> OverwriteSpecificationReader<TImplementation>()
-    where TImplementation : class, ISpecificationReader<TIdentifier, TEntity>
+    where TImplementation : class, ILocalSpecificationReader<TIdentifier, TEntity>
     {
         Feature.SpecificationReader.Clear();
 
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<ISpecificationReader<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),];
+        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<ILocalSpecificationReader<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),];
 
         Feature.SpecificationReader.AddRange(descriptors);
 
@@ -205,11 +205,11 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     }
 
     public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> OverwriteTrackedReader<T>()
-    where T : class, ITrackedReader<TIdentifier, TEntity>
+    where T : class, ILocalReader<TIdentifier, TEntity>
     {
         Feature.TrackedReader.Clear();
 
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<ITrackedReader<TIdentifier, TEntity>, T>(ServiceLifetime),];
+        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<ILocalReader<TIdentifier, TEntity>, T>(ServiceLifetime),];
 
         Feature.TrackedReader.AddRange(descriptors);
 

@@ -60,6 +60,34 @@ public static class SetupAuthServerServices
 
             serviceCollection
                 .RegisterModule<ServerTag>()
+                .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
+                    .MainHosting.Remote.AddRemoteContext(contextConfigurator => contextConfigurator
+                        .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
+                            .WithMapper<AnnouncementMapService>()
+                            .AddCreateFeature<CreateAnnouncementRequest>()
+                            .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                        )
+                        .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator
+                            // .RegisterVersionedReplicationSource()
+                        )
+                    )
+                    .AddSecondaryHosting.InMemoryContext.AddContext(contextConfigurator => contextConfigurator
+                        .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator // ридеры всегда регистрируются тут
+                                .AllowAllAccess()
+                                .RegisterVersionedReplicationTarget() // Метод расширения, требует IEntityWithVersion
+                                .RegisterOfflineOutbox(offlineOutboxBuilder => offlineOutboxBuilder // Метод расширения. Требует, чтобы TEntity был особым интерфейсом вроде IOfflineEntity, который содержит временный id события в outbox, и bool is exists on server (отправлено из outbox или нет), хотя как только сервер получил запрос, он его выполнил и мы при получении результат должны заменить сущность на актуальную. Хм.
+                                    .AddCreateFeature<CreateAnnouncementRequest>() // не валидируем, не используем сами
+                                    .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                                ) // без этого метода - локальные данные только для чтения
+                            // Создавать локальные сущности напрямую не имеет смысла, только для outbox // .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+                            // аналогично // .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
+                        )
+                    )
+                )
+                .Build(policy);
+
+            serviceCollection
+                .RegisterModule<ServerTag>()
                 .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
                         .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)

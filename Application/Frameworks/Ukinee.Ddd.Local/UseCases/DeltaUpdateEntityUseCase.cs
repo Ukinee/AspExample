@@ -5,7 +5,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCases;
 
-public class DeltaUpdateEntityUseCase<TIdentifier, TEntity>(IEntityDeltaUpdater<TIdentifier, TEntity> updater) : IDeltaUpdateEntityUseCase<TIdentifier, TEntity>
+public class DeltaUpdateEntityUseCase<TIdentifier, TEntity>(ILocalEntityDeltaUpdater<TIdentifier, TEntity> updater) : IDeltaUpdateEntityUseCase<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : notnull
 {

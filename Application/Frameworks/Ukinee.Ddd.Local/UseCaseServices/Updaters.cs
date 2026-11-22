@@ -13,7 +13,7 @@ public class TrackedEntityDeltaUpdater<TIdentifier, TEntity>(
     IEditableTrackedRepository<TIdentifier, TEntity> repository,
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
-) : IEntityDeltaUpdater<TIdentifier, TEntity>
+) : ILocalEntityDeltaUpdater<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {
