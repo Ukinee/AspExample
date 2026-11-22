@@ -5,8 +5,10 @@ using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.External.Api.Dsl;
 using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.InMemory.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
@@ -25,8 +27,6 @@ public class UnsupportedTransactionServicesThrowsTests : TestBase
         };
 
         var registrationPolicy = new RegistrationPolicy();
-
-        var eventPolicy = AuthorizationPolicyDefinition.GuestReadAndOwnerEdit<AnnouncementIdentifier, Announcement>(identifier => identifier.UserGuid);
 
         services
             .SetupUnitOfWork()
@@ -49,17 +49,16 @@ public class UnsupportedTransactionServicesThrowsTests : TestBase
             )
             .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                 .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                    .SetAccessPolicy(eventPolicy)
-                    .AddCreateUseCase<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                    .AddUpdateUseCase<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
+                    .AllowAllAccess()
+                    .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+                    .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                 )
             )
-            .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+            .ApiContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                 .Ddd.Register<BorderResponse>(dddConfigurator => dddConfigurator
-                    .WithReadCacheAndEditingInvalidation()
-                    .WithMapsterResponseToEntityMap()
-                    .AddCreateUseCase<CreateBorderRequest>()
-                    .AddUpdateUseCase<UpdateBorderRequest>()
+                    .WithMapper<BorderMapService>()
+                    .AddCreateFeature<CreateBorderRequest>()
+                    .AddUpdateFeature<UpdateBorderRequest>()
                 )
             )
             .Build(registrationPolicy);

@@ -1,11 +1,11 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Tests.Domain;
+using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
 
-namespace Ukinee.Infrastructure.Ddd.Tests.Features.Authorization;
+namespace Ukinee.Ddd.Local.Extensions.Authorization.Tests;
 
 public class GuestAuthorizationPolicyDefinitionTests : AuthorizationPolicyDefinitionTestBase
 {

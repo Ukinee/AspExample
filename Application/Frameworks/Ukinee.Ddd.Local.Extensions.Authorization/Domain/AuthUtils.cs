@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using Ukinee.Ddd.Local.Authorization;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization.Domain;
@@ -11,13 +12,10 @@ public static class AuthUtils
     public static bool HasAllRoles(UserContext ctx, ImmutableArray<string> required) =>
         required.IsDefaultOrEmpty || Enumerable.All(required, role => ctx.Roles.Contains(role));
 
-    public static IEnumerable<AccessTag> ToTags(UserContext userContext, SubscribeAccessModes modes, ImmutableArray<ReadAccessRule> rules)
+    public static IEnumerable<AccessTag> ToTags(UserContext userContext, ImmutableArray<ReadAccessRule> rules)
     {
         foreach (var rule in rules)
         {
-            if (!MatchesFlag(rule.Mode, modes))
-                continue;
-
             if (rule.Mode is not ReadAccessMode.Guest && !userContext.IsAuthenticated)
                 continue;
 
@@ -34,17 +32,5 @@ public static class AuthUtils
                 _ => throw new ArgumentOutOfRangeException(nameof(rule.Mode)),
             };
         }
-    }
-
-    private static bool MatchesFlag(ReadAccessMode ruleMode, SubscribeAccessModes modes)
-    {
-        return ruleMode switch {
-            ReadAccessMode.Guest => modes.HasFlagFast(SubscribeAccessModes.Guest),
-            ReadAccessMode.LoggedIn => modes.HasFlagFast(SubscribeAccessModes.LoggedIn),
-            ReadAccessMode.OwnerOnly => modes.HasFlagFast(SubscribeAccessModes.OwnerOnly),
-            ReadAccessMode.SharedUsers => modes.HasFlagFast(SubscribeAccessModes.SharedUsers),
-            ReadAccessMode.Roles => modes.HasFlagFast(SubscribeAccessModes.Roles),
-            _ => throw new ArgumentOutOfRangeException(nameof(ruleMode), ruleMode, null)
-        };
     }
 }

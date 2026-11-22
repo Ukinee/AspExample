@@ -25,6 +25,8 @@
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore.Postgres/Ukinee.Ddd.Local.EfCore.Postgres.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore.SoftDeletion/Ukinee.Ddd.Local.EfCore.SoftDeletion.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore/Ukinee.Ddd.Local.EfCore.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.Tests/Ukinee.Ddd.Local.Extensions.Authorization.Tests.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization/Ukinee.Ddd.Local.Extensions.Authorization.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.InMemory/Ukinee.Ddd.Local.InMemory.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local/Ukinee.Ddd.Local.csproj" />

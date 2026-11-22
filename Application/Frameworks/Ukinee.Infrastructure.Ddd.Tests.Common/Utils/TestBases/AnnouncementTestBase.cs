@@ -1,5 +1,4 @@
 ﻿using System.Linq.Expressions;
-using Ukinee.Ddd.Extensions.Versioning.InMemory.Transacted;
 using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 
@@ -8,7 +7,6 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 public abstract class AnnouncementTestBase : TestBase
 {
     protected IEditableTrackedRepository<AnnouncementIdentifier, Announcement> Repository => GetService<IEditableTrackedRepository<AnnouncementIdentifier, Announcement>>();
-    protected InMemoryStore<AnnouncementIdentifier, Announcement> Store => GetService<InMemoryStore<AnnouncementIdentifier, Announcement>>();
 
     protected static Announcement Example1 => ExampleAnnouncementFactory.Example1;
     protected static AnnouncementIdentifier Identifier1 => ExampleAnnouncementFactory.Example1.Identifier;

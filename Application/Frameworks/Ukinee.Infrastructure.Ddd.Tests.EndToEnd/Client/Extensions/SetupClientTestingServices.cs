@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Infrastructure.Ddd.External.Contracts;
+using Ukinee.Ddd.External.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 using Ukinee.Infrastructure.Options.Extensions;
 using Ukinee.Users.Domain;

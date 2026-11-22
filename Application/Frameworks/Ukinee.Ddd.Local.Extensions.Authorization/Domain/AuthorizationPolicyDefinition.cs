@@ -5,26 +5,6 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 
-
-
-[Flags]
-public enum SubscribeAccessModes
-{
-    Guest = 1,
-    LoggedIn = 2,
-    OwnerOnly = 4,
-    SharedUsers = 8,
-    Roles = 16,
-}
-
-public static class SubscribeAccessModesExtensions
-{
-    public static bool HasFlagFast(this SubscribeAccessModes value, SubscribeAccessModes flag)
-    {
-        return (value & flag) != 0;
-    }
-}
-
 public enum ReadAccessMode
 {
     Guest,

@@ -8,12 +8,10 @@ using Ukinee.Ddd.SignalR.Server.Services;
 
 namespace Ukinee.Ddd.SignalR.Server.Dsl;
 
-public class SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> :
-    IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>,
-    IAccessValidationServiceRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>
+public class SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> :
+    IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where THub : HubBase
-where TRequest : ISignalRSubscribeRequest
 {
     internal readonly SignalRServerDefinition<THub> Feature;
 
@@ -21,37 +19,30 @@ where TRequest : ISignalRSubscribeRequest
     {
         Feature = feature;
 
-        Feature.AddServices(sc => sc.AddSingleton<IHubService<TIdentifier, TEntity, TRequest>, HubService<TIdentifier, TEntity, TRequest>>());
-        Feature.AddServices(sc => sc.AddSingleton<INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventReceiver<TIdentifier, TEntity>>());
-        Feature.AddServices(sc => sc.AddSingleton<INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventReceiver<TIdentifier, TEntity>>());
-        Feature.AddServices(sc => sc.AddSingleton<INotificationHandler<DeletedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventReceiver<TIdentifier, TEntity>>());
+        Feature.AddServices(sc => sc
+            .AddSingleton<INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>()
+        );
+
+        Feature.AddServices(sc => sc
+            .AddSingleton<INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>()
+        );
+
+        Feature.AddServices(sc => sc
+            .AddSingleton<INotificationHandler<DeletedDomainEvent<TIdentifier, TEntity>>, SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>()
+        );
     }
 
-    IAccessValidationServiceRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>
-        IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>.SetGroupResolver<TImplementation>()
+    SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>
+        IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>.SetGroupResolver<TImplementation>()
     {
-        Feature.RouteResolver.Clear();
-
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Singleton<IRouteResolver<TIdentifier, TEntity, TRequest>, TImplementation>(),];
+        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Singleton<IEntityRouteResolver<TIdentifier, TEntity>, TImplementation>(),];
 
         Feature.RouteResolver.AddRange(descriptors);
 
         return this;
     }
 
-    SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest>
-        IAccessValidationServiceRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>.SetAccessValidationService<TImplementation>()
-    {
-        Feature.AccessValidator.Clear();
-
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<ISignalRAccessValidator<TRequest>, TImplementation>(ServiceLifetime.Scoped),];
-
-        Feature.AccessValidator.AddRange(descriptors);
-
-        return this;
-    }
-
-    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> SetSignalRSink<TImplementation>()
+    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> SetSignalRSink<TImplementation>()
     where TImplementation : class, ISignalRSink<TIdentifier, TEntity>
     {
         Feature.Sink.Clear();
@@ -62,22 +53,35 @@ where TRequest : ISignalRSubscribeRequest
 
         return this;
     }
+
+    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddSubscriptionRequest<TRequest, TValidator, TRouteHandler>()
+    where TValidator : class, ISignalRAccessValidator<TRequest>
+    where TRouteHandler : class, IRequestRouteResolver<TIdentifier, TEntity, TRequest>
+    where TRequest : ISignalRSubscribeRequest
+    {
+        Feature.AddServices(sc => sc.AddSingleton<IHubService<TIdentifier, TEntity, TRequest>, HubService<TIdentifier, TEntity, TRequest>>());
+
+        IEnumerable<ServiceDescriptor> validatorDescriptors = [
+            ..PayloadHelper.Service<ISignalRAccessValidator<TRequest>,
+                TValidator>(ServiceLifetime.Singleton),
+        ];
+
+        IEnumerable<ServiceDescriptor> routeResolverDescriptors = [
+            ..PayloadHelper.Service<IRequestRouteResolver<TIdentifier, TEntity, TRequest>,
+                TRouteHandler>(ServiceLifetime.Singleton),
+        ];
+
+        Feature.AccessValidator.AddRange(validatorDescriptors);
+        Feature.RouteResolver.AddRange(routeResolverDescriptors);
+
+        return this;
+    }
 }
 
-public interface IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>
+public interface IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TRequest : ISignalRSubscribeRequest
 where THub : HubBase
 {
-    public IAccessValidationServiceRegisterer<THub, TTag, TIdentifier, TEntity, TRequest> SetGroupResolver<TRouter>()
-    where TRouter : class, IRouteResolver<TIdentifier, TEntity, TRequest>;
-}
-
-public interface IAccessValidationServiceRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>
-where TEntity : class, IEntity<TIdentifier>
-where TRequest : ISignalRSubscribeRequest
-where THub : HubBase
-{
-    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> SetAccessValidationService<THubService>()
-    where THubService : class, ISignalRAccessValidator<TRequest>;
+    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> SetGroupResolver<TRouter>()
+    where TRouter : class, IEntityRouteResolver<TIdentifier, TEntity>;
 }

@@ -54,10 +54,13 @@ public class CookieMapService : IMapService<CookieResponse, Cookie>
     }
 }
 
-
 public class CreateCookieRequestValidator : AbstractValidator<IEnumerable<CreateCookieRequest>>;
 public class UpdateCookieRequestValidator : AbstractValidator<IEnumerable<UpdateCookieRequest>>;
-public class CookieSignalRRouteResolver : RouteResolverBase<TestingTag, CookieIdentifier, Cookie, CookieSignalRRequest>;
+
+public class CookieSignalRRequestRouteResolver : DefaultRouteResolver<TestingTag, CookieIdentifier, Cookie, CookieSignalRRequest>
+{
+    public CookieSignalRRequestRouteResolver(IEntityAccessTagger<CookieIdentifier, Cookie> entityAccessPolicy) : base(entityAccessPolicy) { }
+}
 
 public class CookieSignalRAccessValidator : ISignalRAccessValidator<CookieSignalRRequest>
 {

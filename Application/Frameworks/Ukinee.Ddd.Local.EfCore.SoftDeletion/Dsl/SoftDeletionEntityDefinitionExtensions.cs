@@ -32,7 +32,7 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
             false
         );
 
-        builder.OverwriteRepository<DbService<TIdentifier, TEntity, TTag>>([]);
+        builder.OverwriteRepository<DbService<TIdentifier, TEntity, TTag>>();
         builder.OverwriteDeltaEntityUpdater<TrackedEntityDeltaUpdater<TIdentifier, TEntity>, DeltaUpdateEntityUseCase<TIdentifier, TEntity>>();
         LocalProxyHelper.RegisterTrackedReaders(builder);
 

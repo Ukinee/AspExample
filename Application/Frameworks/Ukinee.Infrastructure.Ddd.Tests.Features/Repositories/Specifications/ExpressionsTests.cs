@@ -3,7 +3,6 @@ using NUnit.Framework;
 using Ukinee.DbAccess.Extensions;
 using Ukinee.Ddd.Common.EntityFeatures.Extensions;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Ddd.Extensions.Versioning.InMemory.Transacted;
 using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.Mocks;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
@@ -16,9 +15,6 @@ public class ExpressionsTests : BorderTestBase
 {
     protected override void ConfigureTestServices(IServiceCollection services)
     {
-        services.AddSingleton<InMemoryStore<BorderIdentifier, Border>>();
-        services.AddSingleton<IEditableTrackedRepository<BorderIdentifier, Border>, TransactedInMemoryRepository<TestingTag, BorderIdentifier, Border>>();
-
         services.AddSingleton<UnitOfWorkFactoryMock>();
         services.AddSingleton<IUnitOfWorkProvider>(sp => sp.GetRequiredService<UnitOfWorkFactoryMock>());
         services.AddSingleton<IUnitOfWorkFactory>(sp => sp.GetRequiredService<UnitOfWorkFactoryMock>());

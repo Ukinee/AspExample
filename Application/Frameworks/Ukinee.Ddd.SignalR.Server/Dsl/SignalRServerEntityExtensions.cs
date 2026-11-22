@@ -13,16 +13,15 @@ where TEntity : class, IEntity<TIdentifier>
 where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
 where TIdentifier : notnull
 {
-    public EntityDefinition<TTag, TIdentifier, TEntity> Register<THub, TRequest>(
-        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity, TRequest>,
-            SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest>> factory
+    public EntityDefinition<TTag, TIdentifier, TEntity> Register<THub>(
+        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>,
+            SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>> factory
     )
-    where TRequest : ISignalRSubscribeRequest
     where THub : HubBase
     {
         var feature = new SignalRServerDefinition<THub>();
 
-        var builder = new SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest>(feature);
+        var builder = new SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature);
         builder.WithRealTimeSink();
 
         factory.Invoke(builder);

@@ -9,7 +9,8 @@ namespace Ukinee.Ddd.SignalR.Server.Services;
 
 public sealed class HubService<TIdentifier, TEntity, TRequest>(
     ILogger<HubService<TIdentifier, TEntity, TRequest>> logger,
-    IRouteResolver<TIdentifier, TEntity, TRequest> routeResolver,
+    ISignalRAccessValidator<TRequest> accessValidator,
+    IRequestRouteResolver<TIdentifier, TEntity, TRequest> requestRouteResolver,
     ISignalRConnectionStateStore store,
     IServiceScopeFactory scopeFactory
 ) : IHubService<TIdentifier, TEntity, TRequest>
@@ -29,16 +30,12 @@ where TRequest : ISignalRSubscribeRequest
 
         using var scope = scopeFactory.CreateScope();
 
-        var signalRAccessValidator = scope.ServiceProvider.GetRequiredService<ISignalRAccessValidator<TRequest>>();
-
-        if (!await signalRAccessValidator.ValidateAccess(request, userContext))
-        {
+        if (!await accessValidator.ValidateAccess(request, userContext))
             throw new HubException("Forbidden: You don't have access to this resource.");
-        }
 
         logger.LogInformation("Subscribing {UserContextGuid} to {Name}", userContext.Guid, typeof(TEntity).Name);
 
-        var groups = routeResolver.GetGroupsForRequest(request, userContext).ToList();
+        var groups = requestRouteResolver.GetGroupsForRequest(request, userContext).ToList();
 
         connectionState.GroupsByMode.TryAdd(request.Identifier, groups.ToHashSet());
 

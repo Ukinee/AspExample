@@ -1,6 +1,6 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Local.Extensions.Authorization.Contracts;
+using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Ddd.Local.Extensions.Authorization.Implementations;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization.Domain;
@@ -15,18 +15,6 @@ public static class AuthorizationHelperDi
         yield return ServiceDescriptor.Singleton(policyDefinition);
 
         yield return ServiceDescriptor.Singleton(policy);
-
-        yield return ServiceDescriptor.Singleton<IEntityReadAccessExpressionProvider<TIdentifier, TEntity>,
-            PolicyReadEntityAccessExpressionProvider<TIdentifier, TEntity>>();
-
-        yield return ServiceDescriptor.Singleton<IEntityCreateAccessExpressionProvider<TIdentifier, TEntity>,
-            PolicyCreateEntityAccessExpressionProvider<TIdentifier, TEntity>>();
-
-        yield return ServiceDescriptor.Singleton<IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity>,
-            PolicyUpdateEntityAccessExpressionProvider<TIdentifier, TEntity>>();
-
-        yield return ServiceDescriptor.Singleton<IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity>,
-            PolicyDeleteEntityAccessExpressionProvider<TIdentifier, TEntity>>();
 
         yield return ServiceDescriptor.Singleton<IEntityAccessExpressionProvider<TIdentifier, TEntity>,
             AggregatingEntityAccessExpressionProvider<TIdentifier, TEntity>>();

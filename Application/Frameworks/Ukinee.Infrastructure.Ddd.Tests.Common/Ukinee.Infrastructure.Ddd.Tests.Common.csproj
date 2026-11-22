@@ -9,39 +9,30 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Mapster.DependencyInjection" Version="10.0.12" />
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12"/>
+        <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
         <PackageReference Include="coverlet.collector" Version="6.0.4">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
-        <PackageReference Include="NUnit" Version="4.3.2" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0"/>
+        <PackageReference Include="NUnit" Version="4.3.2"/>
         <PackageReference Include="NUnit.Analyzers" Version="4.7.0">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" PrivateAssets="all" />
+        <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" PrivateAssets="all"/>
     </ItemGroup>
-    
+
 
     <ItemGroup>
         <Using Include="NUnit.Framework"/>
     </ItemGroup>
 
     <ItemGroup>
-
-
-        <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning.InMemory\Ukinee.Ddd.Extensions.Versioning.InMemory.csproj" />
-
-
-        <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj" />
-
-
-        <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
-
-
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj"/>
+        <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj"/>
+        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj"/>
     </ItemGroup>
 
 </Project>

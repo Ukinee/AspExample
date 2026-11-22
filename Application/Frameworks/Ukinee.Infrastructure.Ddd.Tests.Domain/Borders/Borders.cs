@@ -1,6 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 using Ukinee.Ddd.SignalR.Server.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
@@ -37,6 +38,7 @@ public partial record Border : IEntity<BorderIdentifier>, IEntityWithVersion<Bor
     public required partial BorderIdentifier Identifier { get; init; }
     
     public long GlobalVersion { get; private init; }
+    public int Cursor { get; }
 
     public required int Size { get; init; }
     public required bool IsAvailableForPublicRead { get; init; }

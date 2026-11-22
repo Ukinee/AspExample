@@ -4,7 +4,7 @@ using Ukinee.Ddd.SignalR.Server.Contracts;
 
 namespace Ukinee.Ddd.SignalR.Server.Services;
 
-public class DefaultRouteResolver<TTag, TIdentifier, TEntity, TRequest> : RouteResolverBase<TTag, TIdentifier, TEntity, TRequest>
+public class DefaultRouteResolver<TTag, TIdentifier, TEntity, TRequest> : RouteResolverBase<TIdentifier, TEntity, TRequest>
 where TRequest : ISignalRSubscribeRequest
 where TEntity : IEntity<TIdentifier>
 {

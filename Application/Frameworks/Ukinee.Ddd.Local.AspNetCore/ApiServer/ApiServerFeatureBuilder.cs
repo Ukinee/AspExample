@@ -17,12 +17,12 @@ public class ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
-    internal readonly ApiServerDefinition Feature;
-
     public ApiServerFeatureBuilder(ApiServerDefinition feature)
     {
         Feature = feature;
     }
+
+    public ApiServerDefinition Feature { get; }
 
     public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterRead(Action<RouteHandlerBuilder>? builder = null)
     {
@@ -74,7 +74,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGetAll(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGetAll(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, def) =>
             {
@@ -104,7 +104,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithFindMany(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithFindMany(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -135,7 +135,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGet(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGet(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -166,7 +166,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -199,7 +199,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -231,7 +231,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, def) =>
             {
@@ -263,7 +263,9 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null
+    )
     {
         Feature.AddEndpoint((group, def) =>
             {
@@ -298,7 +300,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, def) =>
             {
@@ -331,7 +333,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, def) =>
             {
@@ -363,7 +365,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDelete(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDelete(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -393,7 +395,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDeleteRange(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDeleteRange(Action<RouteHandlerBuilder>? builder = null)
     {
         Feature.AddEndpoint((group, _) =>
             {
@@ -423,82 +425,7 @@ where TEntity : class, IEntity<TIdentifier>
         return this;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddRequestHandler<TPayload>(Action<RouteHandlerBuilder>? builder = null)
-    {
-        Feature.AddEndpoint((group, _) =>
-            {
-                var endpoint = group
-                    .MapDelete(
-                        RelationalPathUtils.EffectMany<TEntity, TPayload>(),
-                        async (
-                            [FromBody] IReadOnlyCollection<TPayload> payloads,
-                            [FromServices] IMediator mediator,
-                            [FromServices] IUserContextProvider userContextProvider,
-                            CancellationToken ct
-                        ) =>
-                        {
-                            var userContext = userContextProvider.GetActiveUserContext();
-
-                            var identifierRequest = new PayloadRequest<TPayload> {
-                                UserContext = userContext,
-                                Contents = payloads,
-                            };
-
-                            await mediator.Send(identifierRequest, ct);
-
-                            return TypedResults.Ok();
-                        }
-                    )
-                    .WithName($"Execute{typeof(TPayload).Name}In{typeof(TEntity).Name}Context");
-
-                builder?.Invoke(endpoint);
-            }
-        );
-
-        return this;
-    }
-
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddRequestHandler<TPayload, THandlerResponse, TEndpointResponse>(
-        Action<RouteHandlerBuilder>? builder = null
-    )
-    {
-        Feature.AddEndpoint((group, _) =>
-            {
-                var endpoint = group
-                    .MapDelete(
-                        RelationalPathUtils.EffectMany<TEntity, TPayload>(),
-                        async (
-                            [FromBody] IReadOnlyCollection<TPayload> payloads,
-                            [FromServices] IMapper mapper,
-                            [FromServices] IMediator mediator,
-                            [FromServices] IUserContextProvider userContextProvider,
-                            CancellationToken ct
-                        ) =>
-                        {
-                            var userContext = userContextProvider.GetActiveUserContext();
-
-                            var identifierRequest = new PayloadRequest<TPayload, THandlerResponse> {
-                                UserContext = userContext,
-                                Contents = payloads,
-                            };
-
-                            var result = await mediator.Send(identifierRequest, ct);
-
-                            var response = mapper.Map<List<TEndpointResponse>>(result);
-
-                            return TypedResults.Ok(response);
-                        }
-                    )
-                    .WithName($"Execute{typeof(TPayload).Name}In{typeof(TEntity).Name}ContextAndGet{typeof(TEndpointResponse).Name}");
-
-                builder?.Invoke(endpoint);
-            }
-        );
-
-        return this;
-    }
-
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddCustomEndpoint(Action<RouteGroupBuilder, ApiServerDefinition> endpoint)
+    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddCustomEndpoint(Action<RouteGroupBuilder, ApiServerDefinition> endpoint)
     {
         Feature.AddEndpoint(endpoint);
 

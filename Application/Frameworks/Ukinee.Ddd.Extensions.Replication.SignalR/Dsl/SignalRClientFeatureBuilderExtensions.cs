@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.DependencyInjection.Utils;
 using Ukinee.Ddd.Extensions.Replication.SignalR.Contracts;
 using Ukinee.Ddd.Extensions.Replication.SignalR.Services;

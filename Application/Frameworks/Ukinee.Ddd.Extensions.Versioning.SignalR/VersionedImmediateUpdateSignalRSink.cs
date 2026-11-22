@@ -6,10 +6,10 @@ using Ukinee.Ddd.SignalR.Server.Services;
 
 namespace Ukinee.Ddd.Extensions.Versioning.SignalR;
 
-public class VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity, TRequest>(
+public class VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>(
     IHubContext<THub> hub,
-    IRouteResolver<TIdentifier, TEntity, TRequest> routeResolver
-) : SignalRSinkBase<TRequest, TIdentifier, TEntity, THub, UpdatedVersionedEntry<TIdentifier>>(hub, routeResolver)
+    IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
+) : SignalRSinkBase<TIdentifier, TEntity, THub, UpdatedVersionedEntry<TIdentifier>>(hub, entityRouteResolver)
 where TEntity : IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where THub : Hub
 {

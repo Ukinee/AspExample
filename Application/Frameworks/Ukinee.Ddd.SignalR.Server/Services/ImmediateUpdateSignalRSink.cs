@@ -7,9 +7,9 @@ using Ukinee.Ddd.SignalR.Server.Contracts;
 
 namespace Ukinee.Ddd.SignalR.Server.Services;
 
-public abstract class SignalRSinkBase<TRequest, TIdentifier, TEntity, THub, TViewModel>(
+public abstract class SignalRSinkBase<TIdentifier, TEntity, THub, TViewModel>(
     IHubContext<THub> hub,
-    IRouteResolver<TIdentifier, TEntity, TRequest> routeResolver
+    IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
 ) : ISignalRSink<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 where THub : Hub
@@ -26,7 +26,7 @@ where THub : Hub
     private async Task NotifyGroups(IReadOnlyCollection<TEntity> entities, EntityEventType eventType, string method)
     {
         var groupsMap = entities.ToLookupMany(
-            entity => routeResolver.GetGroupsForEntities(entity, eventType),
+            entity => entityRouteResolver.GetGroupsForEntities(entity, eventType),
             ToViewModel
         );
 
@@ -37,10 +37,10 @@ where THub : Hub
     protected abstract TViewModel ToViewModel(TEntity entity);
 }
 
-public class ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity, TRequest>(
+public class ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>(
     IHubContext<THub> hub,
-    IRouteResolver<TIdentifier, TEntity, TRequest> routeResolver
-) : SignalRSinkBase<TRequest, TIdentifier, TEntity, THub, UpdatedEntry<TIdentifier>>(hub, routeResolver)
+    IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
+) : SignalRSinkBase<TIdentifier, TEntity, THub, UpdatedEntry<TIdentifier>>(hub, entityRouteResolver)
 where TEntity : IEntity<TIdentifier>
 where THub : Hub
 {

@@ -4,14 +4,13 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.SignalR.Server.Services;
 
-public abstract class RouteResolverBase<TTag, TIdentifier, TEntity, TRequest> : IRouteResolver<TIdentifier, TEntity, TRequest>
+public abstract class RouteResolverBase<TIdentifier, TEntity, TRequest> :
+    IRequestRouteResolver<TIdentifier, TEntity, TRequest>,
+    IEntityRouteResolver<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 {
     private readonly List<Func<UserContext, TRequest, IEnumerable<string>?>> _requestRules = new();
     private readonly List<Func<TEntity, EntityEventType, IEnumerable<string>?>> _entityRules = new();
-
-    protected string TagName => typeof(TTag).Name;
-    protected string EntityName => typeof(TEntity).Name;
 
     protected void RequestRule(Func<TRequest, IEnumerable<string>?> rule) =>
         _requestRules.Add((_, request) => rule.Invoke(request));

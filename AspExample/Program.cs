@@ -4,9 +4,11 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.AspNetCore.ExceptionHandlers;
 using Ukinee.Ddd.Local.EfCore.Contracts;
+using Ukinee.Ddd.Local.Extensions.Authorization.Tests.Extensions;
 using Ukinee.Ddd.SignalR.Client.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
+using ServerConfig = Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions.ServerConfig;
 
 namespace AspExample;
 
@@ -99,7 +101,7 @@ public static class Program
         var serverOptions = new ServerConfig {
             DatabaseName = "Example.Database",
             ApiBaseRoute = "api/v1",
-            ConntectionStringPath = "SecretOptions/supersecretoptions.json",
+            ConnectionStringPath = "SecretOptions/supersecretoptions.json",
         };
 
         builder.Services.AddExceptionHandler<DddExceptionsHandler>();
@@ -108,8 +110,8 @@ public static class Program
 
         builder
             .Services
-            .SetupServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .SetupTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            // .SetupServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
             ;
     }
 }

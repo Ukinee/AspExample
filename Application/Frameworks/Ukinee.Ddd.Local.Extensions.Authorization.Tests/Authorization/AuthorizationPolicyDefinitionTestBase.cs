@@ -1,11 +1,10 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Local.Contracts;
-using Ukinee.Infrastructure.Ddd.Common.Entities;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Infrastructure.Ddd.Tests.Features.Authorization;
+namespace Ukinee.Ddd.Local.Extensions.Authorization.Tests;
 
 public abstract class AuthorizationPolicyDefinitionTestBase : TestBase
 {

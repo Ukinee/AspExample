@@ -27,9 +27,10 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     ) { }
 
     TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>.
-        SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory)
+        SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory, params IEnumerable<ServiceDescriptor> extensions)
     {
         IEnumerable<ServiceDescriptor> descriptors = [
+            ..extensions,
             ServiceDescriptor.Singleton<TImplementation, TImplementation>(factory.Invoke),
             ServiceDescriptor.Singleton<IEntityAccessExpressionProvider<TIdentifier, TEntity>, TImplementation>(sp => sp.GetRequiredService<TImplementation>()),
             ServiceDescriptor.Singleton<IEntityReadAccessExpressionProvider<TIdentifier, TEntity>, TImplementation>(sp => sp.GetRequiredService<TImplementation>()),
@@ -44,9 +45,10 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     }
 
     TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
-        .SetAccessExpressionProvider<TImplementation>()
+        .SetAccessExpressionProvider<TImplementation>(params IEnumerable<ServiceDescriptor> extensions)
     {
         IEnumerable<ServiceDescriptor> descriptors = [
+            ..extensions,
             ServiceDescriptor.Singleton<TImplementation, TImplementation>(),
             ServiceDescriptor.Singleton<IEntityAccessExpressionProvider<TIdentifier, TEntity>, TImplementation>(sp => sp.GetRequiredService<TImplementation>()),
             ServiceDescriptor.Singleton<IEntityReadAccessExpressionProvider<TIdentifier, TEntity>, TImplementation>(sp => sp.GetRequiredService<TImplementation>()),
@@ -60,14 +62,16 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
         return this;
     }
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> OverwriteRepository<TRepository>(IEnumerable<ServiceDescriptor> extensions)
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> OverwriteRepository<TRepository>(ServiceLifetime? lifetime = null, params IEnumerable<ServiceDescriptor> extensions)
     where TRepository : class, IEditableTrackedRepository<TIdentifier, TEntity>
     {
         Feature.Repository.Clear();
 
+        lifetime ??= ServiceLifetime;
+
         IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IEditableTrackedRepository<TIdentifier, TEntity>, TRepository>(ServiceLifetime),
-            ..PayloadHelper.Service<ITrackedRepository<TIdentifier, TEntity>, TRepository>(ServiceLifetime),
+            ..PayloadHelper.Service<IEditableTrackedRepository<TIdentifier, TEntity>, TRepository>(lifetime.Value),
+            ..PayloadHelper.Service<ITrackedRepository<TIdentifier, TEntity>, TRepository>(lifetime.Value),
             ..extensions,
         ];
 
@@ -153,7 +157,7 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
             TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
             TCreatePayload,
             GetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>
-        >([]);
+        >();
 
         return this;
     }
@@ -217,7 +221,7 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
     {
         Feature.EntityTagger.Clear();
 
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<IEntityAccessTagger<TIdentifier, TEntity>, TTagger>(ServiceLifetime),];
+        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Service<IEntityAccessTagger<TIdentifier, TEntity>, TTagger>(ServiceLifetime.Singleton),];
 
         Feature.EntityTagger.AddRange(descriptors);
 
@@ -230,9 +234,9 @@ where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct
 where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
 {
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory)
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(Func<IServiceProvider, TImplementation> factory, params IEnumerable<ServiceDescriptor> extensions)
     where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>;
 
-    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>()
+    public TrackedDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(params IEnumerable<ServiceDescriptor> extensions)
     where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>;
 }

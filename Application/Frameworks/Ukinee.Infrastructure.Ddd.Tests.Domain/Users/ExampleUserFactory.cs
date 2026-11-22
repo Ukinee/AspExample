@@ -14,14 +14,18 @@ public static class ExampleUserFactory
     public static readonly UserContext User2 = new UserContext {
         Guid = new Guid("924f965c-2e03-43e1-a5a0-cb53d9b1d14f"),
         IsAuthenticated = true,
-        Roles = [TestingAuthorizationPolicyDefinition.Vip],
+        Roles = [
+            "VIP",
+        ],
         Name = "KappaPride",
     };
 
     public static readonly UserContext User3 = new UserContext {
         Guid = new Guid("386820d2-2be0-4e58-b505-adae4be83f3e"),
         IsAuthenticated = true,
-        Roles = [TestingAuthorizationPolicyDefinition.Vip],
+        Roles = [
+            "VIP",
+        ],
         Name = "321",
     };
 

@@ -2,6 +2,7 @@
 using System.Linq.Expressions;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Utils;
+using Ukinee.Ddd.Local.Authorization;
 using Ukinee.Ddd.Local.Extensions.Authorization.Utils;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -21,7 +22,7 @@ where TEntity : IEntity<TIdentifier>
     public required Func<UserContext, Expression<Func<TEntity, bool>>> DeleteFactory { get; init; }
 
     public required Func<TEntity, IReadOnlyCollection<AccessTag>> EntityTagsFactory { get; init; }
-    public required Func<UserContext, SubscribeAccessModes, IEnumerable<AccessTag>> UserTagsFactory { get; init; }
+    public required Func<UserContext, IEnumerable<AccessTag>> UserTagsFactory { get; init; }
 }
 
 public static class AuthorizationPolicy
@@ -52,12 +53,12 @@ public static class AuthorizationPolicy
         };
     }
 
-    private static Func<UserContext, SubscribeAccessModes, IEnumerable<AccessTag>> BuildUserTagsFactory<TIdentifier, TEntity>(
+    private static Func<UserContext, IEnumerable<AccessTag>> BuildUserTagsFactory<TIdentifier, TEntity>(
         AuthorizationPolicyDefinition<TIdentifier, TEntity> definition
     )
     where TEntity : IEntity<TIdentifier>
     {
-        return (userContext, modes) => AuthUtils.ToTags(userContext, modes, definition.ReadRules);
+        return (userContext) => AuthUtils.ToTags(userContext, definition.ReadRules);
     }
 
     private static Func<TEntity, IReadOnlyCollection<AccessTag>> BuildEntityTagsFactory<TIdentifier, TEntity>(

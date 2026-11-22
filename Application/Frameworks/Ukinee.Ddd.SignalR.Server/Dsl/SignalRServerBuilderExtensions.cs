@@ -8,15 +8,14 @@ public static class SignalRServerBuilderExtensions
 {
 
 
-    extension<THub, TTag, TIdentifier, TEntity, TRequest>(SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> definition)
+    extension<THub, TTag, TIdentifier, TEntity>(SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> definition)
     where TEntity : class, IEntity<TIdentifier>
-    where TRequest : ISignalRSubscribeRequest
     where THub : HubBase
     where TIdentifier : notnull
     {
-        public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> WithRealTimeSink()
+        public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithRealTimeSink()
         {
-            definition.SetSignalRSink<ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity, THub>>();
+            definition.SetSignalRSink<ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>();
 
             return definition;
         }

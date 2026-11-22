@@ -1,6 +1,8 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using System.Data.Entity.Core.Objects.DataClasses;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 using Ukinee.Ddd.SignalR.Server.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -49,6 +51,7 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
     public required bool IsAvailableForPublicRead { get; init; }
 
     public long GlobalVersion { get; }
+    public int Cursor { get; }
 
     public required string Contents { get; init; }
 

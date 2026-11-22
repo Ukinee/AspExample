@@ -1,7 +1,7 @@
 ﻿using System.Net;
 using NUnit.Framework;
-using Ukinee.Infrastructure.Ddd.Common.Exceptions;
-using Ukinee.Infrastructure.Ddd.Common.UseCases.Contracts;
+using Ukinee.Ddd.Common.Exceptions;
+using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;

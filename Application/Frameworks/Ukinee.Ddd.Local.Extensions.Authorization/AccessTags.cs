@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
+﻿using Ukinee.Ddd.Local.Authorization;
+using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization;
 

@@ -29,7 +29,7 @@ where TEntity : class, IEntity<TIdentifier>
             true
         );
 
-        builder.OverwriteRepository<InMemoryRepository<TIdentifier, TEntity>>([]);
+        builder.OverwriteRepository<InMemoryRepository<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
         builder.OverwriteDeltaEntityUpdater<TrackedEntityDeltaUpdater<TIdentifier, TEntity>, DeltaUpdateEntityUseCase<TIdentifier, TEntity>>();
         LocalProxyHelper.RegisterTrackedReaders(builder);
 

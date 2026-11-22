@@ -21,6 +21,6 @@ public static class ExternalModuleBuilderExtensions
 {
     extension<TTag>(ModuleBuilder<TTag> builder)
     {
-        public ExternalModuleDefinitionBuilder<TTag> ApiClientContexts => new ExternalModuleDefinitionBuilder<TTag>(builder);
+        public ExternalModuleDefinitionBuilder<TTag> ApiContexts => new ExternalModuleDefinitionBuilder<TTag>(builder);
     }
 }

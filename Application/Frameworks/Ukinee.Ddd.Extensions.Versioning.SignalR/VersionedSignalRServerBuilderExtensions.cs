@@ -8,15 +8,14 @@ namespace Ukinee.Ddd.Extensions.Versioning.SignalR;
 
 public static class VersionedSignalRServerBuilderExtensions
 {
-    extension<THub, TTag, TIdentifier, TEntity, TRequest>(SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> definition)
+    extension<THub, TTag, TIdentifier, TEntity>(SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> definition)
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-    where TRequest : ISignalRSubscribeRequest
     where THub : HubBase
     where TIdentifier : notnull
     {
-        public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity, TRequest> WithRealTimeVersionedUpdateSink()
+        public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithRealTimeVersionedUpdateSink()
         {
-            definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity, THub>>();
+            definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>();
 
             return definition;
         }

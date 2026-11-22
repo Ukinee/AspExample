@@ -1,17 +1,14 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Options;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Ddd.External.Contracts;
 using Ukinee.Ddd.Local.Dsl;
-using Ukinee.Infrastructure.Ddd.External.Contracts;
+using Ukinee.Ddd.SignalR.Client.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
-using Ukinee.Infrastructure.SignalR.Client.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 using Ukinee.Users.Domain;
 using Ukinee.Users.Domain.Contracts;
@@ -27,8 +24,8 @@ public abstract class ClientTestBase : TestBase
 
     protected readonly ClientConfig Config = new ClientConfig {
         ServerBaseAddress = $"https://localhost:{ServerConfig.Port}/api/v1/",
-        CacheOptionsSectionName = nameof(CachingOptions),
-        CacheOptionsFilePath = "F:\\Files\\Rider\\AspExample\\AspExample\\ClientConfigs\\CachingConfigs.json",
+        // CacheOptionsSectionName = nameof(CachingOptions),
+        // CacheOptionsFilePath = "F:\\Files\\Rider\\AspExample\\AspExample\\ClientConfigs\\CachingConfigs.json",
     };
 
     protected readonly UserOptionsConfig UserOptionsConfig = new UserOptionsConfig {

@@ -24,10 +24,7 @@ public class InMemoryRepositoryTests : AnnouncementTestBase
             AssembliesToScanHandlers = [typeof(Program).Assembly],
         };
 
-        services.AddSingleton<InMemoryStore<AnnouncementIdentifier, Announcement>>();
         services.AddScoped<IEditableTrackedRepository<AnnouncementIdentifier, Announcement>, InMemoryRepository<AnnouncementIdentifier, Announcement>>();
-        // services.AddScoped<IEditableTrackedRepository<AnnouncementIdentifier, Announcement>, TransactedInMemoryRepository<AnnouncementIdentifier, Announcement,
-        // ServerExampleTag>>();
 
         services
             .SetupUnitOfWork()
@@ -244,10 +241,10 @@ public class InMemoryRepositoryTests : AnnouncementTestBase
                 var repository = Repository;
 
                 await repository.AddRange([Example1, Example3], CancellationToken);
-                
+
                 AsyncTestDelegate testDelegate = () => repository.UpdateByIdAsync(Identifier1, False, old => old, CancellationToken);
 
-                 Assert.ThrowsAsync<EntityNotFoundException<AnnouncementIdentifier, Announcement>>(testDelegate);
+                Assert.ThrowsAsync<EntityNotFoundException<AnnouncementIdentifier, Announcement>>(testDelegate);
             }
         );
     }

@@ -1,26 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Infrastructure.Ddd.Common.LocalCache.Options;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DataSources;
-using Ukinee.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
+using Ukinee.Ddd.Extensions.Replication.SignalR.Dsl;
 using Ukinee.Ddd.External.Api.Dsl;
 using Ukinee.Ddd.External.Api.Services;
+using Ukinee.Ddd.SignalR.Client.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
-using Ukinee.Infrastructure.Options.Extensions;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Extensions;
 
 public class ClientConfig
 {
     public required string ServerBaseAddress { get; init; }
-
-    public required string CacheOptionsSectionName { get; init; }
-    public required string CacheOptionsFilePath { get; init; }
 }
 
 public static class SetupClientExtensions
@@ -30,8 +24,6 @@ public static class SetupClientExtensions
         public IServiceCollection SetupClient<THub>(IConfigurationManager configuration, ClientConfig config, RegistrationPolicy registrationPolicy)
         {
             serviceCollection.AddTransient<UserTokenCredentialsHttpInterceptor>();
-
-            serviceCollection.ConfigureJson<CachingOptions>(configuration, config.CacheOptionsSectionName, config.CacheOptionsFilePath);
 
             serviceCollection
                 .RegisterModule<TestingTag>()
@@ -49,37 +41,33 @@ public static class SetupClientExtensions
                             .SetHandlerLifetime(TimeSpan.FromMinutes(3));
                     }
                 )
-                .ApiClientContexts.AddRemoteContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+                .ApiContexts.AddRemoteContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
-                        .WithReadCacheAndEditingInvalidation()
                         .WithMapper<AnnouncementMapService>()
-                        .AddCreateUseCase<CreateAnnouncementRequest>()
-                        .AddUpdateUseCase<UpdateAnnouncementContentsRequest>()
+                        .AddCreateFeature<CreateAnnouncementRequest>()
+                        .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
                     )
-                    .SignalRClient.Register<THub, AnnouncementSignalRRequest, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
-                        .SetInvalidatingCacheHandlers()
+                    .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator
+                        // .RegisterVersionedReplicationSource()
                     )
                 )
-                .ApiClientContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+                .ApiContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                     .Ddd.Register<BorderResponse>(dddConfigurator => dddConfigurator
-                        .WithVersionedCachingAndResync()
                         .WithMapper<BorderMapService>()
-                        .AddCreateUseCase<CreateBorderRequest>()
-                        .AddUpdateUseCase<UpdateBorderRequest>()
+                        .AddCreateFeature<CreateBorderRequest>()
+                        .AddUpdateFeature<UpdateBorderRequest>()
                     )
-                    .SignalRClient.Register<THub, BorderSignalRRequest, BorderResponse>(signalRConfigurator => signalRConfigurator
-                        .SetVersionAwareCacheHandlers()
-                    )
+                    .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator
+                        // .RegisterVersionedReplicationSource()
+                    ) 
                 )
-                .ApiClientContexts.AddRemoteContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
+                .ApiContexts.AddRemoteContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
                     .Ddd.Register<CookieResponse>(dddConfigurator => dddConfigurator
-                        .WithReadCacheAndEditingInvalidation()
                         .WithMapper<CookieMapService>()
-                        .AddCreateUseCase<CreateCookieRequest>()
-                        .AddUpdateUseCase<UpdateCookieRequest>()
+                        .AddCreateFeature<CreateCookieRequest>()
+                        .AddUpdateFeature<UpdateCookieRequest>()
                     )
-                    .SignalRClient.Register<THub, BorderSignalRRequest, BorderResponse>(signalRConfigurator => signalRConfigurator
-                    )
+                    .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator)
                 )
                 .Build(registrationPolicy);
 

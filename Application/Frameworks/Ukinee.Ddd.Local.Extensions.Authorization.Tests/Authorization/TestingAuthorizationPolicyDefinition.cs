@@ -1,7 +1,8 @@
 ﻿using System.Linq.Expressions;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 
-namespace Ukinee.Infrastructure.Ddd.Tests.Domain;
+namespace Ukinee.Ddd.Local.Extensions.Authorization.Tests;
 
 public class TestingAuthorizationPolicyDefinition
 {

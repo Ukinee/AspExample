@@ -32,7 +32,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         return this;
     }
 
-    public RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddCreateUseCase<TCreatePayload>()
+    public RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddCreateFeature<TCreatePayload>()
     {
         IEnumerable<ServiceDescriptor> extensions = [
             ..PayloadHelper.Service<
@@ -48,7 +48,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         return this;
     }
 
-    public RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddPayloadEntityUpdateFeature<TUpdatePayload>()
+    public RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdateFeature<TUpdatePayload>()
     {
         IEnumerable<ServiceDescriptor> extensions = [
             ..PayloadHelper.Service<

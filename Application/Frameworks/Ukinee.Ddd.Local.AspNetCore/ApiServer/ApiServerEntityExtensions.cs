@@ -10,6 +10,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
 {
+    public TDefinition Definition { get; } = definition;
+
     public TDefinition Register<TResponse>(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse>> apiServerConfigurator
@@ -24,9 +26,9 @@ where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
 
         apiServerConfigurator.Invoke(builder);
 
-        definition.Features.Add(builder.Feature);
+        Definition.Features.Add(builder.Feature);
 
-        return definition;
+        return Definition;
     }
 
     public TDefinition Register(

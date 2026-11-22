@@ -57,9 +57,9 @@ public class AnnouncementMapService : IMapService<AnnouncementResponse, Announce
 public class CreateAnnouncementRequestValidator : AbstractValidator<IEnumerable<CreateAnnouncementRequest>> { }
 public class UpdateAnnouncementContentsRequestValidator : AbstractValidator<IEnumerable<UpdateAnnouncementContentsRequest>> { }
 
-public class AnnouncementSignalRRouteResolver : DefaultRouteResolver<TestingTag, AnnouncementIdentifier, Announcement, AnnouncementSignalRRequest>
+public class AnnouncementSignalRRequestRouteResolver : DefaultRouteResolver<TestingTag, AnnouncementIdentifier, Announcement, AnnouncementSignalRRequest>
 {
-    public AnnouncementSignalRRouteResolver(IEntityAccessTagger<AnnouncementIdentifier, Announcement> entityAccessPolicy) : base(
+    public AnnouncementSignalRRequestRouteResolver(IEntityAccessTagger<AnnouncementIdentifier, Announcement> entityAccessPolicy) : base(
         entityAccessPolicy
     ) { }
 }

@@ -7,7 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12"/>
+        <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14"/>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0"/>
         <PackageReference Include="coverlet.collector" Version="6.0.4">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -24,12 +25,14 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\Ukinee.Ddd.Extensions.Replication.SignalR\Ukinee.Ddd.Extensions.Replication.SignalR.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Local.AspNetCore\Ukinee.Ddd.Local.AspNetCore.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Local.InMemory\Ukinee.Ddd.Local.InMemory.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.SignalR.Client\Ukinee.Ddd.SignalR.Client.csproj" />
         <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Local.EfCore.Postgres\Ukinee.Ddd.Local.EfCore.Postgres.csproj" />
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj"/>
-        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj"/>
+        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
+        <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />
         <ProjectReference Include="..\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj"/>
     </ItemGroup>
 

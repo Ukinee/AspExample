@@ -1,6 +1,5 @@
-﻿using Ukinee.Infrastructure.Ddd.External.Contracts;
+﻿using Ukinee.Ddd.External.Contracts;
 using Ukinee.Users.Common.ValueObjects;
-using Ukinee.Users.Domain.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 

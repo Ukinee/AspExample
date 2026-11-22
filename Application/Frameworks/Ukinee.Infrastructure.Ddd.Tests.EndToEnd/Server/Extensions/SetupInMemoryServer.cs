@@ -1,22 +1,15 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DataSources;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
-using Ukinee.Ddd.DependencyInjection.EntityFeatures.ApiServer;
-using Ukinee.Ddd.DependencyInjection.EntityFeatures.Ddd.Local;
 using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.EfCore.Contracts;
 using Ukinee.Ddd.Local.InMemory.Dsl;
 using Ukinee.Ddd.SignalR.Server.Services;
 using Ukinee.Ddd.SignalR.Server.Startup;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
-using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
@@ -35,14 +28,14 @@ public class ServerConfig
     public required string ApiBaseRoute { get; init; }
 
     public required string DatabaseName { get; init; }
-    public required string ConntectionStringPath { get; set; }
+    public required string ConnectionStringPath { get; init; }
 }
 
 public static class SetupServerServices
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection SetupTestingServer<THub>(IConfigurationManager configuration, ServerConfig config)
+        public IServiceCollection SetupAllowAllTestingServer<THub>(IConfigurationManager configuration, ServerConfig config)
         where THub : HubBase
         {
             var mediatrOptions = new MediatRConfig {
@@ -52,10 +45,13 @@ public static class SetupServerServices
             var serConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
-                DatabaseName = config.DatabaseName
+                DatabaseName = config.DatabaseName,
             };
 
-            var policy = RegistrationPolicy.Server;
+            var policy = new RegistrationPolicy()
+                .Ignore<IDisposable>()
+                .AllowMultiple<ApiServerDefinition>()
+                .AllowMultiple(typeof(IDatabaseFeature<>));
 
             serviceCollection.SetupCommonServices(mediatrOptions);
             serviceCollection.SetupUsers(configuration, serConfig);
@@ -66,15 +62,11 @@ public static class SetupServerServices
 
             serviceCollection.RegisterLocalSignalRServer<THub>();
 
-            var announcementPolicy = AuthorizationPolicyDefinition.GuestReadAndOwnerEdit<AnnouncementIdentifier, Announcement>(identifier => identifier.UserGuid);
-            var borderPolicy = AuthorizationPolicyDefinition.AdministratorOnly<BorderIdentifier, Border>();
-            var cookiePolicy = TestingAuthorizationPolicyDefinition.VipOwnerOnly<CookieIdentifier, Cookie>(identifier => identifier.UserGuid);
-
             serviceCollection
                 .RegisterModule<ServerTag>()
                 .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .SetAccessPolicy(announcementPolicy)
+                        .AllowAllAccess()
                         .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
                         .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                     )
@@ -83,14 +75,14 @@ public static class SetupServerServices
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                     )
-                    .SignalRServer.Register<THub, AnnouncementResponse>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<AnnouncementSignalRRouteResolver>()
-                        .SetAccessValidationService<AnnouncementSignalRAccessValidator>()
+                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+                        .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
+                        .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
                     )
                 )
                 .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .SetAccessPolicy(borderPolicy)
+                        .AllowAllAccess()
                         .AddCreateFeature<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
                         .AddUpdateFeature<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
                     )
@@ -99,14 +91,13 @@ public static class SetupServerServices
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
                     )
-                    .SignalRServer.Register<THub, BorderSignalRRequest>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<BorderSignalRRouteResolver>()
-                        .SetAccessValidationService<BorderSignalRAccessValidator>()
+                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+                        .SetGroupResolver<BorderSignalRRequestRouteResolver>()
+                        .AddSubscriptionRequest<BorderSignalRRequest, BorderSignalRAccessValidator, BorderSignalRRequestRouteResolver>()
                     )
                 )
                 .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
                     .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        // .SetAccessPolicy(cookiePolicy)
                         .AllowAllAccess()
                         .AddCreateFeature<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
                         .AddUpdateFeature<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
@@ -116,9 +107,9 @@ public static class SetupServerServices
                         apiServerConfigurator => apiServerConfigurator
                             .RegisterCrud<CreateCookieRequest, UpdateCookieRequest>()
                     )
-                    .SignalRServer.Register<THub, CookieSignalRRequest>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<CookieSignalRRouteResolver>()
-                        .SetAccessValidationService<CookieSignalRAccessValidator>()
+                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+                        .SetGroupResolver<CookieSignalRRequestRouteResolver>()
+                        .AddSubscriptionRequest<CookieSignalRRequest, CookieSignalRAccessValidator, CookieSignalRRequestRouteResolver>()
                     )
                 )
                 .Build(policy);

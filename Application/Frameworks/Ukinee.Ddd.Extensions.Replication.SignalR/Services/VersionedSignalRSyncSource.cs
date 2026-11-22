@@ -1,5 +1,4 @@
 ﻿using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Extensions.Replication.Contracts;
 using Ukinee.Ddd.Extensions.Replication.SignalR.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;

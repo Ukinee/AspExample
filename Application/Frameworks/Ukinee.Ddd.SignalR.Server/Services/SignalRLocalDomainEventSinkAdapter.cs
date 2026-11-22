@@ -5,7 +5,7 @@ using Ukinee.Ddd.SignalR.Server.Contracts;
 
 namespace Ukinee.Ddd.SignalR.Server.Services;
 
-public class SignalRLocalDomainEventReceiver<TIdentifier, TEntity>(ISignalRSink<TIdentifier, TEntity> sink) : LocalDomainEventReceiverBase<TIdentifier, TEntity>
+public class SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>(ISignalRSink<TIdentifier, TEntity> sink) : LocalDomainEventReceiverBase<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 {
     protected override Task OnCreated(IReadOnlyCollection<TEntity> entities, CancellationToken cancellationToken) =>
