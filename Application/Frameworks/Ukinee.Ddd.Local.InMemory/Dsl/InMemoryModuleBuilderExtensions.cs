@@ -1,26 +1,30 @@
-﻿using Ukinee.Ddd.DependencyInjection.Core;
+﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Local.InMemory.Dsl;
 
-public class InMemoryModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
-{
-    public ModuleBuilder<TTag> AddContext<TIdentifier, TEntity>(Action<InMemoryEntityDefinition<TTag, TIdentifier, TEntity>> contextConfigurator)
-    {
-        var definition = new InMemoryEntityDefinition<TTag, TIdentifier, TEntity> {
-            Features = [],
-        };
-
-        contextConfigurator.Invoke(definition);
-        builder.Definition.Contents.Add(definition);
-
-        return builder;
-    }
-}
-
 public static class InMemoryModuleBuilderExtensions
 {
-    extension<TTag>(ModuleBuilder<TTag> builder)
+    extension<TTag, TIdentifier, TEntity>(EntityDefinition<TTag, TIdentifier, TEntity> definition)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>
     {
-        public InMemoryModuleDefinitionBuilder<TTag> InMemoryContext => new InMemoryModuleDefinitionBuilder<TTag>(builder);
+        public EntityDefinition<TTag, TIdentifier, TEntity> InMemoryContext(
+            Action<InMemoryEntityModule<TTag, TIdentifier, TEntity>> moduleConfigurator,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            var inMemoryEntityModule = new InMemoryEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
+            
+            moduleConfigurator?.Invoke(inMemoryEntityModule);
+
+            definition.AddChild(inMemoryEntityModule);
+
+            return definition;
+        }
     }
 }

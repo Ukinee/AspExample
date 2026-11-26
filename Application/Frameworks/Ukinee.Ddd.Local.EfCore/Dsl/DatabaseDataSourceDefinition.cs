@@ -5,14 +5,14 @@ using Ukinee.Ddd.DependencyInjection.Utils;
 
 namespace Ukinee.Ddd.Local.EfCore.Dsl;
 
-public class DatabaseDataSourceDefinition : IBuildable
+public class DatabaseDataSourceDefinition : IDslNode
 {
     public List<ServiceDescriptor> Versioning { get; } = [];
 
     public List<Action<IServiceProvider, DbContextOptionsBuilder>> Configurations { get; } = [];
     public List<Action<IServiceCollection>> Extensions { get; } = [];
 
-    public void Build(RegistrationPolicy policy, IServiceCollection serviceCollection)
+    public void Visit(RegistrationPolicy policy, IServiceCollection serviceCollection)
     {
         PayloadHelper.AddFiltered(serviceCollection, policy, Versioning);
 

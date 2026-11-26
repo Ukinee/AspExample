@@ -23,7 +23,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         _builder = builder;
     }
 
-    public DddDefinition<TIdentifier, TEntity> Feature => _builder.Feature;
+    public DddDefinition<TIdentifier, TEntity> Feature => _builder.FeatureAggregate;
 
     RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>.WithMapper<TImplementation>()
     {
@@ -65,7 +65,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 
     public RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse> SetGetOrCreateFeature<TCreatePayload>()
     {
-        _builder.SetGetOrCreateFeature<
+        _builder.AddGetOrCreateFeature<
             ExternalGatewayPayloadCreateAdapter<TIdentifier, TCreatePayload, TEntity, TResponse>,
             TCreatePayload,
             GetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>

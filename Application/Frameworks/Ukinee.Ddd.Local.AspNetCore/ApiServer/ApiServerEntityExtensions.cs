@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.External.Api.Domain;
@@ -53,27 +54,27 @@ public static class ApiEndpointEntityExtensions
     // TDefinition>(this);
     // }
 
-    extension<TTag, TIdentifier, TEntity>(InMemoryEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityDefinition<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityDefinition<TTag, TIdentifier, TEntity>>(definition);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>>(definition);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>>(definition);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 }

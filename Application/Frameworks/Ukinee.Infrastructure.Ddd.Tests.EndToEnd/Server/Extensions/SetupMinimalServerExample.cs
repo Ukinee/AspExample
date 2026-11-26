@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Implementations;
 using Ukinee.Ddd.DependencyInjection.Core;

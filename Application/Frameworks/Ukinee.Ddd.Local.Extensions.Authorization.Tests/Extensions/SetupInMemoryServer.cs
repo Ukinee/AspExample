@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.Dsl;
@@ -61,28 +62,28 @@ public static class SetupAuthServerServices
             serviceCollection
                 .RegisterModule<ServerTag>()
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
-                    .MainHosting.Remote.AddRemoteContext(contextConfigurator => contextConfigurator
+                    .InMemoryContext(contextConfigurator => contextConfigurator
+                        .Ddd.Register(dddConfigurator => dddConfigurator
+                            .AllowAllAccess()
+                            .RegisterVersionedReplicationTarget() // Метод расширения, требует IEntityWithVersion
+                        )
+                    )
+                    .RemoteContext(contextConfigurator => contextConfigurator
                         .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
                             .WithMapper<AnnouncementMapService>()
                             .AddCreateFeature<CreateAnnouncementRequest>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
                         )
                         .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                            // .RegisterVersionedReplicationSource()
+                            .RegisterVersionedReplicationSource()
                         )
                     )
-                    .AddSecondaryHosting.InMemoryContext.AddContext(contextConfigurator => contextConfigurator
-                        .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator // ридеры всегда регистрируются тут
-                                .AllowAllAccess()
-                                .RegisterVersionedReplicationTarget() // Метод расширения, требует IEntityWithVersion
-                                .RegisterOfflineOutbox(offlineOutboxBuilder => offlineOutboxBuilder // Метод расширения. Требует, чтобы TEntity был особым интерфейсом вроде IOfflineEntity, который содержит временный id события в outbox, и bool is exists on server (отправлено из outbox или нет), хотя как только сервер получил запрос, он его выполнил и мы при получении результат должны заменить сущность на актуальную. Хм.
-                                    .AddCreateFeature<CreateAnnouncementRequest>() // не валидируем, не используем сами
-                                    .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
-                                ) // без этого метода - локальные данные только для чтения
-                            // Создавать локальные сущности напрямую не имеет смысла, только для outbox // .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                            // аналогично // .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
-                        )
-                    )
+                    .MarkAsSourceOfTruth<Remote>()
+                    .MarkReadSourceOfTruth<Remote>()
+                    .RegisterOfflineOutbox(offlineOutboxBuilder => offlineOutboxBuilder
+                        .AddCreateFeature<CreateAnnouncementRequest>()
+                        .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                    ) // может регистрировать отдельные интерфейсы или быть как декоратор вокруг IRemote / транспорта. 
                 )
                 .Build(policy);
 

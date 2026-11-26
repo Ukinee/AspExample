@@ -6,7 +6,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Local.AspNetCore;
 
-public class ApiServerDefinition : IBuildable
+public class ApiServerDefinition : IDslNode
 {
     public required string BaseRoute { get; init; }
     public required string Tag { get; init; }
@@ -37,7 +37,7 @@ public class ApiServerDefinition : IBuildable
         }
     }
 
-    public void Build(RegistrationPolicy policy, IServiceCollection serviceCollection)
+    public void Visit(RegistrationPolicy policy, IServiceCollection serviceCollection)
     {
         serviceCollection.AddSingleton(this);
     }

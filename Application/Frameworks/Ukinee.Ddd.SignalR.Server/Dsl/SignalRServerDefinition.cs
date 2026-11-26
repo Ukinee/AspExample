@@ -4,7 +4,7 @@ using Ukinee.Ddd.DependencyInjection.Utils;
 
 namespace Ukinee.Ddd.SignalR.Server.Dsl;
 
-public class SignalRServerDefinition<THub> : IBuildable
+public class SignalRServerDefinition<THub> : IDslNode
 {
     private List<Action<IServiceCollection>> _services = [];
 
@@ -17,7 +17,7 @@ public class SignalRServerDefinition<THub> : IBuildable
         _services.Add(services);
     }
 
-    public void Build(RegistrationPolicy policy, IServiceCollection serviceCollection)
+    public void Visit(RegistrationPolicy policy, IServiceCollection serviceCollection)
     {
         foreach (var service in _services)
             service.Invoke(serviceCollection);

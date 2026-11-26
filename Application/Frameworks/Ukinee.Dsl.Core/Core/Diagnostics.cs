@@ -1,0 +1,47 @@
+﻿namespace Ukinee.Ddd.DependencyInjection.Core;
+
+public enum DiagnosticSeverity
+{
+    Debug = 0,
+    Information = 1,
+    Warning = 2,
+    Error = 3,
+}
+
+public interface IDiagnosticSink
+{
+    void Report(IDiagnostic diagnostic);
+}
+
+public interface IDiagnostic
+{
+    public DiagnosticSeverity Severity { get; }
+    public IDslNode Node { get; }
+    public string Format(IndentationHelper helper);
+}
+
+public class IndentationHelper
+{
+    public string Indentation { get; init; } = "  ";
+    public int Count { get; private set; }
+
+    public string Increase()
+    {
+        Count++;
+
+        return GetIndentation();
+    }
+
+    public string Decrease()
+    {
+        if (Count == 0)
+            throw new InvalidOperationException("Indentation underflow.");
+
+        Count--;
+
+        return GetIndentation();
+    }
+
+    public string GetIndentation() =>
+        string.Concat(Enumerable.Repeat(Indentation, Count));
+}

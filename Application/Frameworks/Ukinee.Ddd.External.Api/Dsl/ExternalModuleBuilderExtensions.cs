@@ -11,7 +11,7 @@ public class ExternalModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
         };
 
         factory.Invoke(definition);
-        builder.Definition.Contents.Add(definition);
+        builder.Definition.EntityDefinitions.Add(definition);
 
         return builder;
     }

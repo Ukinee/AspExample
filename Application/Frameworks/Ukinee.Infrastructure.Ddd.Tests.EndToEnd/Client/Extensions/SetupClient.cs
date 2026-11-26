@@ -1,10 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Extensions.Replication.SignalR.Dsl;
-using Ukinee.Ddd.External.Api.Dsl;
 using Ukinee.Ddd.External.Api.Services;
-using Ukinee.Ddd.SignalR.Client.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
@@ -27,7 +25,10 @@ public static class SetupClientExtensions
 
             serviceCollection
                 .RegisterModule<TestingTag>()
-                .ApiDatasource.Register(httpClientBuilder =>
+                .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
+                )
+                .ApiDatasource
+                .Register(httpClientBuilder =>
                     {
                         httpClientBuilder
                             .ConfigureHttpClient(client =>
@@ -59,7 +60,7 @@ public static class SetupClientExtensions
                     )
                     .SignalRClient.Register<THub>(signalRConfigurator => signalRConfigurator
                         // .RegisterVersionedReplicationSource()
-                    ) 
+                    )
                 )
                 .ApiContexts.AddRemoteContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
                     .Ddd.Register<CookieResponse>(dddConfigurator => dddConfigurator

@@ -50,27 +50,27 @@ file static class Helper
 
 public static class TrackedDddBuilderExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> builder)
+    extension<TTag, TIdentifier, TEntity>(TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TIdentifier : struct
     {
-        public TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> WithVersioningFeature()
+        public TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> WithVersioningFeature()
         {
-            builder.Feature.Extensions.Add(Helper.VersionFeature<TTag, TIdentifier, TEntity>);
-            builder.Feature.Extensions.Add(Helper.VersionedTombstoneFeature<TTag, TIdentifier, TEntity>);
+            builder.FeatureAggregate.Extensions.Add(Helper.VersionFeature<TTag, TIdentifier, TEntity>);
+            builder.FeatureAggregate.Extensions.Add(Helper.VersionedTombstoneFeature<TTag, TIdentifier, TEntity>);
 
             return builder;
         }
     }
 
-    extension<TTag, TIdentifier, TEntity>(TrackedDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> builder)
+    extension<TTag, TIdentifier, TEntity>(TrackedDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>, IEntityWithSoftDelete<TEntity>
     where TIdentifier : struct
     {
-        public TrackedDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> WithVersioningFeature()
+        public TrackedDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> WithVersioningFeature()
         {
-            builder.Feature.Extensions.Add(Helper.VersionFeature<TTag, TIdentifier, TEntity>);
-            builder.Feature.Extensions.Add(Helper.VersionedTombstoneFeature<TTag, TIdentifier, TEntity>);
+            builder.FeatureAggregate.Extensions.Add(Helper.VersionFeature<TTag, TIdentifier, TEntity>);
+            builder.FeatureAggregate.Extensions.Add(Helper.VersionedTombstoneFeature<TTag, TIdentifier, TEntity>);
 
             return builder;
         }

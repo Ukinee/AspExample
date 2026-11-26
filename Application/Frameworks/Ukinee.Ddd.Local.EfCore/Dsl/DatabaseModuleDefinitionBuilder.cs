@@ -6,22 +6,22 @@ namespace Ukinee.Ddd.Local.EfCore.Dsl;
 public class DatabaseModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
 {
     public ModuleBuilder<TTag> AddSoftDeletionContext<TIdentifier, TEntity>(
-        Action<SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> contextConfigurator
+        Action<SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator
     )
     where TEntity : IEntityWithSoftDelete<TEntity>
     {
-        var definition = new SoftDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> {
+        var definition = new SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> {
             Features = [],
         };
 
         contextConfigurator.Invoke(definition);
-        builder.Definition.Contents.Add(definition);
+        builder.Definition.EntityDefinitions.Add(definition);
 
         return builder;
     }
 
     public ModuleBuilder<TTag> AddHardDeletionContext<TIdentifier, TEntity>(
-        Action<HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>> contextConfigurator
+        Action<HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator
     )
     {
         if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
@@ -29,12 +29,12 @@ public class DatabaseModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
                 $"Cannot add {nameof(AddHardDeletionContext)} to {typeof(TEntity).Name}. Use {nameof(AddSoftDeletionContext)} instead."
             );
 
-        var definition = new HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> {
+        var definition = new HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> {
             Features = [],
         };
 
         contextConfigurator.Invoke(definition);
-        builder.Definition.Contents.Add(definition);
+        builder.Definition.EntityDefinitions.Add(definition);
 
         return builder;
     }

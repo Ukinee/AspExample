@@ -34,14 +34,13 @@ public static class PayloadHelper
             }
 
             var existing = services.FirstOrDefault(d => d.ServiceType == serviceType);
-            
+
             if (existing?.IsDecorated() == true || descriptor.IsDecorated())
             {
                 services.Add(descriptor);
+
                 continue;
             }
-            
-            
 
             if (existing is not null)
             {
@@ -58,33 +57,4 @@ public static class PayloadHelper
 
     private static string Describe(ServiceDescriptor d) =>
         $"{d.ServiceType.Name} -> " + (d.ImplementationType?.Name ?? (d.ImplementationFactory is not null ? "<factory>" : "<instance>"));
-
-    public static IEnumerable<ServiceDescriptor> Singleton<TInterface, TImplementation>()
-    where TInterface : class
-    where TImplementation : class, TInterface
-    {
-        yield return ServiceDescriptor.Singleton<TImplementation, TImplementation>();
-        yield return ServiceDescriptor.Singleton<TInterface, TImplementation>(sc => sc.GetRequiredService<TImplementation>());
-    }
-    
-    
-    public static IEnumerable<ServiceDescriptor> Singleton<TImplementation>()
-    where TImplementation : class
-    {
-        yield return ServiceDescriptor.Singleton<TImplementation, TImplementation>();
-    }
-
-    public static IEnumerable<ServiceDescriptor> Service<TInterface, TImplementation>(ServiceLifetime serviceLifetime)
-    where TInterface : class
-    where TImplementation : class, TInterface
-    {
-        yield return ServiceDescriptor.Describe(typeof(TImplementation), typeof(TImplementation), serviceLifetime);
-        yield return ServiceDescriptor.Describe(typeof(TInterface), sp => sp.GetRequiredService<TImplementation>(), serviceLifetime);
-    }
-    
-    public static IEnumerable<ServiceDescriptor> Service<TImplementation>(ServiceLifetime serviceLifetime)
-    where TImplementation : class
-    {
-        yield return ServiceDescriptor.Describe(typeof(TImplementation), typeof(TImplementation), serviceLifetime);
-    }
 }

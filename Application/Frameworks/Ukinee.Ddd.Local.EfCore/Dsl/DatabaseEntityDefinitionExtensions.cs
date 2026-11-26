@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -12,18 +13,18 @@ using Ukinee.Ddd.Local.UseCaseServices;
 
 namespace Ukinee.Ddd.Local.EfCore.Dsl;
 
-public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> definition)
+public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> Register(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>>,
-            TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>>> dddConfigurator
+    public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Register(
+        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>,
+            TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator
     )
     {
         var feature = new DddDefinition<TIdentifier, TEntity>();
 
-        var builder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity>>(
+        var builder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(
             feature,
             ServiceLifetime.Scoped,
             false
@@ -35,28 +36,28 @@ where TEntity : class, IEntity<TIdentifier>
 
         builder.OverwriteEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>();
 
-        builder.Feature.Extensions.Add(sc => sc.AddSingleton<IDatabaseFeature<TTag>, EntityDatabaseFeature<TIdentifier, TEntity, TTag>>());
+        builder.FeatureAggregate.Extensions.Add(sc => sc.AddSingleton<IDatabaseFeature<TTag>, EntityDatabaseFeature<TIdentifier, TEntity, TTag>>());
 
         dddConfigurator?.Invoke(builder);
-        definition.Features.Add(builder.Feature);
+        module.Features.Add(builder.FeatureAggregate);
 
-        return definition;
+        return module;
     }
 }
 
 public static class DatabaseEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
-        public HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(definition);
+        public HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public HardDeletionDatabaseEntityDefinition<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
+        public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
         {
-            definition.Services.Add(action);
+            module.Services.Add(action);
 
-            return definition;
+            return module;
         }
     }
 }

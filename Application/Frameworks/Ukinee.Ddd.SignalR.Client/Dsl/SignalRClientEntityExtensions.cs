@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.SignalR.Client.Dsl;

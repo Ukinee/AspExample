@@ -1,174 +1,201 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Decorators;
-using Ukinee.Ddd.DependencyInjection.Utils;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 
 namespace Ukinee.Ddd.Common.Dsl;
 
+public static class DddNameConstants
+{
+    public const string Repository = "Core.Repository";
+    public const string AccessValidator = "Core.AccessValidator";
+
+    public const string EntityRemover = "Core.EntityRemover";
+
+    // public const string EntityReader = "Core.EntityReader";
+    // public const string IdentifierReader = "Core.IdentifierReader";
+    public const string LocalReader = "Core.TrackedReader";
+    public const string EntityTagger = "Core.EntityTagger";
+    public const string DeltaEntityUpdater = "Core.DeltaEntityUpdater";
+
+    public const string PayloadEntityUpdaters = "Core.PayloadEntityUpdaters";
+    public const string GetOrCreate = "Core.GetOrCreate";
+    public const string EntityCreator = "Core.EntityCreator";
+
+    public static string CreatorFeature<TPayload>() =>
+        $"{EntityCreator}.{typeof(TPayload).Name}";
+
+    public static string PayloadUpdateFeature<TPayload>() =>
+        $"{PayloadEntityUpdaters}.{typeof(TPayload).Name}";
+}
+
 public class DddBuilder<TTag, TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public DddBuilder(DddDefinition<TIdentifier, TEntity> feature, ServiceLifetime serviceLifetime, bool throwOnTransaction)
+    public DddBuilder(DddDefinition<TIdentifier, TEntity> featureAggregate, ServiceLifetime serviceLifetime, bool throwOnTransaction)
     {
-        Feature = feature;
+        FeatureAggregate = featureAggregate;
         ServiceLifetime = serviceLifetime;
         ThrowOnTransaction = throwOnTransaction;
     }
 
     public ServiceLifetime ServiceLifetime { get; }
     public bool ThrowOnTransaction { get; }
-    public DddDefinition<TIdentifier, TEntity> Feature { get; }
+    public DddDefinition<TIdentifier, TEntity> FeatureAggregate { get; }
 
-    public DddBuilder<TTag, TIdentifier, TEntity> AddEntityCreateFeature<TImplementation, TPayload, TUseCase>(IEnumerable<ServiceDescriptor> extensions)
+    public void AddEntityCreateFeature<TImplementation, TPayload>(
+        Action<FeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     where TImplementation : class, IEntityCreator<TEntity, TPayload>
-    where TUseCase : class, ICreateEntityUseCase<TEntity, TPayload>
     {
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IEntityCreator<TEntity, TPayload>, TImplementation>(ServiceLifetime),
-            ..PayloadHelper.Service<ICreateEntityUseCase<TEntity, TPayload>, TUseCase>(ServiceLifetime),
-            ..extensions,
-        ];
+        var key = DddNameConstants.CreatorFeature<TPayload>();
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        Feature.EntityCreator.AddRange(descriptors);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
-        if (ThrowOnTransaction)
-        {
-            ServiceDescriptorDecorators.Decorate<IEntityCreator<TEntity, TPayload>, TransactionThrowingEntityCreatorDecorator<TEntity, TPayload>>(Feature.EntityCreator);
-        }
-        else
-        {
-            ServiceDescriptorDecorators
-                .Decorate<ICreateEntityUseCase<TEntity, TPayload>, TransactionCreateEntityUseCaseDecorator<TTag, TEntity, TPayload>>(Feature.EntityCreator);
-        }
+        definition
+            .AddService<TUseCase, ICreateEntityUseCase<TEntity, TPayload>>(declarationPlace, ServiceLifetime)
+            .AddService<TImplementation, IEntityCreator<TEntity, TPayload>>(declarationPlace, ServiceLifetime);
 
-        return this;
+        var decoratorDefinition = ThrowOnTransaction
+            ? DecoratorDefinition.Create<TransactionThrowingEntityCreatorDecorator<TEntity, TPayload>, IEntityCreator<TEntity, TPayload>>()
+            : DecoratorDefinition.Create<TransactionCreateEntityUseCaseDecorator<TTag, TEntity, TPayload>, ICreateEntityUseCase<TEntity, TPayload>>();
+
+        definition.Decorators.Add(decoratorDefinition);
+
+        extensions?.Invoke(definition);
     }
 
-    public DddBuilder<TTag, TIdentifier, TEntity> AddPayloadEntityUpdateFeature<TImplementation, TUpdatePayload, TUseCase>(IEnumerable<ServiceDescriptor> extensions)
+    public void AddPayloadEntityUpdateFeature<TImplementation, TUpdatePayload>(
+        Action<FeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     where TImplementation : class, IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
-    where TUseCase : class, IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>
     {
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>, TImplementation>(ServiceLifetime),
-            ..PayloadHelper.Service<IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>, TUseCase>(ServiceLifetime),
-            ..extensions,
-        ];
+        var key = DddNameConstants.PayloadUpdateFeature<TUpdatePayload>();
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        Feature.PayloadEntityUpdaters.AddRange(descriptors);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        definition
+            .AddService<TUseCase, IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>>(declarationPlace, ServiceLifetime)
+            .AddService<TImplementation, IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>>(declarationPlace, ServiceLifetime);
+
+        var decoratorDefinition = ThrowOnTransaction
+            ? DecoratorDefinition.Create<TransactionThrowingUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>,
+                IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>>()
+            : DecoratorDefinition.Create<TransactionUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TUpdatePayload>,
+                IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>>();
+
+        definition.Decorators.Add(decoratorDefinition);
+
+        extensions?.Invoke(definition);
+    }
+
+    public void OverwriteEntityRemover<TInterface, TImplementation>(
+        Action<FeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TInterface : class, IEntityRemover<TIdentifier, TEntity>
+    where TImplementation : class, TInterface
+    {
+        var key = DddNameConstants.EntityRemover;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        definition
+            .AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
 
         if (ThrowOnTransaction)
         {
-            ServiceDescriptorDecorators
-                .Decorate<IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>, TransactionThrowingUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>>(
-                    Feature.PayloadEntityUpdaters
-                );
+            definition.Decorate<TransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>, IEntityRemover<TIdentifier, TEntity>>();
         }
         else
         {
-            ServiceDescriptorDecorators
-                .Decorate<IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload>,
-                    TransactionUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TUpdatePayload>>(Feature.PayloadEntityUpdaters);
+            definition.Decorate<TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>, IRemoveEntityUseCase<TEntity>>();
+            definition.Decorate<TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>, IRemoveEntityUseCase<TIdentifier, TEntity>>();
         }
 
-        return this;
+        extensions?.Invoke(definition);
     }
 
-    public DddBuilder<TTag, TIdentifier, TEntity> OverwriteEntityRemover<TImplementation, TUseCase>()
-    where TImplementation : class, IEntityRemover<TIdentifier, TEntity>
-    where TUseCase : class, IRemoveEntityUseCase<TIdentifier, TEntity>
+    public void AddGetOrCreateFeature<TInterface, TImplementation, TCreatePayload>(
+        Action<FeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TInterface : class, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
+    where TImplementation : class, TInterface
     {
-        Feature.EntityRemover.Clear();
+        var key = DddNameConstants.GetOrCreate;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IRemoveEntityUseCase<TEntity>, TUseCase>(ServiceLifetime),
-            ..PayloadHelper.Service<IRemoveEntityUseCase<TIdentifier, TEntity>, TUseCase>(ServiceLifetime),
-            ..PayloadHelper.Service<IEntityRemover<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),
-        ];
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
-        Feature.EntityRemover.AddRange(descriptors);
+        definition
+            .AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime)
+            ;
 
-        if (ThrowOnTransaction)
-        {
-            ServiceDescriptorDecorators.Decorate<IEntityRemover<TIdentifier, TEntity>, TransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>>(
-                Feature.EntityRemover
-            );
-        }
-        else
-        {
-            ServiceDescriptorDecorators.Decorate<IRemoveEntityUseCase<TEntity>, TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>>(
-                Feature.EntityRemover
-            );
+        var decorator = ThrowOnTransaction
+            ? DecoratorDefinition.Create<TransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>,
+                IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>>()
+            : DecoratorDefinition.Create<TransactionGetOrCreateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TCreatePayload>,
+                IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>>();
 
-            ServiceDescriptorDecorators.Decorate<IRemoveEntityUseCase<TIdentifier, TEntity>, TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>>(
-                Feature.EntityRemover
-            );
-        }
+        definition.Decorators.Add(decorator);
 
-        return this;
+        extensions?.Invoke(definition);
     }
 
-    public DddBuilder<TTag, TIdentifier, TEntity> OverwriteIdentifierReader<TImplementation, TUseCase>()
-    where TImplementation : class, IEntityReader<TIdentifier, TEntity>
-    where TUseCase : class, IGetEntityUseCase<TIdentifier, TEntity>
-    {
-        Feature.IdentifierReader.Clear();
-
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IGetEntityUseCase<TIdentifier, TEntity>, TUseCase>(ServiceLifetime),
-            ..PayloadHelper.Service<IEntityReader<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),
-        ];
-
-        Feature.IdentifierReader.AddRange(descriptors);
-
-        return this;
-    }
-
-    public DddBuilder<TTag, TIdentifier, TEntity> OverwriteEntityReader<TImplementation, TUseCase>(params IEnumerable<ServiceDescriptor> extensions)
-    where TImplementation : class, IAllEntityReader<TIdentifier, TEntity>
-    where TUseCase : class, IGetAllEntityUseCase<TIdentifier, TEntity>
-    {
-        Feature.EntityReader.Clear();
-
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IGetAllEntityUseCase<TIdentifier, TEntity>, TUseCase>(ServiceLifetime),
-            ..PayloadHelper.Service<IAllEntityReader<TIdentifier, TEntity>, TImplementation>(ServiceLifetime),
-            ..extensions,
-        ];
-
-        Feature.EntityReader.AddRange(descriptors);
-
-        return this;
-    }
-
-    public DddBuilder<TTag, TIdentifier, TEntity> SetGetOrCreateFeature<TImplementation, TCreatePayload, TUseCase>(params IEnumerable<ServiceDescriptor> extensions)
-    where TImplementation : class, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
-    where TUseCase : class, IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>
-    {
-        Feature.GetOrCreate.Clear();
-
-        IEnumerable<ServiceDescriptor> descriptors = [
-            ..PayloadHelper.Service<IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>, TImplementation>(ServiceLifetime),
-            ..PayloadHelper.Service<IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>, TUseCase>(ServiceLifetime),
-            ..extensions
-        ];
-
-        Feature.GetOrCreate.AddRange(descriptors);
-
-        if (ThrowOnTransaction)
-        {
-            ServiceDescriptorDecorators.Decorate<IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
-                TransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>>(Feature.GetOrCreate);
-        }
-        else
-        {
-            ServiceDescriptorDecorators.Decorate<IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload>,
-                TransactionGetOrCreateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TCreatePayload>>(Feature.GetOrCreate);
-        }
-
-        return this;
-    }
+    // public void OverwriteIdentifierReader<TImplementation, TUseCase>(
+    //     Action<FeatureDefinition>? extensions = null,
+    //     [CallerFilePath] string filePath = "",
+    //     [CallerLineNumber] int lineNumber = 0
+    // )
+    // where TImplementation : class, IEntityReader<TIdentifier, TEntity>
+    // where TUseCase : class, IGetEntityUseCase<TIdentifier, TEntity>
+    // {
+    //     var key = DddNameConstants.IdentifierReader;
+    //     var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+    //
+    //     var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+    //
+    //     definition
+    //         .AddService<TUseCase, IGetEntityUseCase<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime)
+    //         .AddService<TImplementation, IEntityReader<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
+    //
+    //     extensions?.Invoke(definition);
+    // }
+    //
+    // public void OverwriteEntityReader<TImplementation, TUseCase>(
+    //     Action<FeatureDefinition>? extensions = null,
+    //     [CallerFilePath] string filePath = "",
+    //     [CallerLineNumber] int lineNumber = 0
+    // )
+    // where TImplementation : class, IAllEntityReader<TIdentifier, TEntity>
+    // where TUseCase : class, IGetAllEntityUseCase<TIdentifier, TEntity>
+    // {
+    //     var key = DddNameConstants.EntityReader;
+    //     var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+    //
+    //     var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+    //
+    //     definition
+    //         .AddService<TUseCase, IGetAllEntityUseCase<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime)
+    //         .AddService<TImplementation, IAllEntityReader<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
+    //
+    //     extensions?.Invoke(definition);
+    // }
 }
