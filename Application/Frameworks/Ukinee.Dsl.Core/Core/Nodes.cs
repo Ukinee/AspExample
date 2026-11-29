@@ -1,4 +1,6 @@
-﻿namespace Ukinee.Ddd.DependencyInjection.Core;
+﻿using Microsoft.Extensions.DependencyInjection;
+
+namespace Ukinee.Ddd.DependencyInjection.Core;
 
 public interface IDslNode
 {
@@ -8,6 +10,7 @@ public interface IDslNode
     public IReadOnlyList<IDslNode> Nodes { get; }
 
     public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy);
+    public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy);
 }
 
 public abstract class DslNode : IDslNode
@@ -23,6 +26,8 @@ public abstract class DslNode : IDslNode
     public abstract IReadOnlyList<IDslNode> Nodes { get; }
 
     public virtual void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy) { }
+
+    public abstract void Register(IServiceCollection serviceCollection, RegistrationPolicy policy);
 }
 
 public abstract class DslNode<TChild>(DeclarationPlace declarationPlace) : DslNode(declarationPlace)
@@ -48,6 +53,14 @@ where TChild : DslNode
             child.Parent = null;
 
         return _children.Remove(child);
+    }
+
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    {
+        foreach (var node in Children)
+        {
+            node.Register(serviceCollection, policy);
+        }
     }
 }
 

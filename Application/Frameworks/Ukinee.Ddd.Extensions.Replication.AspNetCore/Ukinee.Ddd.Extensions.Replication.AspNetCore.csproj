@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Replication\Ukinee.Ddd.Extensions.Replication.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning\Ukinee.Ddd.Extensions.Versioning.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Local.AspNetCore\Ukinee.Ddd.Local.AspNetCore.csproj" />
     </ItemGroup>

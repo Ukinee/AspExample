@@ -62,35 +62,37 @@ public static class SetupMinimalServerExample
 
             serviceCollection.AddScoped<IUserContextProvider, TestingUserContextProvider>(_ => new TestingUserContextProvider(UserContext.Test));
 
-            serviceCollection
-                .RegisterModule<ServerTag>()
-                .DatabaseDatasource.Register<ServerDbContext>(databaseConfigurator => databaseConfigurator
-                    .RegisterPostgresVersioning()
-                    .ConfigureContext((_, builder) =>
-                        {
-                            builder.UseNpgsql(configuration.GetConnectionString(config.DatabaseName));
-                        }
-                    )
-                )
-                .DatabaseContext.AddHardDeletionContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
-                    .Ddd.Register(dddConfigurator => dddConfigurator
-                        .AllowAllAccess()
-                        .WithVersioningFeature()
-                        .AddCreateFeature<CreateAnnouncementRequest, AnnouncementFactory>()
-                        .AddUpdateFeature<UpdateAnnouncementContentsRequest, AnnouncementFactory>()
-                    )
-                    .ApiServer.Register<AnnouncementResponse>(
-                        config.ApiBaseRoute,
-                        apiServerConfigurator => apiServerConfigurator
-                            .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
-                            .AddGroupConfiguration(builder => builder.AllowAnonymous())
-                    )
-                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
-                        .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
-                    )
-                )
-                .Build(policy);
+            throw new NotImplementedException();
+            
+            // serviceCollection
+            //     .RegisterModule<ServerTag>()
+            //     .DatabaseDatasource.Register<ServerDbContext>(databaseConfigurator => databaseConfigurator
+            //         .RegisterPostgresVersioning()
+            //         .Configure((_, builder) =>
+            //             {
+            //                 builder.UseNpgsql(configuration.GetConnectionString(config.DatabaseName));
+            //             }
+            //         )
+            //     )
+            //     .DatabaseContext.AddHardDeletionContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+            //         .Ddd.Register(dddConfigurator => dddConfigurator
+            //             .AllowAllAccess()
+            //             .WithVersioningFeature()
+            //             .AddCreateFeature<CreateAnnouncementRequest, AnnouncementFactory>()
+            //             .AddUpdateFeature<UpdateAnnouncementContentsRequest, AnnouncementFactory>()
+            //         )
+            //         .ApiServer.Register<AnnouncementResponse>(
+            //             config.ApiBaseRoute,
+            //             apiServerConfigurator => apiServerConfigurator
+            //                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
+            //                 .AddGroupConfiguration(builder => builder.AllowAnonymous())
+            //         )
+            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+            //             .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
+            //             .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
+            //         )
+            //     )
+            //     .Build(policy);
 
             return serviceCollection;
         }

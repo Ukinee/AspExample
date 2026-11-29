@@ -30,6 +30,11 @@ public static class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+        
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.Console() // Или .WriteTo.TextWriter(yourTextWriter)
+            .CreateBootstrapLogger(); // Ключевой метод
 
         ConfigureAppBuilder(builder);
         ConfigureAppServices(builder);

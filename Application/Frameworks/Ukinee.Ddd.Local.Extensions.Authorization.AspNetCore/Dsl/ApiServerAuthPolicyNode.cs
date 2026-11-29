@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -21,14 +22,14 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        var definition = Parent!.Nodes.OfType<ApiServerDefinition<TTag, TIdentifier, TEntity>>().FirstOrDefault();
+        var definition = Parent as ApiServerDefinition<TTag, TIdentifier, TEntity>;
 
         if (definition is null)
         {
             var diagnostic = new GeneralDiagnostic(
                 DiagnosticSeverity.Warning,
                 this,
-                $"{nameof(ApiServerAuthPolicyNode<,,>)} expects {nameof(ApiServerDefinition<,,>)} as sibling. Cannot validate endpoint's keys"
+                $"{nameof(ApiServerAuthPolicyNode<,,>)} expects {nameof(ApiServerDefinition<,,>)} as parent. Cannot validate endpoint's keys"
             );
 
             sink.Report(diagnostic);
@@ -36,7 +37,7 @@ where TEntity : class, IEntity<TIdentifier>
             return;
         }
 
-        foreach (var endpointDefinition in definition.Children)
+        foreach (var endpointDefinition in definition.Endpoints)
         {
             if (dddFeatureKeyToOperation.ContainsKey(endpointDefinition.Key))
                 continue;
@@ -49,6 +50,10 @@ where TEntity : class, IEntity<TIdentifier>
 
             sink.Report(diagnostic);
         }
+    }
+
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    {
     }
 
     public void ConfigureGroup(ILogger logger, RouteGroupBuilder groupBuilder) { }

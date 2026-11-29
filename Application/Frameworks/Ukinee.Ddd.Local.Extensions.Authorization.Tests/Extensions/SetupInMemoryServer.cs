@@ -85,8 +85,6 @@ public static class SetupAuthServerServices
                             .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
                         )
                     )
-                    .SoftDeletionDatabaseStorageContext()
-                    .HardDeletionDatabaseStorageContext()
                     .ApiTransportContext(contextConfigurator => contextConfigurator
                         .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
                             .WithMapper<AnnouncementMapService>()

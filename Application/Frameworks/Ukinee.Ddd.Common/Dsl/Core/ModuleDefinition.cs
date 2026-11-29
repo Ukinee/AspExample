@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Implementations;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
@@ -39,39 +40,23 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
         return this;
     }
 
-    public void Build(RegistrationPolicy policy)
+    public void Build(RegistrationPolicy policy, IDiagnosticSink? sink = null)
     {
-        ValidateAndThrow(policy);
+        sink ??= new ConsoleSink(new IndentationHelper());
+        
+        Validate(sink, policy);
 
-        var descriptors = new List<ServiceDescriptor>();
-
-        foreach (var entityDefinition in ChildrenField)
+        foreach (var node in Children)
         {
-            descriptors.AddRange(visitor.Descriptors);
-        }
-
-        foreach (var serviceDescriptor in descriptors)
-        {
-            serviceCollection.Add(serviceDescriptor);
+            node.Register(serviceCollection, policy);
         }
     }
 
-    private void ValidateAndThrow(RegistrationPolicy policy)
+    public override void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
     {
-        var diagnostics = new List<IDiagnostic>();
-
-        foreach (var entityDefinition in ChildrenField)
+        foreach (var node in Children)
         {
-            var visitor = new EntityDefinitionValidationContext<TTag>(entityDefinition, policy);
-
-            entityDefinition.Accept(visitor);
-
-            diagnostics.AddRange(visitor.Diagnostics);
-        }
-
-        if (diagnostics.Count > 0)
-        {
-            throw new NotImplementedException();
+            node.Validate(sink, policy);
         }
     }
 }

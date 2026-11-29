@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.DependencyInjection.Utils;
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
@@ -48,6 +49,13 @@ public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(de
 
         foreach (var ignoredDefinition in registeredIgnoredTypes)
             sink.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
+    }
+
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    {
+        var services = Compile();
+        
+        PayloadHelper.AddFiltered(serviceCollection, policy, services.Select(x => x.ServiceDescriptor));
     }
 
     public IEnumerable<DeclaredService> Compile()

@@ -51,7 +51,7 @@ public static class SetupServerServices
 
             var policy = new RegistrationPolicy()
                 .Ignore<IDisposable>()
-                .AllowMultiple<ApiServerDefinition>()
+                .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>));
 
             serviceCollection.SetupCommonServices(mediatrOptions);
@@ -62,58 +62,59 @@ public static class SetupServerServices
                 .AddScoped<IUserContextProvider, HttpUserContextProvider>();
 
             serviceCollection.RegisterLocalSignalRServer<THub>();
+            throw new NotImplementedException();
 
-            serviceCollection
-                .RegisterModule<ServerTag>()
-                .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
-                    .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .AllowAllAccess()
-                        .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                        .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
-                    )
-                    .ApiServer.Register<AnnouncementResponse>(
-                        config.ApiBaseRoute,
-                        apiServerConfigurator => apiServerConfigurator
-                            .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
-                    )
-                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
-                        .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
-                    )
-                )
-                .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
-                    .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .AllowAllAccess()
-                        .AddCreateFeature<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
-                        .AddUpdateFeature<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
-                    )
-                    .ApiServer.Register<BorderResponse>(
-                        config.ApiBaseRoute,
-                        apiServerConfigurator => apiServerConfigurator
-                            .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
-                    )
-                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<BorderSignalRRequestRouteResolver>()
-                        .AddSubscriptionRequest<BorderSignalRRequest, BorderSignalRAccessValidator, BorderSignalRRequestRouteResolver>()
-                    )
-                )
-                .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
-                    .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                        .AllowAllAccess()
-                        .AddCreateFeature<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
-                        .AddUpdateFeature<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
-                    )
-                    .ApiServer.Register<CookieResponse>(
-                        config.ApiBaseRoute,
-                        apiServerConfigurator => apiServerConfigurator
-                            .RegisterCrud<CreateCookieRequest, UpdateCookieRequest>()
-                    )
-                    .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-                        .SetGroupResolver<CookieSignalRRequestRouteResolver>()
-                        .AddSubscriptionRequest<CookieSignalRRequest, CookieSignalRAccessValidator, CookieSignalRRequestRouteResolver>()
-                    )
-                )
-                .Build(policy);
+            // serviceCollection
+            //     .RegisterModule<ServerTag>()
+            //     .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
+            //             .AllowAllAccess()
+            //             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+            //             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
+            //         )
+            //         .ApiServer.Register<AnnouncementResponse>(
+            //             config.ApiBaseRoute,
+            //             apiServerConfigurator => apiServerConfigurator
+            //                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
+            //         )
+            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+            //             .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
+            //             .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
+            //         )
+            //     )
+            //     .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
+            //             .AllowAllAccess()
+            //             .AddCreateFeature<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
+            //             .AddUpdateFeature<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
+            //         )
+            //         .ApiServer.Register<BorderResponse>(
+            //             config.ApiBaseRoute,
+            //             apiServerConfigurator => apiServerConfigurator
+            //                 .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
+            //         )
+            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+            //             .SetGroupResolver<BorderSignalRRequestRouteResolver>()
+            //             .AddSubscriptionRequest<BorderSignalRRequest, BorderSignalRAccessValidator, BorderSignalRRequestRouteResolver>()
+            //         )
+            //     )
+            //     .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
+            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
+            //             .AllowAllAccess()
+            //             .AddCreateFeature<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
+            //             .AddUpdateFeature<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
+            //         )
+            //         .ApiServer.Register<CookieResponse>(
+            //             config.ApiBaseRoute,
+            //             apiServerConfigurator => apiServerConfigurator
+            //                 .RegisterCrud<CreateCookieRequest, UpdateCookieRequest>()
+            //         )
+            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
+            //             .SetGroupResolver<CookieSignalRRequestRouteResolver>()
+            //             .AddSubscriptionRequest<CookieSignalRRequest, CookieSignalRAccessValidator, CookieSignalRRequestRouteResolver>()
+            //         )
+            //     )
+            //     .Build(policy);
 
             return serviceCollection;
         }

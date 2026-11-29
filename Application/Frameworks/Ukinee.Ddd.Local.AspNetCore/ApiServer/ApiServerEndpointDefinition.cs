@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -36,6 +37,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         var ddd = Parent!.Parent!.Nodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault()!;
 
         Validate(ddd, sink, registrationPolicy);
+    }
+
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    {
+        throw new InvalidOperationException("Must not be called");
     }
 
     public void Validate(

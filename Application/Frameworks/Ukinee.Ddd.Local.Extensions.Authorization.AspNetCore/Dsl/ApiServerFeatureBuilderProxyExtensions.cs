@@ -31,16 +31,8 @@ public static class ApiServerFeatureBuilderProxyExtensions
         )
         {
             var declarationPlace = new DeclarationPlace(filePath, lineNumber);
-            
-            operations ??= DddOperations;
 
-            if (originalBuilder.Feature.Parent is not DslNode<DslNode> concrete)
-            {
-                throw new InternalDslException(
-                    declarationPlace,
-                    $"{nameof(SetPolicyAuth)} expects {nameof(ApiServerFeatureBuilder<,,,>)} to be child of base type {typeof(DslNode<DslNode>).Name}"
-                );
-            }
+            operations ??= DddOperations;
 
             var policyNode = new ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
                 throwOnUnexpectedEndpoint,
@@ -49,7 +41,7 @@ public static class ApiServerFeatureBuilderProxyExtensions
                 operations
             );
 
-            concrete.Add(policyNode);
+            originalBuilder.Feature.Add(policyNode);
 
             return originalBuilder;
         }

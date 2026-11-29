@@ -8,4 +8,13 @@ public class DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(
     IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> duplicateEndpoints
 ) : IDiagnostic
 where TIdentifier : struct, IEquatable<TIdentifier>
-where TEntity : class, IEntity<TIdentifier> { }
+where TEntity : class, IEntity<TIdentifier>
+{
+    public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
+    public IDslNode Node => definition;
+
+    public string Format(IndentationHelper helper)
+    {
+        return "Duplicate Endpoints";
+    }
+}

@@ -1,7 +1,10 @@
-﻿using MapsterMapper;
+﻿using System.Runtime.CompilerServices;
+using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.Extensions.Replication.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.External.Api.Utils;
@@ -16,9 +19,23 @@ public static class ApiServerFeatureBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddVersionedSync(int batchSize = 200, Action<RouteHandlerBuilder>? routeBuilder = null)
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddVersionedSync(
+            int batchSize = 200,
+            Action<RouteHandlerBuilder>? routeBuilder = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
-            return builder.AddCustomEndpoint((group, _) =>
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+            var feature = builder.Feature;
+
+            var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+                ReplicationConstants.Replication,
+                ReplicationConstants.ReplicationFeature<TEntity>(),
+                nameof(AddVersionedSync),
+                declarationPlace,
+                group =>
                 {
                     var endpoint = group
                         .MapGet(
@@ -42,9 +59,16 @@ public static class ApiServerFeatureBuilderExtensions
                         )
                         .WithName($"Sync{typeof(TEntity).Name}");
 
-                    routeBuilder?.Invoke(endpoint);
+                    return endpoint;
                 }
             );
+
+            if (routeBuilder != null)
+                endpointDefinition.Configurations.Add(routeBuilder);
+
+            feature.Add(endpointDefinition);
+
+            return builder;
         }
     }
 }

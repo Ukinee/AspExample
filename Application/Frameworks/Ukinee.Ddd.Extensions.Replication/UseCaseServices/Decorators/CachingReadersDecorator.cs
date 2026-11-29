@@ -1,16 +1,16 @@
 ﻿using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.Extensions.Replication.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.External.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Extensions.Replication.UseCases.Decorators;
+namespace Ukinee.Ddd.Extensions.Replication.UseCaseServices.Decorators;
 
 public class RemoteEntityReaderDecorator<TIdentifier, TEntity>(
     IReplicaRepository<TIdentifier, TEntity> replica,
-    IEntityReader<TIdentifier, TEntity> inner
-) : IEntityReader<TIdentifier, TEntity>
+    IRemoteEntityReader<TIdentifier, TEntity> inner
+) : IRemoteEntityReader<TIdentifier, TEntity>
 where TIdentifier : struct
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 {

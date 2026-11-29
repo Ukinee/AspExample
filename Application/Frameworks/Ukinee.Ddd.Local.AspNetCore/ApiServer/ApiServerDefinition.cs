@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
@@ -15,13 +16,15 @@ public interface IApiServerDefinition
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
 }
 
-public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>, IApiServerDefinition
+public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<DslNode>, IApiServerDefinition
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public string BaseRoute { get; }
 
     public string Tag => $"{typeof(TTag).Name}.{typeof(TEntity).Name}";
+    
+    public IEnumerable<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints => Children.OfType<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>();
 
     private Action<RouteGroupBuilder>? _groupConfiguration;
 
@@ -40,7 +43,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app)
     {
-        var extensions = Parent!.Nodes.OfType<IApiServerConfigurator<TTag, TIdentifier, TEntity>>().ToList();
+        var extensions = Nodes.OfType<IApiServerConfigurator<TTag, TIdentifier, TEntity>>().ToList();
         var group = app.MapGroup(BaseRoute).WithTags(Tag);
 
         foreach (var apiServerConfigurator in extensions)
@@ -50,7 +53,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         _groupConfiguration?.Invoke(group);
 
-        foreach (var endpointDefinition in Children)
+        foreach (var endpointDefinition in Children.OfType<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>())
         {
             var endpoint = endpointDefinition.Endpoint.Invoke(group);
 
@@ -59,6 +62,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
             endpointDefinition.Configurations.ForEach(e => e.Invoke(endpoint));
         }
+    }
+
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    {
+        serviceCollection.AddSingleton<IApiServerDefinition>(this);
     }
 
     public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
@@ -87,7 +95,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             return;
         }
 
-        var duplicateEndpoints = Children
+        var duplicateEndpoints = Endpoints
             .GroupBy(e => (e.Key, e.Feature))
             .Where(g => g.Count() > 1)
             .SelectMany(g => g)
@@ -96,13 +104,16 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         if (duplicateEndpoints.Count > 0)
         {
             var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
-            
+
             sink.Report(diagnostic);
         }
 
         foreach (var apiServerFeatureDefinition in Children)
         {
-            apiServerFeatureDefinition.Validate(dddDefinition, sink, registrationPolicy);
+            if (apiServerFeatureDefinition is ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> endpoint)
+                endpoint.Validate(dddDefinition, sink, registrationPolicy);
+            else
+                apiServerFeatureDefinition.Validate(sink, registrationPolicy);
         }
     }
 }

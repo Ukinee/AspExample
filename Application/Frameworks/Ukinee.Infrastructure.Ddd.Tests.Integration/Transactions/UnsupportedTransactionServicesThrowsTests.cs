@@ -33,36 +33,38 @@ public class UnsupportedTransactionServicesThrowsTests : TestBase
             .SetupUnitOfWork()
             .SetupCommonServices(mediatrOptions);
 
-        services
-            .RegisterModule<TestingTag>()
-            .ApiDatasource.Register(httpClientBuilder =>
-                {
-                    httpClientBuilder
-                        .ConfigureHttpClient(client =>
-                            {
-                                client.Timeout = TimeSpan.FromMinutes(3);
-                                client.BaseAddress = new Uri("options.BaseServerAddress");
-                            }
-                        )
-                        .AddDefaultLogger()
-                        .SetHandlerLifetime(TimeSpan.FromMinutes(3));
-                }
-            )
-            .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
-                .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-                    .AllowAllAccess()
-                    .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                    .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
-                )
-            )
-            .ApiContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
-                .Ddd.Register<BorderResponse>(dddConfigurator => dddConfigurator
-                    .WithMapper<BorderMapService>()
-                    .AddCreateFeature<CreateBorderRequest>()
-                    .AddUpdateFeature<UpdateBorderRequest>()
-                )
-            )
-            .Build(registrationPolicy);
+        throw new NotImplementedException();
+
+        // services
+        //     .RegisterModule<TestingTag>()
+        //     .ApiDatasource.Register(httpClientBuilder =>
+        //         {
+        //             httpClientBuilder
+        //                 .ConfigureHttpClient(client =>
+        //                     {
+        //                         client.Timeout = TimeSpan.FromMinutes(3);
+        //                         client.BaseAddress = new Uri("options.BaseServerAddress");
+        //                     }
+        //                 )
+        //                 .AddDefaultLogger()
+        //                 .SetHandlerLifetime(TimeSpan.FromMinutes(3));
+        //         }
+        //     )
+        //     .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
+        //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
+        //             .AllowAllAccess()
+        //             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+        //             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
+        //         )
+        //     )
+        //     .ApiContexts.AddRemoteContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
+        //         .Ddd.Register<BorderResponse>(dddConfigurator => dddConfigurator
+        //             .WithMapper<BorderMapService>()
+        //             .AddCreateFeature<CreateBorderRequest>()
+        //             .AddUpdateFeature<UpdateBorderRequest>()
+        //         )
+        //     )
+        //     .Build(registrationPolicy);
     }
 
     private static CancellationToken CancellationToken => CancellationToken.None;
