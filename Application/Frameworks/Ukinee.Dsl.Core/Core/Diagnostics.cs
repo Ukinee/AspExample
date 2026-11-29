@@ -20,6 +20,26 @@ public interface IDiagnostic
     public string Format(IndentationHelper helper);
 }
 
+public class GeneralDiagnostic : IDiagnostic
+{
+    private readonly string _message;
+
+    public GeneralDiagnostic(DiagnosticSeverity severity, IDslNode node, string message)
+    {
+        _message = message;
+        Severity = severity;
+        Node = node;
+    }
+
+    public DiagnosticSeverity Severity { get; }
+    public IDslNode Node { get; }
+
+    public string Format(IndentationHelper helper)
+    {
+        return _message;
+    }
+}
+
 public class IndentationHelper
 {
     public string Indentation { get; init; } = "  ";

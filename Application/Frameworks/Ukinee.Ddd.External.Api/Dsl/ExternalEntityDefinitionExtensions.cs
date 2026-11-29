@@ -1,9 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Utils;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.External.Api.GatewayServices;
 using Ukinee.Ddd.External.Api.UseCaseServicesAdapters;
@@ -11,69 +11,79 @@ using Ukinee.Ddd.External.Contracts;
 
 namespace Ukinee.Ddd.External.Api.Dsl;
 
-public class RemoteDddBuilderProxy<TTag, TIdentifier, TEntity>(RemoteEntityDefinition<TTag, TIdentifier, TEntity> definition)
+public class ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
-
 {
-    public RemoteEntityDefinition<TTag, TIdentifier, TEntity> RegisterReadOnly<TResponse>(
-        Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>>
-            factory
+    public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Register<TResponse>(
+        Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     where TResponse : class
     {
-        var feature = new DddDefinition<TIdentifier, TEntity>();
-        var builder = new DddBuilder<TTag, TIdentifier, TEntity>(feature, ServiceLifetime.Scoped, true);
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        var extensions = PayloadHelper
-            .Service<IExternalGatewayReader<TIdentifier, TResponse>, HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>>(ServiceLifetime.Scoped);
+        RegisterClear<TResponse>(
+            dddBuilder =>
+            {
+                dddBuilder.SetRemoteReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>>(
+                    null,
+                    definition =>
+                    {
+                        definition.AddService<
+                            HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>,
+                            IExternalGatewayReader<TIdentifier, TResponse>
+                        >(declarationPlace, ServiceLifetime.Scoped);
+                    },
+                    filePath,
+                    lineNumber
+                );
 
-        builder.OverwriteEntityReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(extensions);
-        builder.OverwriteIdentifierReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>();
+                dddBuilder.SetRemover<ExternalGatewayRemoveAdapter<TIdentifier, TEntity>>(filePath, lineNumber);
 
-        var remoteBuilder = new RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>(builder);
-        factory.Invoke(remoteBuilder);
+                factory?.Invoke(dddBuilder);
+            },
+            ServiceLifetime.Scoped,
+            filePath,
+            lineNumber
+        );
 
-        definition.Features.Add(remoteBuilder.Feature);
-
-        return definition;
+        return module;
     }
 
-    public RemoteEntityDefinition<TTag, TIdentifier, TEntity> Register<TResponse>(
-        Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory
+    public ApiTransportEntityModule<TTag, TIdentifier, TEntity> RegisterClear<TResponse>(
+        Action<ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> action,
+        ServiceLifetime serviceLifeTime = ServiceLifetime.Scoped,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     where TResponse : class
     {
-        var feature = new DddDefinition<TIdentifier, TEntity>();
-        var builder = new DddBuilder<TTag, TIdentifier, TEntity>(feature, ServiceLifetime.Scoped, true);
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        var extensions = PayloadHelper
-            .Service<IExternalGatewayReader<TIdentifier, TResponse>, HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>>(ServiceLifetime.Scoped);
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
+        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(feature, serviceLifeTime);
 
-        builder.OverwriteEntityReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>(extensions);
-        builder.OverwriteIdentifierReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>, GetEntityUseCase<TIdentifier, TEntity>>();
-        builder.OverwriteEntityRemover<ExternalGatewayRemoveAdapter<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>();
+        action.Invoke(builder);
 
-        var remoteBuilder = new RemoteDddBuilder<TTag, TIdentifier, TEntity, TResponse>(builder);
-        factory.Invoke(remoteBuilder);
+        module.Add(feature);
 
-        definition.Features.Add(remoteBuilder.Feature);
-
-        return definition;
+        return module;
     }
 }
 
 public static class ExternalEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(RemoteEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> definition)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public RemoteDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new RemoteDddBuilderProxy<TTag, TIdentifier, TEntity>(definition);
+        public ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(definition);
 
-        public RemoteEntityDefinition<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
+        public ApiTransportEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
         {
-            definition.Services.Add(action);
+            definition.UserServices.Add(action);
 
             return definition;
         }

@@ -11,7 +11,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Local.UseCaseServices;
 
 public class LocalReader<TIdentifier, TEntity>(
-    ITrackedRepository<TIdentifier, TEntity> repository,
+    ILocalRepository<TIdentifier, TEntity> repository,
     IEntityReadAccessExpressionProvider<TIdentifier, TEntity> accessValidator
 ) : ILocalReader<TIdentifier, TEntity>
 where TIdentifier : struct

@@ -10,11 +10,11 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Local.EfCore.SoftDeletion.UseCaseServices;
 
 public sealed class SoftTrackedRemover<TIdentifier, TEntity>(
-    IEditableTrackedRepository<TIdentifier, TEntity> repository,
+    IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessValidator,
     IPublisher publisher,
     TimeProvider timeProvider
-) : IEntityRemover<TIdentifier, TEntity>
+) : ILocalEntityRemover<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 {

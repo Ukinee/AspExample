@@ -6,7 +6,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 
 public abstract class BorderTestBase : TestBase
 {
-    protected IEditableTrackedRepository<BorderIdentifier, Border> Repository => GetService<IEditableTrackedRepository<BorderIdentifier, Border>>();
+    protected IEditableLocalRepository<BorderIdentifier, Border> Repository => GetService<IEditableLocalRepository<BorderIdentifier, Border>>();
 
     protected static Border Example1 => ExampleBorderFactory.Example1;
     protected static BorderIdentifier Identifier1 => ExampleBorderFactory.Example1.Identifier;

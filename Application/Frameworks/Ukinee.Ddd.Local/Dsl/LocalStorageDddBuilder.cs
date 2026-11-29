@@ -1,0 +1,364 @@
+﻿using System.Runtime.CompilerServices;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Ddd.Local.Contracts;
+using Ukinee.Ddd.Local.PayloadValidation;
+using Ukinee.Ddd.Local.UseCases;
+using Ukinee.Ddd.Local.UseCaseServices;
+using Ukinee.Ddd.Local.UseCaseServices.Decorators;
+
+namespace Ukinee.Ddd.Local.Dsl;
+
+public static class LocalDddConstants
+{
+    public const string EntityTagger = "LocalStorage.EntityTagger";
+    public const string AccessValidator = "LocalStorage.AccessValidator";
+    public const string DeltaEntityUpdater = "LocalStorage.DeltaEntityUpdater";
+}
+
+public class LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> :
+    DddBuilder<TTag, TIdentifier, TEntity>,
+    ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
+where TEntity : class, IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
+where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+{
+    private readonly bool _throwOnTransaction;
+
+    public LocalStorageDddBuilder(DddDefinition<TIdentifier, TEntity> featureAggregate, ServiceLifetime serviceLifetime, bool throwOnTransaction) : base(
+        featureAggregate,
+        serviceLifetime
+    )
+    {
+        _throwOnTransaction = throwOnTransaction;
+    }
+
+    LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
+        .SetAccessExpressionProvider<TImplementation>(
+            ServiceLifetime? lifetime,
+            Action<ServiceFeatureDefinition>? extensions,
+            string filePath,
+            int lineNumber
+        )
+    {
+        var key = LocalDddConstants.AccessValidator;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition.AddService<
+            TImplementation,
+            IEntityAccessExpressionProvider<TIdentifier, TEntity>,
+            IEntityReadAccessExpressionProvider<TIdentifier, TEntity>,
+            IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity>,
+            IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity>,
+            IEntityCreateAccessExpressionProvider<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
+        extensions?.Invoke(definition);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetRepository<TRepository>(
+        ServiceLifetime? lifetime = null,
+        Action<ServiceFeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TRepository : class, IEditableLocalRepository<TIdentifier, TEntity>
+    {
+        var key = DddConstants.Repository;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition.AddService<
+            TRepository,
+            IEditableLocalRepository<TIdentifier, TEntity>,
+            ILocalRepository<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
+        extensions?.Invoke(definition);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddAsyncCreateFeature<TCreatePayload, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
+    {
+        return AddAsyncCreateFeature<TCreatePayload, PassingPayloadValidator<TCreatePayload>, TFactory>(filePath, lineNumber);
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddAsyncCreateFeature<TCreatePayload, TValidator, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
+    where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, AsyncFactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
+            definition =>
+            {
+                definition
+                    .AddService<TFactory, IEntityAsyncCreateFactory<TCreatePayload, TEntity>>(declarationPlace, ServiceLifetime)
+                    .AddService<TValidator, IValidator<IEnumerable<TCreatePayload>>>(declarationPlace, ServiceLifetime);
+
+                if (_throwOnTransaction)
+                    definition.Decorate<
+                        LocalTransactionThrowingEntityCreatorDecorator<TEntity, TCreatePayload>,
+                        ILocalEntityCreator<TEntity, TCreatePayload>
+                    >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+            },
+            filePath,
+            lineNumber
+        );
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddCreateFeature<TCreatePayload, TValidator, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
+    where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, FactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
+            definition =>
+            {
+                definition
+                    .AddService<TFactory, ICreateEntityFactory<TCreatePayload, TEntity>>(declarationPlace, ServiceLifetime)
+                    .AddService<TValidator, IValidator<IEnumerable<TCreatePayload>>>(declarationPlace, ServiceLifetime);
+
+                if (_throwOnTransaction)
+                    definition.Decorate<
+                        LocalTransactionThrowingEntityCreatorDecorator<TEntity, TCreatePayload>,
+                        ILocalEntityCreator<TEntity, TCreatePayload>
+                    >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+            },
+            filePath,
+            lineNumber
+        );
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddCreateFeature<TCreatePayload, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
+    {
+        AddCreateFeature<TCreatePayload, PassingPayloadValidator<TCreatePayload>, TFactory>(filePath, lineNumber);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddUpdateFeature<TUpdatePayload, TValidator, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TValidator : class, IValidator<IEnumerable<TUpdatePayload>>
+    where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        AddPayloadEntityUpdateFeature<
+            ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
+            LocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
+            TUpdatePayload
+        >(
+            definition =>
+            {
+                definition
+                    .AddService<TFactory, IUpdateEntityFactory<TUpdatePayload, TEntity>>(declarationPlace, ServiceLifetime)
+                    .AddService<TValidator, IValidator<IEnumerable<TUpdatePayload>>>(declarationPlace, ServiceLifetime);
+
+                if (_throwOnTransaction)
+                    definition.Decorate<
+                        LocalTransactionThrowingPayloadUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>,
+                        ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
+                    >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+            },
+            filePath,
+            lineNumber
+        );
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddUpdateFeature<TUpdatePayload, TFactory>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
+    {
+        AddUpdateFeature<TUpdatePayload, PassingPayloadValidator<TUpdatePayload>, TFactory>(filePath, lineNumber);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddEnsureExistsFeature<TCreatePayload>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        AddEnsureExistsFeature<
+            ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
+            TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
+            TCreatePayload
+        >(
+            definition =>
+            {
+                if (_throwOnTransaction)
+                    definition.Decorate<
+                        LocalTransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>,
+                        ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
+                    >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+            },
+            filePath,
+            lineNumber
+        );
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetDeltaUpdater<TImplementation, TUseCase>(
+        ServiceLifetime? lifetime = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TImplementation : class, ILocalEntityDeltaUpdater<TIdentifier, TEntity>
+    where TUseCase : class, ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>
+    {
+        var key = LocalDddConstants.DeltaEntityUpdater;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition
+            .AddService<TImplementation, ILocalEntityDeltaUpdater<TIdentifier, TEntity>>(declarationPlace, lifetime.Value)
+            .AddService<TUseCase, ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(declarationPlace, lifetime.Value);
+
+        var decorator = _throwOnTransaction
+            ? DecoratorDefinition.Create<TransactionThrowingEntityDeltaUpdaterDecorator<TIdentifier, TEntity>, ILocalEntityDeltaUpdater<TIdentifier, TEntity>>(
+                declarationPlace,
+                DddConstants.TransactionDecoratorsOrderByWeight
+            )
+            : DecoratorDefinition
+                .Create<TransactionLocalDeltaUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity>, ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(
+                    declarationPlace,
+                    DddConstants.TransactionDecoratorsOrderByWeight
+                );
+
+        definition.Decorators.Add(decorator);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetLocalReader<TImplementation>(
+        ServiceLifetime? lifetime = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TImplementation : class, ILocalReader<TIdentifier, TEntity>
+    {
+        var key = DddConstants.Reader;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition.AddService<
+            TImplementation,
+            ILocalReader<TIdentifier, TEntity>,
+            ILocalEntityReader<TIdentifier, TEntity>,
+            ILocalAllEntityReader<TIdentifier, TEntity>,
+            ILocalSpecificationReader<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetRemover<TImplementation>(
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TImplementation : class, ILocalEntityRemover<TIdentifier, TEntity>
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        OverwriteEntityRemover<
+            ILocalEntityRemover<TIdentifier, TEntity>,
+            TImplementation
+        >(
+            definition =>
+            {
+                if (_throwOnTransaction)
+                    definition.Decorate<
+                        LocalTransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>,
+                        ILocalEntityRemover<TIdentifier, TEntity>
+                    >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+            },
+            filePath,
+            lineNumber
+        );
+
+        return this;
+    }
+
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetEntityTagger<TImplementation>(
+        ServiceLifetime? lifetime = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TImplementation : class, IEntityAccessTagger<TIdentifier, TEntity>
+    {
+        var key = LocalDddConstants.EntityTagger;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition.AddService<TImplementation, IEntityAccessTagger<TIdentifier, TEntity>>(declarationPlace, lifetime.Value);
+
+        return this;
+    }
+}
+
+public interface ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
+where TEntity : class, IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
+where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+{
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(
+        ServiceLifetime? lifetime = null,
+        Action<ServiceFeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TImplementation : class, IEntityAccessExpressionProvider<TIdentifier, TEntity>;
+}

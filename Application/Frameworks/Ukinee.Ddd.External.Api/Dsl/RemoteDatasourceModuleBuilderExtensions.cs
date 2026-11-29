@@ -1,19 +1,31 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.External.Api.Dsl;
 
-public class RemoteModuleExtensionsBuilder<TTag>(ModuleBuilder<TTag> module)
+public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
 {
-    public ModuleBuilder<TTag> Register(Action<IHttpClientBuilder> httpClientBuilder)
+    public ModuleDefinition<TTag> Register(
+        Action<IHttpClientBuilder> httpClientBuilder,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        module.AddAction(serviceCollection =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var definition = new RemoteDatasourceDefinition(
+            serviceCollection =>
             {
                 var builder = serviceCollection.AddHttpClient(typeof(TTag).Name);
 
                 httpClientBuilder.Invoke(builder);
-            }
+            },
+            declarationPlace
         );
+
+        module.Add(definition);
 
         return module;
     }
@@ -21,7 +33,7 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleBuilder<TTag> module)
 
 public static class RemoteDatasourceModuleBuilderExtensions
 {
-    extension<TTag>(ModuleBuilder<TTag> module)
+    extension<TTag>(ModuleDefinition<TTag> module)
     {
         public RemoteModuleExtensionsBuilder<TTag> ApiDatasource => new RemoteModuleExtensionsBuilder<TTag>(module);
     }

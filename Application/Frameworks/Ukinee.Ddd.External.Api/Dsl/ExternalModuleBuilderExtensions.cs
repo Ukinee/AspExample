@@ -1,26 +1,30 @@
-﻿using Ukinee.Ddd.DependencyInjection.Core;
+﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.External.Api.Dsl;
 
-public class ExternalModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
-{
-    public ModuleBuilder<TTag> AddRemoteContext<TIdentifier, TEntity>(Action<RemoteEntityDefinition<TTag, TIdentifier, TEntity>> factory)
-    {
-        var definition = new RemoteEntityDefinition<TTag, TIdentifier, TEntity> {
-            Features = [],
-        };
-
-        factory.Invoke(definition);
-        builder.Definition.EntityDefinitions.Add(definition);
-
-        return builder;
-    }
-}
-
 public static class ExternalModuleBuilderExtensions
 {
-    extension<TTag>(ModuleBuilder<TTag> builder)
+    extension<TTag, TIdentifier, TEntity>(EntityDefinition<TTag, TIdentifier, TEntity> entityDefinition)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>
     {
-        public ExternalModuleDefinitionBuilder<TTag> ApiContexts => new ExternalModuleDefinitionBuilder<TTag>(builder);
+        public EntityDefinition<TTag, TIdentifier, TEntity> ApiTransportContext(
+            Action<ApiTransportEntityModule<TTag, TIdentifier, TEntity>> builder,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            var declaration = new DeclarationPlace(filePath, lineNumber);
+            var apiTransportEntityModule = new ApiTransportEntityModule<TTag, TIdentifier, TEntity>(declaration);
+
+            builder.Invoke(apiTransportEntityModule);
+
+            entityDefinition.Add(apiTransportEntityModule);
+
+            return entityDefinition;
+        }
     }
 }

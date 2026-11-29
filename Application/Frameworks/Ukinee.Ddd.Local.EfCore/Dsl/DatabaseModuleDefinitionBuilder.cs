@@ -1,50 +1,60 @@
-﻿using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Local.EfCore.Dsl;
 
-public class DatabaseModuleDefinitionBuilder<TTag>(ModuleBuilder<TTag> builder)
-{
-    public ModuleBuilder<TTag> AddSoftDeletionContext<TIdentifier, TEntity>(
-        Action<SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator
-    )
-    where TEntity : IEntityWithSoftDelete<TEntity>
-    {
-        var definition = new SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> {
-            Features = [],
-        };
-
-        contextConfigurator.Invoke(definition);
-        builder.Definition.EntityDefinitions.Add(definition);
-
-        return builder;
-    }
-
-    public ModuleBuilder<TTag> AddHardDeletionContext<TIdentifier, TEntity>(
-        Action<HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator
-    )
-    {
-        if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
-            throw new InvalidOperationException(
-                $"Cannot add {nameof(AddHardDeletionContext)} to {typeof(TEntity).Name}. Use {nameof(AddSoftDeletionContext)} instead."
-            );
-
-        var definition = new HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> {
-            Features = [],
-        };
-
-        contextConfigurator.Invoke(definition);
-        builder.Definition.EntityDefinitions.Add(definition);
-
-        return builder;
-    }
-}
-
-
 public static class DatabaseModuleBuilderExtensions
 {
-    extension<TTag>(ModuleBuilder<TTag> builder)
+    extension<TTag, TIdentifier, TEntity>(EntityDefinition<TTag, TIdentifier, TEntity> entityDefinition)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>
     {
-        public DatabaseModuleDefinitionBuilder<TTag> DatabaseContext => new DatabaseModuleDefinitionBuilder<TTag>(builder);
+        public EntityDefinition<TTag, TIdentifier, TEntity> HardDeletionDatabaseStorageContext(
+            Action<HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+            if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
+                throw new DslException(
+                    declarationPlace,
+                    $"Cannot add {nameof(HardDeletionDatabaseStorageContext)} to {typeof(TEntity).Name} because it's implementing {nameof(IEntityWithSoftDelete<>)}. Use {nameof(SoftDeletionDatabaseStorageContext)} instead."
+                );
+
+            var definition = new HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
+
+            contextConfigurator.Invoke(definition);
+
+            entityDefinition.Add(definition);
+
+            return entityDefinition;
+        }
+    }
+
+    extension<TTag, TIdentifier, TEntity>(EntityDefinition<TTag, TIdentifier, TEntity> entityDefinition)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
+    {
+        public EntityDefinition<TTag, TIdentifier, TEntity> SoftDeletionDatabaseStorageContext(
+            Action<SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+            var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
+
+            contextConfigurator.Invoke(definition);
+
+            entityDefinition.Add(definition);
+
+            return entityDefinition;
+        }
     }
 }

@@ -8,7 +8,7 @@ namespace Ukinee.Ddd.External.Api.UseCaseServicesAdapters;
 public class ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IExternalGatewayReader<TIdentifier, TResponse> externalGateway
-) : IRemoteEntityReader<TIdentifier, TEntity>, IRemoteAllEntityReader<TIdentifier, TEntity>
+) : IRemoteReader<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {

@@ -17,6 +17,6 @@ public static class AuthorizationHelperDi
         yield return ServiceDescriptor.Singleton(policy);
 
         yield return ServiceDescriptor.Singleton<IEntityAccessExpressionProvider<TIdentifier, TEntity>,
-            AggregatingEntityAccessExpressionProvider<TIdentifier, TEntity>>();
+            PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>();
     }
 }

@@ -11,7 +11,9 @@ namespace Ukinee.Ddd.External.Api.GatewayServices;
 public class HttpGatewayCreator<TTag, TIdentifier, TPayload, TEntity, TResponse>(
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
-) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayCreator<TIdentifier, TPayload, TResponse>
+) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), 
+    IExternalGatewayCreator<TIdentifier, TPayload, TResponse>,
+    IExternalGatewayEnsureExistsCreator<TIdentifier, TPayload, TResponse>
 where TIdentifier : IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {

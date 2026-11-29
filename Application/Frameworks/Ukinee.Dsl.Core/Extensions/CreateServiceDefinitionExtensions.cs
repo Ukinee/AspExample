@@ -7,16 +7,17 @@ public static class CreateServiceDefinitionExtensions
 {
     extension(ServiceDefinition)
     {
-        public static ServiceDefinition Create<TImplementation>(
+        public static ServiceDefinition CreateTypeBased<TImplementation>(
             DeclarationPlace declarationPlace,
             ServiceLifetime serviceLifetime,
             params List<IInterfaceDefinition> interfaces
         )
         {
+            var source = new TypeServiceSource<TImplementation>(serviceLifetime);
+
             return new ServiceDefinition(
                 declarationPlace,
-                serviceLifetime,
-                typeof(TImplementation),
+                source,
                 interfaces
             );
         }
@@ -25,7 +26,7 @@ public static class CreateServiceDefinitionExtensions
         where TImplementation : class, TInterface
         where TInterface : class
         {
-            var definition = ServiceDefinition.Create<TImplementation>(declarationPlace, serviceLifetime);
+            var definition = ServiceDefinition.CreateTypeBased<TImplementation>(declarationPlace, serviceLifetime);
 
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface>(declarationPlace));
 
@@ -37,7 +38,7 @@ public static class CreateServiceDefinitionExtensions
         where TInterface1 : class
         where TInterface2 : class
         {
-            var definition = ServiceDefinition.Create<TImplementation>(declarationPlace, serviceLifetime);
+            var definition = ServiceDefinition.CreateTypeBased<TImplementation>(declarationPlace, serviceLifetime);
 
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface1>(declarationPlace));
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface2>(declarationPlace));
@@ -51,7 +52,7 @@ public static class CreateServiceDefinitionExtensions
         where TInterface2 : class
         where TInterface3 : class
         {
-            var definition = ServiceDefinition.Create<TImplementation>(declarationPlace, serviceLifetime);
+            var definition = ServiceDefinition.CreateTypeBased<TImplementation>(declarationPlace, serviceLifetime);
 
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface1>(declarationPlace));
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface2>(declarationPlace));
@@ -70,7 +71,7 @@ public static class CreateServiceDefinitionExtensions
         where TInterface3 : class
         where TInterface4 : class
         {
-            var definition = ServiceDefinition.Create<TImplementation>(declarationPlace, serviceLifetime);
+            var definition = ServiceDefinition.CreateTypeBased<TImplementation>(declarationPlace, serviceLifetime);
 
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface1>(declarationPlace));
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface2>(declarationPlace));
@@ -79,8 +80,7 @@ public static class CreateServiceDefinitionExtensions
 
             return definition;
         }
-        
-        
+
         public static ServiceDefinition Create<TImplementation, TInterface1, TInterface2, TInterface3, TInterface4, TInterface5>(
             DeclarationPlace declarationPlace,
             ServiceLifetime serviceLifetime
@@ -92,7 +92,7 @@ public static class CreateServiceDefinitionExtensions
         where TInterface4 : class
         where TInterface5 : class
         {
-            var definition = ServiceDefinition.Create<TImplementation>(declarationPlace, serviceLifetime);
+            var definition = ServiceDefinition.CreateTypeBased<TImplementation>(declarationPlace, serviceLifetime);
 
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface1>(declarationPlace));
             definition.AddInterface(new InterfaceDefinition<TImplementation, TInterface2>(declarationPlace));

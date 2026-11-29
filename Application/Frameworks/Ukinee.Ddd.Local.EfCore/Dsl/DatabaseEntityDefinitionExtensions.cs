@@ -1,9 +1,9 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Local.Dsl;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 using Ukinee.Ddd.Local.EfCore.Features;
@@ -13,33 +13,61 @@ using Ukinee.Ddd.Local.UseCaseServices;
 
 namespace Ukinee.Ddd.Local.EfCore.Dsl;
 
-public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Register(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>,
-            TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator
+    public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Register(
+        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
+            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     {
-        var feature = new DddDefinition<TIdentifier, TEntity>();
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        var builder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(
+        return ConfigureClean(ServiceLifetime.Scoped, Configure, filePath, lineNumber);
+
+        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+        {
+            builder.SetRepository<DbService<TIdentifier, TEntity, TTag>>(
+                null,
+                extensions =>
+                {
+                    extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+                },
+                filePath,
+                lineNumber
+            );
+
+            builder.SetDeltaUpdater<LocalEntityDeltaUpdater<TIdentifier, TEntity>, LocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(null, filePath, lineNumber);
+            builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, filePath, lineNumber);
+            builder.SetRemover<HardLocalRemover<TIdentifier, TEntity>>(filePath, lineNumber);
+
+            dddConfigurator.Invoke(builder);
+        }
+    }
+
+    public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> ConfigureClean(
+        ServiceLifetime defaultServiceLifetime,
+        Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
+
+        var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(
             feature,
-            ServiceLifetime.Scoped,
+            defaultServiceLifetime,
             false
         );
 
-        builder.OverwriteRepository<DbService<TIdentifier, TEntity, TTag>>();
-        builder.OverwriteDeltaEntityUpdater<TrackedEntityDeltaUpdater<TIdentifier, TEntity>, DeltaUpdateEntityUseCase<TIdentifier, TEntity>>();
-        LocalProxyHelper.RegisterTrackedReaders(builder);
+        dddConfigurator.Invoke(builder);
 
-        builder.OverwriteEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>();
-
-        builder.FeatureAggregate.Extensions.Add(sc => sc.AddSingleton<IDatabaseFeature<TTag>, EntityDatabaseFeature<TIdentifier, TEntity, TTag>>());
-
-        dddConfigurator?.Invoke(builder);
-        module.Features.Add(builder.FeatureAggregate);
+        module.Add(feature);
 
         return module;
     }
@@ -47,15 +75,15 @@ where TEntity : class, IEntity<TIdentifier>
 
 public static class DatabaseEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
         public HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
+        public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
         {
-            module.Services.Add(action);
+            module.UserServices.Add(action);
 
             return module;
         }

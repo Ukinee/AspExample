@@ -1,16 +1,16 @@
 ﻿namespace Ukinee.Ddd.DependencyInjection.Core;
 
-public class HangingDecoratorsDiagnostic : IDiagnostic
+public class HangingDecoratorDiagnostic : IDiagnostic
 {
-    private readonly FeatureDefinition _featureDefinition;
+    private readonly ServiceDslNode _serviceFeatureDefinition;
 
-    public HangingDecoratorsDiagnostic(FeatureDefinition featureDefinition, List<DecoratorDefinition> hangingDecorators)
+    public HangingDecoratorDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> hangingDecorators)
     {
-        _featureDefinition = featureDefinition;
+        _serviceFeatureDefinition = serviceFeatureDefinition;
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node => _featureDefinition;
+    public IDslNode Node => _serviceFeatureDefinition;
 
     public string Format(IndentationHelper helper)
     {
@@ -20,7 +20,7 @@ public class HangingDecoratorsDiagnostic : IDiagnostic
 
 public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
 {
-    public DuplicateOrderByDecoratorsDiagnostic(FeatureDefinition featureDefinition, List<DecoratorDefinition> duplicatingOrderByDecorators)
+    public DuplicateOrderByDecoratorsDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> duplicatingOrderByDecorators)
     {
         throw new NotImplementedException();
     }
@@ -36,7 +36,7 @@ public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
 
 public class DuplicateDecoratorsDiagnostic : IDiagnostic
 {
-    public DuplicateDecoratorsDiagnostic(FeatureDefinition featureDefinition, List<DecoratorDefinition> duplicatingDecorators)
+    public DuplicateDecoratorsDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> duplicatingDecorators)
     {
         throw new NotImplementedException();
     }
@@ -52,7 +52,7 @@ public class DuplicateDecoratorsDiagnostic : IDiagnostic
 
 public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
 {
-    public IgnoredInterfacesRegisteredDiagnostic(FeatureDefinition featureDefinition, ServiceDefinition ignoredDefinition)
+    public IgnoredInterfacesRegisteredDiagnostic(ServiceDslNode serviceFeatureDefinition, ServiceDefinition ignoredDefinition)
     {
         throw new NotImplementedException();
     }
@@ -66,9 +66,10 @@ public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
     }
 }
 
-public class DuplicateFeatureKeys : IDiagnostic
+public class DuplicateFeatureKeys<TFeature> : IDiagnostic
+where TFeature : DslNode, IDslFeatureNode<TFeature>
 {
-    public DuplicateFeatureKeys(FeatureAggregate featureAggregate, IEnumerable<FeatureDefinition> duplicatingFeatures)
+    public DuplicateFeatureKeys(FeatureAggregate<TFeature> featureAggregate, IEnumerable<TFeature> duplicatingFeatures)
     {
         throw new NotImplementedException();
     }

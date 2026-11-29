@@ -1,32 +1,37 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.SignalR.Server.Contracts;
 using Ukinee.Ddd.SignalR.Server.Dsl;
 using Ukinee.Ddd.SignalR.Server.Services;
 
 // ReSharper disable once CheckNamespace
 namespace Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 
-public class SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, TDefinition>(TDefinition definition)
+public class SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, TDefinition>(TDefinition definition)
 where TEntity : class, IEntity<TIdentifier>
-where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
-where TIdentifier : notnull
+where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public EntityDefinition<TTag, TIdentifier, TEntity> Register<THub>(
-        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>,
-            SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>> factory
+    public TDefinition Register<THub>(
+        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>, SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>> factory,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     where THub : HubBase
     {
-        var feature = new SignalRServerDefinition<THub>();
+        var serviceLifetime = ServiceLifetime.Singleton;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        var builder = new SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature);
-        builder.WithRealTimeSink();
+        var feature = new SignalRServerDefinition<THub>(declarationPlace);
+        var builder = new SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature, serviceLifetime);
+
+        builder.AddHandler<SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>();
 
         factory.Invoke(builder);
-        definition.Features.Add(builder.Feature);
+
+        definition.Add(feature);
 
         return definition;
     }
@@ -45,27 +50,29 @@ public static class SignalRServerEntityExtensions
     //         new SignalRBuilderProxy<TTag, TIdentifier, TEntity, TDefinition>(definition);
     // }
 
-    extension<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
-        public SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> SignalRServer =>
-            new SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> SignalRNotificationServer =>
+            new SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
-        public SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> SignalRServer =>
-            new SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>
+            SignalRNotificationServer =>
+            new SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
-        public SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> SignalRServer =>
-            new SignalRServerBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>
+            SignalRNotificationServer =>
+            new SignalRNotificationServerBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 }

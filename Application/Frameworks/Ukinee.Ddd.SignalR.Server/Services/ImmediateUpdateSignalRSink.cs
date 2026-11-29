@@ -15,18 +15,18 @@ where TEntity : IEntity<TIdentifier>
 where THub : Hub
 {
     public virtual async Task NotifyCreation(IReadOnlyCollection<TEntity> entities) =>
-        await NotifyGroups(entities, EntityEventType.Created, SignalRMethodNamesUtils.Created<TEntity>());
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Created<TEntity>());
 
     public virtual async Task NotifyUpdate(IReadOnlyCollection<TEntity> entities) =>
-        await NotifyGroups(entities, EntityEventType.Updated, SignalRMethodNamesUtils.Updated<TEntity>());
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Updated<TEntity>());
 
     public virtual async Task NotifyRemoval(IReadOnlyCollection<TEntity> entities) =>
-        await NotifyGroups(entities, EntityEventType.Removed, SignalRMethodNamesUtils.Removed<TEntity>());
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Removed<TEntity>());
 
-    private async Task NotifyGroups(IReadOnlyCollection<TEntity> entities, EntityEventType eventType, string method)
+    private async Task NotifyGroups(IReadOnlyCollection<TEntity> entities, string method)
     {
         var groupsMap = entities.ToLookupMany(
-            entity => entityRouteResolver.GetGroupsForEntities(entity, eventType),
+            entityRouteResolver.GetGroupsForEntities,
             ToViewModel
         );
 

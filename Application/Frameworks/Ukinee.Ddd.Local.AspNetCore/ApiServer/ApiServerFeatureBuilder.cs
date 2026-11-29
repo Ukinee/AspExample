@@ -1,82 +1,120 @@
-﻿using MapsterMapper;
-using MediatR;
+﻿using System.Runtime.CompilerServices;
+using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Logging;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UseCases.Contracts;
+using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.External.Api.Utils;
 using Ukinee.Users.Domain.Contracts;
 
 namespace Ukinee.Ddd.Local.AspNetCore;
 
-public class ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse>
+public class ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
-    public ApiServerFeatureBuilder(ApiServerDefinition feature)
+    public ApiServerFeatureBuilder(ApiServerDefinition<TTag, TIdentifier, TEntity> feature)
     {
         Feature = feature;
     }
 
-    public ApiServerDefinition Feature { get; }
+    public ApiServerDefinition<TTag, TIdentifier, TEntity> Feature { get; }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterRead(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterRead(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return WithFindMany(builder)
-            .WithGet(builder)
-            .WithGetAll(builder);
+        return WithFindMany(builder, filePath, lineNumber)
+            .WithGet(builder, filePath, lineNumber)
+            .WithGetAll(builder, filePath, lineNumber);
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterDelete(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterDelete(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return WithDelete(builder)
-            .WithDeleteRange(builder);
+        return WithDelete(builder, filePath, lineNumber)
+            .WithDeleteRange(builder, filePath, lineNumber);
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterCrud<TCreatePayload, TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TCreatePayload, TUpdatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return RegisterRead(builder)
-                .RegisterDelete(builder)
-                .RegisterCreate<TCreatePayload>(builder)
-                .RegisterUpdate<TUpdatePayload>(builder)
+        return RegisterRead(builder, filePath, lineNumber)
+                .RegisterDelete(builder, filePath, lineNumber)
+                .RegisterCreate<TCreatePayload>(builder, filePath, lineNumber)
+                .RegisterUpdate<TUpdatePayload>(builder, filePath, lineNumber)
             ;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterCrud<TPayload>(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TPayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return RegisterRead(builder)
-                .RegisterDelete(builder)
-                .RegisterCreate<TPayload>(builder)
-                .RegisterUpdate<TPayload>(builder)
+        return RegisterRead(builder, filePath, lineNumber)
+                .RegisterDelete(builder, filePath, lineNumber)
+                .RegisterCreate<TPayload>(builder, filePath, lineNumber)
+                .RegisterUpdate<TPayload>(builder, filePath, lineNumber)
             ;
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterUpdate<TPayload>(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterUpdate<TPayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return AddUpdate<TPayload>(builder)
-            .AddUpdateMany<TPayload>(builder);
+        return AddUpdate<TPayload>(builder, filePath, lineNumber)
+            .AddUpdateMany<TPayload>(builder, filePath, lineNumber);
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> RegisterCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCreate<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        return WithThrowingOnDuplicatesCreateMany<TCreatePayload>(builder)
-            .WithThrowingOnDuplicatesCreate<TCreatePayload>(builder);
+        return WithThrowingOnDuplicatesCreateMany<TCreatePayload>(builder, filePath, lineNumber)
+            .WithThrowingOnDuplicatesCreate<TCreatePayload>(builder, filePath, lineNumber);
     }
 
-    public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddGroupConfiguration(Action<RouteGroupBuilder> builder)
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddGroupConfiguration(
+        Action<RouteGroupBuilder> builder
+    )
     {
         Feature.ConfigureGroup(builder);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGetAll(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGetAll(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, def) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.Reader,
+            DddConstants.Reader,
+            nameof(WithGetAll),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapGet(
@@ -97,16 +135,32 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName($"GetAll{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithFindMany(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithFindMany(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.Reader,
+            DddConstants.Reader,
+            nameof(WithFindMany),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPost(
@@ -128,18 +182,34 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName($"FindMany{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithGet(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGet(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.Reader,
+            DddConstants.Reader,
+            nameof(WithGet),
+            declarationPlace,
+            group =>
             {
-                RouteHandlerBuilder endpoint = group
+                var endpoint = group
                     .MapGet(
                         RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate),
                         async (
@@ -159,16 +229,32 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName($"GetSpecific{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.PayloadEntityUpdaters,
+            DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
+            nameof(AddUpdate),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPut(
@@ -192,16 +278,32 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName(EndpointsNames.Update<TEntity, TUpdatePayload>());
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.PayloadEntityUpdaters,
+            DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
+            nameof(AddUpdateMany),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPut(
@@ -224,16 +326,32 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName(EndpointsNames.UpdateMany<TEntity, TUpdatePayload>());
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, def) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EntityCreator,
+            DddConstants.CreatorFeature<TCreatePayload>(),
+            nameof(WithThrowingOnDuplicatesCreate),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPost(
@@ -251,23 +369,37 @@ where TEntity : class, IEntity<TIdentifier>
                             var entity = await useCase.Execute(userContext, request, ct);
                             var result = mapper.Map<TResponse>(entity);
 
-                            return TypedResults.Created($"{def.BaseRoute}", result);
+                            return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
                     .WithName($"Create{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(
-        Action<RouteHandlerBuilder>? builder = null
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     {
-        Feature.AddEndpoint((group, def) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EntityCreator,
+            DddConstants.CreatorFeature<TCreatePayload>(),
+            nameof(WithThrowingOnDuplicatesCreateMany),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPost(
@@ -275,7 +407,6 @@ where TEntity : class, IEntity<TIdentifier>
                         async (
                             [FromBody] IReadOnlyCollection<TCreatePayload> requests,
                             [FromServices] ICreateEntityUseCase<TEntity, TCreatePayload> useCase,
-                            [FromServices] ILogger<ICreateEntityUseCase<TEntity, TCreatePayload>> logger,
                             [FromServices] IMapper mapper,
                             [FromServices] IUserContextProvider userContextProvider,
                             CancellationToken ct
@@ -283,26 +414,40 @@ where TEntity : class, IEntity<TIdentifier>
                         {
                             var userContext = userContextProvider.GetActiveUserContext();
 
-                            logger.LogInformation("Creating {TEntityName} with user context {UserContext}", typeof(TEntity).Name, userContext);
-
                             var entity = await useCase.Execute(userContext, requests, ct);
                             var result = mapper.Map<List<TResponse>>(entity);
 
-                            return TypedResults.Created($"{def.BaseRoute}", result);
+                            return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
                     .WithName($"CreateMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, def) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EnsureExists,
+            DddConstants.EnsureExistsFeature<TCreatePayload>(),
+            nameof(WithEnsureExistsCreate),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPost(
@@ -321,21 +466,37 @@ where TEntity : class, IEntity<TIdentifier>
                             var entity = await useCase.Execute(userContext, identifier, request, ct);
                             var result = mapper.Map<TResponse>(entity);
 
-                            return TypedResults.Created($"{def.BaseRoute}", result);
+                            return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
                     .WithName($"EnsureExists{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, def) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EnsureExists,
+            DddConstants.EnsureExistsFeature<TCreatePayload>(),
+            nameof(WithEnsureExistsCreateMany),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapPost(
@@ -353,21 +514,37 @@ where TEntity : class, IEntity<TIdentifier>
                             var entity = await useCase.Execute(userContext, requests, ct);
                             var result = mapper.Map<List<TResponse>>(entity);
 
-                            return TypedResults.Created($"{def.BaseRoute}", result);
+                            return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
                     .WithName($"EnsureExistsMany{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDelete(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDelete(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EntityRemover,
+            DddConstants.EntityRemover,
+            nameof(WithDelete),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapDelete(
@@ -388,16 +565,32 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName($"Delete{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
+
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
+
+        Feature.Add(endpointDefinition);
 
         return this;
     }
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> WithDeleteRange(Action<RouteHandlerBuilder>? builder = null)
+    public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDeleteRange(
+        Action<RouteHandlerBuilder>? builder = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     {
-        Feature.AddEndpoint((group, _) =>
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+        var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+            DddConstants.EntityRemover,
+            DddConstants.EntityRemover,
+            nameof(WithDeleteRange),
+            declarationPlace,
+            group =>
             {
                 var endpoint = group
                     .MapDelete(
@@ -418,16 +611,14 @@ where TEntity : class, IEntity<TIdentifier>
                     )
                     .WithName($"DeleteRange{typeof(TEntity).Name}");
 
-                builder?.Invoke(endpoint);
+                return endpoint;
             }
         );
 
-        return this;
-    }
+        if (builder != null)
+            endpointDefinition.Configurations.Add(builder);
 
-    public virtual ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddCustomEndpoint(Action<RouteGroupBuilder, ApiServerDefinition> endpoint)
-    {
-        Feature.AddEndpoint(endpoint);
+        Feature.Add(endpointDefinition);
 
         return this;
     }

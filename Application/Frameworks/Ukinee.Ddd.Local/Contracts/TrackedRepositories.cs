@@ -5,7 +5,7 @@ using Ukinee.Ddd.Common.EventBuses.Events;
 
 namespace Ukinee.Ddd.Local.Contracts;
 
-public interface ITrackedRepository<in TIdentifier, TEntity>
+public interface ILocalRepository<in TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 where TIdentifier : notnull
 {
@@ -15,7 +15,7 @@ where TIdentifier : notnull
     public IAsyncEnumerable<TEntity> FindManyByIdAsync(IEnumerable<TIdentifier> identifiers, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken);
 }
 
-public interface IEditableTrackedRepository<TIdentifier, TEntity> : ITrackedRepository<TIdentifier, TEntity>
+public interface IEditableLocalRepository<TIdentifier, TEntity> : ILocalRepository<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 where TIdentifier : notnull
 {

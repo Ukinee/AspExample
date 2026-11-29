@@ -6,7 +6,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 
 public abstract class AnnouncementTestBase : TestBase
 {
-    protected IEditableTrackedRepository<AnnouncementIdentifier, Announcement> Repository => GetService<IEditableTrackedRepository<AnnouncementIdentifier, Announcement>>();
+    protected IEditableLocalRepository<AnnouncementIdentifier, Announcement> Repository => GetService<IEditableLocalRepository<AnnouncementIdentifier, Announcement>>();
 
     protected static Announcement Example1 => ExampleAnnouncementFactory.Example1;
     protected static AnnouncementIdentifier Identifier1 => ExampleAnnouncementFactory.Example1.Identifier;

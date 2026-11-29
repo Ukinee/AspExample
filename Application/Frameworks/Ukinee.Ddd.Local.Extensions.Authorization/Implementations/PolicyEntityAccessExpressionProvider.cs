@@ -6,7 +6,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization.Implementations;
 
-public class AggregatingEntityAccessExpressionProvider<TIdentifier, TEntity>(AuthorizationPolicy<TIdentifier, TEntity> policyDefinition)
+public class PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>(AuthorizationPolicy<TIdentifier, TEntity> policyDefinition)
     : IEntityAccessExpressionProvider<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
 {

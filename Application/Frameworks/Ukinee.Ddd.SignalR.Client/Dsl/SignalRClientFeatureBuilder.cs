@@ -1,29 +1,44 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.DependencyInjection.Utils;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.SignalR.Client.Contracts;
 
 namespace Ukinee.Ddd.SignalR.Client.Dsl;
+
+public class SignalRNotificationClientConstants
+{
+    public const string Registerers = "SignalR.Client.Registerers";
+}
 
 public class SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public SignalRClientFeatureBuilder(SignalRClientDefinition feature)
+    public SignalRClientFeatureBuilder(SignalRClientDefinition featureAggregate, ServiceLifetime serviceLifetime)
     {
-        Feature = feature;
+        FeatureAggregate = featureAggregate;
+        ServiceLifetime = serviceLifetime;
     }
 
-    public SignalRClientDefinition Feature { get; }
+    public SignalRClientDefinition FeatureAggregate { get; }
+    public ServiceLifetime ServiceLifetime { get; }
 
     public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> AddRegisterer<TRegisterer>(
-        params IEnumerable<ServiceDescriptor> extensions
+        Action<ServiceFeatureDefinition>? extensions = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     where TRegisterer : class, IHubConnectionRegisterer<THubTag>
     {
-        IEnumerable<ServiceDescriptor> descriptors = [..PayloadHelper.Singleton<IHubConnectionRegisterer<THubTag>, TRegisterer>(), ..extensions,];
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        Feature.Registerers.AddRange(descriptors);
+        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationClientConstants.Registerers, declarationPlace);
+
+        feature.AddService<TRegisterer, IHubConnectionRegisterer<THubTag>>(declarationPlace, ServiceLifetime);
+
+        extensions?.Invoke(feature);
 
         return this;
     }

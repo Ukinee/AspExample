@@ -9,8 +9,8 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;
 
-public class TrackedEntityDeltaUpdater<TIdentifier, TEntity>(
-    IEditableTrackedRepository<TIdentifier, TEntity> repository,
+public class LocalEntityDeltaUpdater<TIdentifier, TEntity>(
+    IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : ILocalEntityDeltaUpdater<TIdentifier, TEntity>
@@ -42,13 +42,13 @@ where TEntity : class, IEntity<TIdentifier>
     }
 }
 
-public class TrackedEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>(
-    IEditableTrackedRepository<TIdentifier, TEntity> repository,
+public class LocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>(
+    IEditableLocalRepository<TIdentifier, TEntity> repository,
     IValidator<IEnumerable<TUpdatePayload>> validationService,
     IUpdateEntityFactory<TUpdatePayload, TEntity> factory,
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
-) : IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
+) : ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {

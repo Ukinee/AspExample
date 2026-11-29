@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl.Implementations;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
@@ -21,7 +20,7 @@ public static class ModuleDefinitionExtensions
 }
 
 public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationPlace declarationPlace) 
-    : DslNode<EntityDefinition<TTag>>(declarationPlace)
+    : DslNode<DslNode>(declarationPlace)
 {
     public ModuleDefinition<TTag> Entity<TIdentifier, TEntity>(
         Action<EntityDefinition<TTag, TIdentifier, TEntity>> builder,
@@ -33,7 +32,7 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     {
         var declaration = new DeclarationPlace(filePath, lineNumber);
         var entityDefinition = new EntityDefinition<TTag, TIdentifier, TEntity>(declaration);
-        AddChild(entityDefinition);
+        Add(entityDefinition);
 
         builder?.Invoke(entityDefinition);
 
@@ -46,10 +45,8 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
 
         var descriptors = new List<ServiceDescriptor>();
 
-        foreach (var entityDefinition in Children)
+        foreach (var entityDefinition in ChildrenField)
         {
-            var visitor = new EntityDefinitionRegistererContext<TTag>(entityDefinition, policy);
-
             descriptors.AddRange(visitor.Descriptors);
         }
 
@@ -63,7 +60,7 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     {
         var diagnostics = new List<IDiagnostic>();
 
-        foreach (var entityDefinition in Children)
+        foreach (var entityDefinition in ChildrenField)
         {
             var visitor = new EntityDefinitionValidationContext<TTag>(entityDefinition, policy);
 

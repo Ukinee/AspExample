@@ -5,17 +5,17 @@ namespace Ukinee.Ddd.DependencyInjection.Extensions;
 
 public static class DecorateFeatureDefinitionExtensions
 {
-    extension(FeatureDefinition feature)
+    extension(ServiceFeatureDefinition serviceFeature)
     {
-        public FeatureDefinition Decorate<TImplementation, TInterface>(DeclarationPlace declPlace, int orderBy)
+        public ServiceDslNode Decorate<TImplementation, TInterface>(DeclarationPlace declPlace, int orderBy)
         where TImplementation : class, TInterface
         where TInterface : class
         {
             var decorator = DecoratorDefinition.Create<TImplementation, TInterface>(declPlace, orderBy);
 
-            feature.Decorators.Add(decorator);
+            serviceFeature.Decorators.Add(decorator);
 
-            return feature;
+            return serviceFeature;
         }
     }
 }

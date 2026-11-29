@@ -5,7 +5,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.UseCaseServices.Decorators;
 
-public class TransactionThrowingEntityCreatorDecorator<TEntity, TCreatePayload>(
+public abstract class TransactionThrowingEntityCreatorDecorator<TEntity, TCreatePayload>(
     IUnitOfWorkProvider uowProvider,
     IEntityCreator<TEntity, TCreatePayload> inner
 ) : IEntityCreator<TEntity, TCreatePayload>
@@ -32,7 +32,7 @@ where TEntity : IEntity
     }
 }
 
-public class TransactionThrowingUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>(
+public abstract class TransactionThrowingUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>(
     IUnitOfWorkProvider uowProvider,
     IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload> inner
 ) : IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
@@ -60,7 +60,7 @@ where TIdentifier : notnull
     }
 }
 
-public class TransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>(
+public abstract class TransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>(
     IUnitOfWorkProvider uowProvider,
     IEntityRemover<TIdentifier, TEntity> inner
 ) : IEntityRemover<TIdentifier, TEntity>
@@ -84,7 +84,7 @@ where TIdentifier : notnull
     }
 }
 
-public class TransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>(
+public abstract class TransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>(
     IUnitOfWorkProvider uowProvider,
     IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload> inner
 ) : IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>

@@ -1,42 +1,44 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Local.EfCore.Context;
 
 namespace Ukinee.Ddd.Local.EfCore.Dsl;
 
-public class DatabaseModuleDatasourceBuilder<TTag>(ModuleBuilder<TTag> module)
+public class LocalDatabaseDddConstants
 {
-    public ModuleBuilder<TTag> Register<TContext>(Action<DatabaseDataSourceFactory<TTag, TContext>> databaseConfigurator)
+    public const string TaggedDatabaseFeature = "Core.TaggedDatabase";
+}
+
+public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module)
+{
+    public ModuleDefinition<TTag> Register<TContext>(
+        Action<DatabaseDatasourceDefinition<TTag, TContext>> databaseConfigurator,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
     where TContext : TaggedDbContext<TTag, TContext>
     {
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
         if (typeof(TContext).IsAbstract)
         {
             throw new ArgumentException("Cannot register abstract class.", nameof(TContext));
         }
 
-        var definition = new DatabaseDataSourceDefinition();
-        var factory = new DatabaseDataSourceFactory<TTag, TContext>(definition);
+        var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationPlace);
 
-        databaseConfigurator?.Invoke(factory);
-        var featureConfigurations = factory.Feature.Configurations;
+        var feature = definition.GetOrCreate(LocalDatabaseDddConstants.TaggedDatabaseFeature, declarationPlace);
 
-        factory.Feature.Extensions.Add(collection => collection
-            .AddScoped<TaggedDbContext<TTag>>(sp => sp.GetRequiredService<TContext>())
-            .AddSingleton<IDbContextFactory<TaggedDbContext<TTag>>>(sp =>
-                new TaggedDbContextFactoryWrapper<TContext>(sp.GetRequiredService<IDbContextFactory<TContext>>())
-            )
-            .AddDbContextFactory<TContext>((sp, builder) =>
-                {
-                    foreach (var featureConfiguration in featureConfigurations)
-                    {
-                        featureConfiguration.Invoke(sp, builder);
-                    }
-                }
-            )
-        );
+        feature.AddService<TContext, TaggedDbContext<TTag>>(declarationPlace, ServiceLifetime.Scoped);
+        feature.AddService<TaggedDbContextFactoryWrapper<TContext>, IDbContextFactory<TaggedDbContext<TTag>>>(declarationPlace, ServiceLifetime.Singleton);
 
-        module.AddBuildable(factory.Feature);
+        databaseConfigurator?.Invoke(definition);
+
+        module.Add(definition);
 
         return module;
     }
@@ -53,7 +55,7 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleBuilder<TTag> module)
 
 public static class DatabaseDatasourceModuleBuilderExtensions
 {
-    extension<TTag>(ModuleBuilder<TTag> module)
+    extension<TTag>(ModuleDefinition<TTag> module)
     {
         public DatabaseModuleDatasourceBuilder<TTag> DatabaseDatasource => new DatabaseModuleDatasourceBuilder<TTag>(module);
     }

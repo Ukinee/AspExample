@@ -157,7 +157,7 @@ public class UnsupportedTransactionServicesThrowsTests : TestBase
     [Test]
     public async Task DeltaUpdateUseCase_InMemory_ShouldFail_TransactionNotSupported()
     {
-        var useCase = GetService<IDeltaUpdateEntityUseCase<AnnouncementIdentifier, Announcement>>();
+        var useCase = GetService<ILocalDeltaUpdateEntityUseCase<AnnouncementIdentifier, Announcement>>();
 
         Assert.ThrowsAsync<NotSupportedException>(async () => await ExecuteInTransactionContext(async () => await useCase.Execute(
                     UserContext,

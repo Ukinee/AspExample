@@ -10,7 +10,7 @@ public abstract class RouteResolverBase<TIdentifier, TEntity, TRequest> :
 where TEntity : IEntity<TIdentifier>
 {
     private readonly List<Func<UserContext, TRequest, IEnumerable<string>?>> _requestRules = new();
-    private readonly List<Func<TEntity, EntityEventType, IEnumerable<string>?>> _entityRules = new();
+    private readonly List<Func<TEntity, IEnumerable<string>?>> _entityRules = new();
 
     protected void RequestRule(Func<TRequest, IEnumerable<string>?> rule) =>
         _requestRules.Add((_, request) => rule.Invoke(request));
@@ -18,11 +18,8 @@ where TEntity : IEntity<TIdentifier>
     protected void RequestRule(Func<UserContext, TRequest, IEnumerable<string>?> rule) =>
         _requestRules.Add(rule);
 
-    protected void EntityRule(Func<TEntity, EntityEventType, IEnumerable<string>?> rule) =>
-        _entityRules.Add(rule);
-
     protected void EntityRule(Func<TEntity, IEnumerable<string>?> rule) =>
-        _entityRules.Add((e, _) => rule(e));
+        _entityRules.Add(rule);
 
     public virtual IEnumerable<string> GetGroupsForRequest(TRequest request, UserContext userContext)
     {
@@ -42,13 +39,13 @@ where TEntity : IEntity<TIdentifier>
         return groups;
     }
 
-    public virtual IEnumerable<string> GetGroupsForEntities(TEntity identifier, EntityEventType eventType)
+    public virtual IEnumerable<string> GetGroupsForEntities(TEntity identifier)
     {
         var groups = new HashSet<string>();
 
         foreach (var rule in _entityRules)
         {
-            var keys = rule.Invoke(identifier, eventType);
+            var keys = rule.Invoke(identifier);
 
             if (keys == null)
                 continue;

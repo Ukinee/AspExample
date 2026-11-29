@@ -21,6 +21,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="Dsl\Implementations\" />
       <Folder Include="Replica\Contracts\" />
       <Folder Include="Replica\Implementations\" />
     </ItemGroup>

@@ -24,7 +24,7 @@ public class InMemoryRepositoryTests : AnnouncementTestBase
             AssembliesToScanHandlers = [typeof(Program).Assembly],
         };
 
-        services.AddScoped<IEditableTrackedRepository<AnnouncementIdentifier, Announcement>, InMemoryRepository<AnnouncementIdentifier, Announcement>>();
+        services.AddScoped<IEditableLocalRepository<AnnouncementIdentifier, Announcement>, InMemoryRepository<AnnouncementIdentifier, Announcement>>();
 
         services
             .SetupUnitOfWork()

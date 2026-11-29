@@ -3,6 +3,10 @@ using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 
 namespace Ukinee.Ddd.External.Contracts;
 
+public interface IRemoteReader<TIdentifier, TEntity> : IRemoteEntityReader<TIdentifier, TEntity>, IRemoteAllEntityReader<TIdentifier, TEntity>
+where TIdentifier : notnull
+where TEntity : class, IEntity<TIdentifier>;
+
 public interface IRemoteEntityReader<TIdentifier, TEntity> : IEntityReader<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>;

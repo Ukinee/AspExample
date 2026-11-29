@@ -1,6 +1,20 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
 public record struct DeclarationPlace(string FilePath, int LineNumber);
-public record DeclaredService(ServiceDescriptor ServiceDescriptor, DeclarationPlace DeclarationPlace);
+
+public interface IDeclaredService
+{
+    public void Register(IServiceCollection services);
+}
+
+public record DeclaredService(DeclarationPlace DeclarationPlace, ServiceDescriptor ServiceDescriptor) : IDeclaredService
+{
+    public void Register(IServiceCollection services)
+    {
+        services.Add(ServiceDescriptor);
+    }
+}
+

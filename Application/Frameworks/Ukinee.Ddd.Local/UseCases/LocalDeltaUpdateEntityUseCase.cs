@@ -5,7 +5,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCases;
 
-public class DeltaUpdateEntityUseCase<TIdentifier, TEntity>(ILocalEntityDeltaUpdater<TIdentifier, TEntity> updater) : IDeltaUpdateEntityUseCase<TIdentifier, TEntity>
+public class LocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>(ILocalEntityDeltaUpdater<TIdentifier, TEntity> updater) : ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : notnull
 {
@@ -15,10 +15,10 @@ where TIdentifier : notnull
     }
 }
 
-public class TransactionDeltaUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity>(
+public class TransactionLocalDeltaUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity>(
     IUnitOfWorkFactory unitOfWorkFactory,
-    IDeltaUpdateEntityUseCase<TIdentifier, TEntity> inner
-) : IDeltaUpdateEntityUseCase<TIdentifier, TEntity>
+    ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity> inner
+) : ILocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : notnull
 {

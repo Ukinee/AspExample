@@ -1,6 +1,5 @@
 ﻿using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
@@ -13,11 +12,11 @@ namespace Ukinee.Ddd.Extensions.Replication.AspNetCore;
 
 public static class ApiServerFeatureBuilderExtensions
 {
-    extension<TIdentifier, TEntity, TResponse>(ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> builder)
+    extension<TTag, TIdentifier, TEntity, TResponse>(ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> builder)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse> AddVersionedSync(int batchSize = 200, Action<RouteHandlerBuilder>? routeBuilder = null)
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddVersionedSync(int batchSize = 200, Action<RouteHandlerBuilder>? routeBuilder = null)
         {
             return builder.AddCustomEndpoint((group, _) =>
                 {

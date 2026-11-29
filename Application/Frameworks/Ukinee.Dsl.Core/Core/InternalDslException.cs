@@ -9,3 +9,14 @@ public class InternalDslException : InvalidOperationException
 
     public DeclarationPlace DeclarationPlace { get; }
 }
+
+
+public class DslException : InvalidOperationException
+{
+    public DslException(DeclarationPlace declarationPlace, string message)  : base($"[{declarationPlace}] {message}")
+    {
+        DeclarationPlace = declarationPlace;
+    }
+
+    public DeclarationPlace DeclarationPlace { get; }
+}

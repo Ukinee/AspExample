@@ -8,7 +8,7 @@ using Ukinee.Ddd.Local.Contracts;
 
 namespace Ukinee.Ddd.Local.InMemory.Repositories;
 
-public class InMemoryRepository<TIdentifier, TEntity> : IEditableTrackedRepository<TIdentifier, TEntity>
+public class InMemoryRepository<TIdentifier, TEntity> : IEditableLocalRepository<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : IEntity<TIdentifier>
 {

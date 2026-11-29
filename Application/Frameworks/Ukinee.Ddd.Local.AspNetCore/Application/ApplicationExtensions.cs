@@ -7,11 +7,12 @@ public static class ApplicationExtensions
 {
     public static WebApplication RegisterEndpoints(this WebApplication app)
     {
-        var definitions = app.Services.GetServices<ApiServerDefinition>();
+        var definitions = app.Services.GetServices<IApiServerDefinition>();
+        var appLogger = app.Logger;
 
         foreach (var def in definitions)
         {
-            def.RegisterAction(app);
+            def.RegisterAction(appLogger, app);
         }
 
         return app;

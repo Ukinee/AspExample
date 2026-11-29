@@ -1,6 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.DependencyInjection.Utils;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Replication.SignalR.Contracts;
 using Ukinee.Ddd.Extensions.Replication.SignalR.Services;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
@@ -15,13 +16,24 @@ public static class SignalRClientFeatureBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
-        public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> RegisterVersionedReplicationSource()
+        public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> RegisterVersionedReplicationSource(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
-            IEnumerable<ServiceDescriptor> extensions = [
-                ..PayloadHelper.Singleton<IVersionedSignalRMethodsHandler<THubTag, TIdentifier, TEntity>, VersionedSignalRSyncSource<THubTag, TIdentifier, TEntity>>(),
-            ];
-            
-            return builder.AddRegisterer<HubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(extensions);
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+
+            return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(
+                feature =>
+                {
+                    feature.AddService<VersionedSignalRSyncSource<THubTag, TIdentifier, TEntity>, IVersionedSignalRMethodsHandler<THubTag, TIdentifier, TEntity>>(
+                        declarationPlace,
+                        builder.ServiceLifetime
+                    );
+                },
+                filePath,
+                lineNumber
+            );
         }
     }
 }

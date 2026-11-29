@@ -1,44 +1,108 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.Local.AspNetCore.Contracts;
+using Ukinee.Ddd.Local.AspNetCore.Diagnostics;
 
 namespace Ukinee.Ddd.Local.AspNetCore;
 
-public class ApiServerDefinition : IDslNode
+public interface IApiServerDefinition
 {
-    public required string BaseRoute { get; init; }
-    public required string Tag { get; init; }
+    public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
+}
+
+public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>, IApiServerDefinition
+where TEntity : class, IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
+{
+    public string BaseRoute { get; }
+
+    public string Tag => $"{typeof(TTag).Name}.{typeof(TEntity).Name}";
 
     private Action<RouteGroupBuilder>? _groupConfiguration;
 
-    private readonly List<Action<RouteGroupBuilder, ApiServerDefinition>> _endpoints = new();
+    public ApiServerDefinition(
+        DeclarationPlace declarationPlace,
+        string baseRoute
+    ) : base(declarationPlace)
+    {
+        BaseRoute = baseRoute;
+    }
 
     public void ConfigureGroup(Action<RouteGroupBuilder> config)
     {
         _groupConfiguration += config;
     }
 
-    public void AddEndpoint(Action<RouteGroupBuilder, ApiServerDefinition> endpoint)
+    public void RegisterAction(ILogger logger, IEndpointRouteBuilder app)
     {
-        _endpoints.Add(endpoint);
-    }
-
-    public void RegisterAction(IEndpointRouteBuilder app)
-    {
+        var extensions = Parent!.Nodes.OfType<IApiServerConfigurator<TTag, TIdentifier, TEntity>>().ToList();
         var group = app.MapGroup(BaseRoute).WithTags(Tag);
+
+        foreach (var apiServerConfigurator in extensions)
+        {
+            apiServerConfigurator.ConfigureGroup(logger, group);
+        }
 
         _groupConfiguration?.Invoke(group);
 
-        foreach (var endpoint in _endpoints)
+        foreach (var endpointDefinition in Children)
         {
-            endpoint(group, this);
+            var endpoint = endpointDefinition.Endpoint.Invoke(group);
+
+            foreach (var apiServerConfigurator in extensions)
+                apiServerConfigurator.ConfigureEndpoint(logger, endpointDefinition);
+
+            endpointDefinition.Configurations.ForEach(e => e.Invoke(endpoint));
         }
     }
 
-    public void Visit(RegistrationPolicy policy, IServiceCollection serviceCollection)
+    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        serviceCollection.AddSingleton(this);
+        if (Parent == null)
+        {
+            var diagnostic = new GeneralDiagnostic(DiagnosticSeverity.Error, this, "ApiServer node requires a parent");
+
+            sink.Report(diagnostic);
+
+            return;
+        }
+
+        var dddDefinition = Parent.Nodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
+
+        if (dddDefinition == null)
+        {
+            var diagnostic = new GeneralDiagnostic(
+                DiagnosticSeverity.Error,
+                this,
+                $"ApiServer node requires {nameof(DddDefinition<,>)} as a sibling. Use .Ddd to register it"
+            );
+
+            sink.Report(diagnostic);
+
+            return;
+        }
+
+        var duplicateEndpoints = Children
+            .GroupBy(e => (e.Key, e.Feature))
+            .Where(g => g.Count() > 1)
+            .SelectMany(g => g)
+            .ToList();
+
+        if (duplicateEndpoints.Count > 0)
+        {
+            var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
+            
+            sink.Report(diagnostic);
+        }
+
+        foreach (var apiServerFeatureDefinition in Children)
+        {
+            apiServerFeatureDefinition.Validate(dddDefinition, sink, registrationPolicy);
+        }
     }
 }

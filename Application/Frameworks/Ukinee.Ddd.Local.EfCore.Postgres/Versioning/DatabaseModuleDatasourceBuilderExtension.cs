@@ -8,14 +8,14 @@ namespace Ukinee.Ddd.Local.EfCore.Postgres.Versioning;
 
 public static class PostgresDatabaseDatasourceModuleBuilderExtensions
 {
-    extension<TTag, TContext>(DatabaseDataSourceFactory<TTag, TContext> factory)
+    extension<TTag, TContext>(DatabaseDatasourceDefinition<TTag, TContext> definition)
     where TContext : TaggedDbContext<TTag, TContext>
     {
-        public DatabaseDataSourceFactory<TTag, TContext> RegisterPostgresVersioning()
+        public DatabaseDatasourceDefinition<TTag, TContext> RegisterPostgresVersioning()
         {
-            factory.SetVersioning<TTag, TContext, PostgresVersionStrategy<TTag>>();
+            definition.SetVersioning<TTag, TContext, PostgresVersionStrategy<TTag>>();
 
-            factory.ConfigureContext((sp, builder) =>
+            definition.Configure((sp, builder) =>
                 {
                     var interceptor = sp.GetRequiredService<SaveChangesVersionInterceptor<TTag>>();
 
@@ -23,7 +23,7 @@ public static class PostgresDatabaseDatasourceModuleBuilderExtensions
                 }
             );
 
-            return factory;
+            return definition;
         }
     }
 }

@@ -1,8 +1,11 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.DependencyInjection.Utils;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Services;
+using Ukinee.Ddd.Local.EfCore.Context;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 using Ukinee.Ddd.Local.EfCore.Dsl;
 
@@ -10,22 +13,24 @@ namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Dsl;
 
 public static class VersioningDatabaseDataSourceFactoryExtensions
 {
-    extension<TTag, TContext>(DatabaseDataSourceFactory<TTag, TContext> factory)
+    extension<TTag, TContext>(DatabaseDatasourceDefinition<TTag, TContext> definition)
+    where TContext : TaggedDbContext<TTag, TContext>
     {
-        public DatabaseDataSourceFactory<TTag, TContext> SetVersioning<T>()
+        public DatabaseDatasourceDefinition<TTag, TContext> SetVersioning<T>(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
         where T : class, IVersionStrategy<TTag>
         {
-            factory.Feature.Versioning.Clear();
+            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-            IEnumerable<ServiceDescriptor> descriptors = [
-                ..PayloadHelper.Singleton<IVersionStrategy<TTag>, T>(),
-                ..PayloadHelper.Singleton<SaveChangesVersionInterceptor<TTag>>(),
-                ..PayloadHelper.Singleton<IDatabaseFeature<TTag>, VersioningDatabaseFeature<TTag>>(),
-            ];
+            var feature = definition.GetOrCreate(LocalDatabaseVersioningConstants.VersionFeatures, declarationPlace);
 
-            factory.Feature.Versioning.AddRange(descriptors);
+            feature.AddService<T, IVersionStrategy<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+            feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+            feature.AddService<VersioningDatabaseFeature<TTag>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
 
-            return factory;
+            return definition;
         }
     }
 }

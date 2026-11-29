@@ -1,9 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Local.Dsl;
 using Ukinee.Ddd.Local.InMemory.Repositories;
@@ -12,37 +10,52 @@ using Ukinee.Ddd.Local.UseCaseServices;
 
 namespace Ukinee.Ddd.Local.InMemory.Dsl;
 
-public class InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
+public class InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public InMemoryEntityModule<TTag, TIdentifier, TEntity> Module => module;
+    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> Module => module;
 
-    public InMemoryEntityModule<TTag, TIdentifier, TEntity> Register(
-        Func<ITrackedDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>,
-            TrackedDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> Register(
+        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
+            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    {
+        return ConfigureClean(ServiceLifetime.Scoped, Configure, filePath, lineNumber);
+
+        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+        {
+            builder.SetRepository<InMemoryRepository<TIdentifier, TEntity>>(ServiceLifetime.Singleton, null, filePath, lineNumber);
+            builder.SetDeltaUpdater<LocalEntityDeltaUpdater<TIdentifier, TEntity>, LocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(null, filePath, lineNumber);
+            builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, filePath, lineNumber);
+            builder.SetRemover<HardLocalRemover<TIdentifier, TEntity>>(filePath, lineNumber);
+
+            dddConfigurator.Invoke(builder);
+        }
+    }
+
+    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> ConfigureClean(
+        ServiceLifetime defaultServiceLifetime,
+        Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
     {
         var declarationPlace = new DeclarationPlace(filePath, lineNumber);
-        
+
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
 
-        var builder = new TrackedDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>(
+        var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(
             feature,
-            ServiceLifetime.Scoped,
+            defaultServiceLifetime,
             true
         );
 
-        builder.OverwriteRepository<InMemoryRepository<TIdentifier, TEntity>>(ServiceLifetime.Singleton);
-        builder.OverwriteDeltaEntityUpdater<TrackedEntityDeltaUpdater<TIdentifier, TEntity>, DeltaUpdateEntityUseCase<TIdentifier, TEntity>>();
-        LocalProxyHelper.RegisterTrackedReaders(builder);
+        dddConfigurator.Invoke(builder);
 
-        builder.OverwriteEntityRemover<HardTrackedRemover<TIdentifier, TEntity>, RemoveEntityUseCase<TIdentifier, TEntity>>();
-
-        dddConfigurator?.Invoke(builder);
-        module.Features.Add(builder.FeatureAggregate);
+        module.Add(feature);
 
         return module;
     }
@@ -50,15 +63,15 @@ where TEntity : class, IEntity<TIdentifier>
 
 public static class InMemoryEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
         public InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public InMemoryEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
+        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
         {
-            module.Services.Add(action);
+            module.UserServices.Add(action);
 
             return module;
         }

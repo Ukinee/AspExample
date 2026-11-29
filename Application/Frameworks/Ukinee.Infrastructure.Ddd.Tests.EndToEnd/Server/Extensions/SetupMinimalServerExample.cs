@@ -38,7 +38,7 @@ public static class SetupMinimalServerExample
         {
             var policy = new RegistrationPolicy()
                 .Ignore<IDisposable>()
-                .AllowMultiple<ApiServerDefinition>()
+                .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>));
 
             var mediatRConfig = new MediatRConfig {

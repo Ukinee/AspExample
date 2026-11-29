@@ -58,7 +58,10 @@ public interface IExternalGatewayCreator<TIdentifier, TCreatePayload, TResponse>
         IReadOnlyCollection<TCreatePayload> payloads,
         CancellationToken cancellationToken
     );
+}
 
+public interface IExternalGatewayEnsureExistsCreator<TIdentifier, TCreatePayload, TResponse>
+{
     public Task<IReadOnlyCollection<TResponse>> EnsureExistsAsync(
         UserContext userContext,
         IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TCreatePayload>> payloads,

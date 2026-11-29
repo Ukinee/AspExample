@@ -8,11 +8,11 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.UseCaseServices;
 
-public class HardTrackedRemover<TIdentifier, TEntity>(
-    IEditableTrackedRepository<TIdentifier, TEntity> repository,
+public class HardLocalRemover<TIdentifier, TEntity>(
+    IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
-) : IEntityRemover<TIdentifier, TEntity>
+) : ILocalEntityRemover<TIdentifier, TEntity>
 where TIdentifier : notnull
 where TEntity : class, IEntity<TIdentifier>
 {

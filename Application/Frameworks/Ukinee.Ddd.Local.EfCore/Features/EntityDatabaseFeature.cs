@@ -6,7 +6,7 @@ using Ukinee.Ddd.Local.EfCore.Contracts;
 
 namespace Ukinee.Ddd.Local.EfCore.Features;
 
-public class EntityDatabaseFeature<TIdentifier, TEntity, TTag> : IDatabaseFeature<TTag>
+public class EntityDatabaseFeature<TTag, TIdentifier, TEntity> : IDatabaseFeature<TTag>
 where TEntity : class, IEntity<TIdentifier>
 {
     public void Register(ModelBuilder modelBuilder)

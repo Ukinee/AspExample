@@ -1,4 +1,4 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -9,32 +9,32 @@ namespace Ukinee.Ddd.Local.AspNetCore;
 public class ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, TDefinition>(TDefinition definition)
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
-where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
+where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 {
     public TDefinition Definition { get; } = definition;
 
     public TDefinition Register<TResponse>(
         string baseRoute,
-        Action<ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse>> apiServerConfigurator
+        Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     {
-        var feature = new ApiServerDefinition {
-            BaseRoute = baseRoute,
-            Tag = $"{typeof(TEntity).Name}Tag",
-        };
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
 
-        var builder = new ApiServerFeatureBuilder<TIdentifier, TEntity, TResponse>(feature);
+        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationPlace, baseRoute);
+        var builder = new ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>(feature);
 
         apiServerConfigurator.Invoke(builder);
 
-        Definition.Features.Add(builder.Feature);
+        Definition.Add(feature);
 
         return Definition;
     }
 
     public TDefinition Register(
         string baseRoute,
-        Action<ApiServerFeatureBuilder<TIdentifier, TEntity, TEntity>> apiServerConfigurator
+        Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator
     )
     {
         return Register<TEntity>(baseRoute, apiServerConfigurator);
@@ -54,27 +54,27 @@ public static class ApiEndpointEntityExtensions
     // TDefinition>(this);
     // }
 
-    extension<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 
-    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
-        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
-            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>(module);
+        public ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> ApiServer =>
+            new ApiServerFeatureBuilderProxy<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(module);
     }
 }

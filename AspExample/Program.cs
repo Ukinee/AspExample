@@ -1,12 +1,13 @@
+using MediatR;
 using Scalar.AspNetCore;
 using Serilog;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
 using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.AspNetCore.ExceptionHandlers;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 using Ukinee.Ddd.Local.Extensions.Authorization.Tests.Extensions;
 using Ukinee.Ddd.SignalR.Client.Contracts;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 using ServerConfig = Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions.ServerConfig;
 
@@ -20,8 +21,11 @@ public static class Program
 
     public static RegistrationPolicy Server => new RegistrationPolicy()
         .Ignore<IDisposable>()
-        .AllowMultiple<ApiServerDefinition>()
-        .AllowMultiple(typeof(IDatabaseFeature<>));
+        .AllowMultiple<IApiServerDefinition>()
+        .AllowMultiple(typeof(IDatabaseFeature<>))
+        .AllowMultiple(typeof(INotificationHandler<>))
+        .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>))
+    ;
 
     public static void Main(string[] args)
     {
@@ -63,11 +67,12 @@ public static class Program
 
     private static void ConfigureApp(WebApplication app)
     {
-        var definitions = app.Services.GetServices<ApiServerDefinition>();
+        var definitions = app.Services.GetServices<IApiServerDefinition>();
+        var logger = app.Logger;
 
         foreach (var def in definitions)
         {
-            def.RegisterAction(app);
+            def.RegisterAction(logger, app);
         }
 
         if (app.Environment.IsDevelopment())

@@ -1,4 +1,6 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
@@ -6,21 +8,25 @@ namespace Ukinee.Ddd.SignalR.Client.Dsl;
 
 public class SignalRClientBuilderProxy<TTag, TIdentifier, TEntity, TDefinition>(TDefinition definition)
 where TEntity : class, IEntity<TIdentifier>
-where TDefinition : EntityDefinition<TTag, TIdentifier, TEntity>
+where TDefinition : ApiTransportEntityModule<TTag, TIdentifier, TEntity> // todo: to base class to support future signalr and rpc
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public EntityDefinition<TTag, TIdentifier, TEntity> Register<THubTag>(
+    public TDefinition Register<THubTag>(
         Func<SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>,
-            SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>> factory
+            SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>> factory,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
     )
     {
-        var feature = new SignalRClientDefinition();
+        var serviceLifetime = ServiceLifetime.Singleton;
+        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var feature = new SignalRClientDefinition(declarationPlace);
 
-        var builder = new SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>(feature);
+        var builder = new SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>(feature, serviceLifetime);
 
         factory.Invoke(builder);
 
-        definition.Features.Add(builder.Feature);
+        definition.Add(feature);
 
         return definition;
     }
@@ -28,11 +34,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
 public static class SignalRClientEntityExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(RemoteEntityDefinition<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> apiEntityModule)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
-        public SignalRClientBuilderProxy<TTag, TIdentifier, TEntity, RemoteEntityDefinition<TTag, TIdentifier, TEntity>> SignalRClient =>
-            new SignalRClientBuilderProxy<TTag, TIdentifier, TEntity, RemoteEntityDefinition<TTag, TIdentifier, TEntity>>(definition);
+        public SignalRClientBuilderProxy<TTag, TIdentifier, TEntity, ApiTransportEntityModule<TTag, TIdentifier, TEntity>> SignalRNotificationClient =>
+            new SignalRClientBuilderProxy<TTag, TIdentifier, TEntity, ApiTransportEntityModule<TTag, TIdentifier, TEntity>>(apiEntityModule);
     }
 }
