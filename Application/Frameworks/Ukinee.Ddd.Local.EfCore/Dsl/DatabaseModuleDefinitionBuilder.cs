@@ -15,10 +15,12 @@ public static class DatabaseModuleBuilderExtensions
         public EntityDefinition<TTag, TIdentifier, TEntity> HardDeletionDatabaseStorageContext(
             Action<HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(HardDeletionDatabaseStorageContext);   
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
                 throw new DslException(
@@ -43,10 +45,12 @@ public static class DatabaseModuleBuilderExtensions
         public EntityDefinition<TTag, TIdentifier, TEntity> SoftDeletionDatabaseStorageContext(
             Action<SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(SoftDeletionDatabaseStorageContext);   
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
 

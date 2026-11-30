@@ -71,6 +71,9 @@ public static class SetupAuthServerServices
                     .InMemoryStoreContext(contextConfigurator => contextConfigurator
                         .Ddd.Register(dddConfigurator => dddConfigurator
                                 .AllowAllAccess()
+                                .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)
+                                .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+                                .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                                 //.RegisterVersionedReplicationTarget() // Метод расширения, требует IEntityWithVersion
                         )
                         .ApiServer.Register<AnnouncementResponse>(
@@ -85,16 +88,16 @@ public static class SetupAuthServerServices
                             .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
                         )
                     )
-                    .ApiTransportContext(contextConfigurator => contextConfigurator
-                        .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
-                            .WithMapper<AnnouncementMapService>()
-                            .AddCreateFeature<CreateAnnouncementRequest>()
-                            .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
-                        )
-                        .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                            .RegisterVersionedReplicationSource()
-                        )
-                    )
+                    // .ApiTransportContext(contextConfigurator => contextConfigurator
+                    //     .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
+                    //         .WithMapper<AnnouncementMapService>()
+                    //         .AddCreateFeature<CreateAnnouncementRequest>()
+                    //         .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                    //     )
+                    //     .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
+                    //         .RegisterVersionedReplicationSource()
+                    //     )
+                    // )
                     // .RegisterReplication()
                     // .MarkAsSourceOfTruth<Remote>()
                     // .MarkReadSourceOfTruth<Remote>()

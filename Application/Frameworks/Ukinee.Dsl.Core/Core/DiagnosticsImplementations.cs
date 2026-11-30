@@ -82,3 +82,23 @@ where TFeature : DslNode, IDslFeatureNode<TFeature>
         throw new NotImplementedException();
     }
 }
+
+public class DuplicateServices : IDiagnostic
+{
+    private readonly ServiceDslNode _serviceDslNode;
+    private readonly IReadOnlyList<IGrouping<IInterfaceDefinition, ServiceDefinition>> _duplicatingServices;
+
+    public DuplicateServices(ServiceDslNode serviceDslNode, IReadOnlyList<IGrouping<IInterfaceDefinition, ServiceDefinition>> duplicatingServices)
+    {
+        _serviceDslNode = serviceDslNode;
+        _duplicatingServices = duplicatingServices;
+    }
+
+    public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
+    public IDslNode Node => _serviceDslNode;
+
+    public string Format(IndentationHelper helper)
+    {
+        throw new NotImplementedException();
+    }
+}

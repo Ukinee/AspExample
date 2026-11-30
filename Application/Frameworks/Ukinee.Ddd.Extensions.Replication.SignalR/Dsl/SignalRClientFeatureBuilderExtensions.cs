@@ -17,11 +17,13 @@ public static class SignalRClientFeatureBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> RegisterVersionedReplicationSource(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(RegisterVersionedReplicationSource);   
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(
                 feature =>
@@ -31,6 +33,7 @@ public static class SignalRClientFeatureBuilderExtensions
                         builder.ServiceLifetime
                     );
                 },
+                methodName,
                 filePath,
                 lineNumber
             );

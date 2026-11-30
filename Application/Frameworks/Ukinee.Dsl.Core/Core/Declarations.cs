@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
-public record struct DeclarationPlace(string FilePath, int LineNumber);
+public record DeclarationPlace(string Method, string FilePath, int LineNumber);
 
 public interface IDeclaredService
 {
@@ -17,4 +17,3 @@ public record DeclaredService(DeclarationPlace DeclarationPlace, ServiceDescript
         services.Add(ServiceDescriptor);
     }
 }
-

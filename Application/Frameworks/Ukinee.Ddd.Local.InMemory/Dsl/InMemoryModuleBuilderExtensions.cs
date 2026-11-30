@@ -13,13 +13,15 @@ public static class InMemoryModuleBuilderExtensions
     {
         public EntityDefinition<TTag, TIdentifier, TEntity> InMemoryStoreContext(
             Action<InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> moduleConfigurator,
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(InMemoryStoreContext);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var inMemoryEntityModule = new InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
-            
+
             moduleConfigurator.Invoke(inMemoryEntityModule);
 
             definition.Add(inMemoryEntityModule);

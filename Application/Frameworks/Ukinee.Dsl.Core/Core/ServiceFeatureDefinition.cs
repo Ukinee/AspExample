@@ -10,12 +10,12 @@ public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(de
 
     public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        var servicesInterfaces = Services
+        var servicesTypes = Services
             .SelectMany(s => s.Interfaces.Select(i => i.InterfaceType).Prepend(s.ImplementationType))
             .ToList();
 
         var hangingDecorators = Decorators
-            .Where(decorator => !servicesInterfaces.Contains(decorator.WrappingType))
+            .Where(decorator => !servicesTypes.Contains(decorator.WrappingType))
             .ToList();
 
         if (hangingDecorators.Count > 0)
@@ -49,12 +49,30 @@ public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(de
 
         foreach (var ignoredDefinition in registeredIgnoredTypes)
             sink.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
+
+        var interfaceEqualityComparer = EqualityComparer<IInterfaceDefinition>
+            .Create(
+                (lhs, rhs) => lhs?.InterfaceType == rhs?.InterfaceType,
+                def => def.InterfaceType.GetHashCode()
+            );
+
+        var duplicatingServices = Services
+            .SelectMany(
+                s => s.Interfaces,
+                (item, key) => (Key: key, Element: item)
+            )
+            .ToLookup(x => x.Key, x => x.Element, interfaceEqualityComparer)
+            .Where(e => e.Count() > 1)
+            .ToList();
+
+        if (duplicatingServices.Count > 0)
+            sink.Report(new DuplicateServices(this, duplicatingServices));
     }
 
     public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         var services = Compile();
-        
+
         PayloadHelper.AddFiltered(serviceCollection, policy, services.Select(x => x.ServiceDescriptor));
     }
 
@@ -63,7 +81,7 @@ public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(de
         foreach (var service in Services)
         {
             var descriptor = service.ServiceSource.Describe();
-            
+
             yield return ApplyDecorators(
                 new DeclaredService(
                     service.DeclarationPlace,
@@ -142,7 +160,7 @@ public interface IInterfaceDefinition
     public ServiceDescriptor ToServiceDescriptor(ServiceLifetime serviceLifetime);
 }
 
-public class InterfaceDefinition<TImplementation, TInterface> : IInterfaceDefinition
+public record InterfaceDefinition<TImplementation, TInterface> : IInterfaceDefinition
 where TImplementation : class, TInterface
 where TInterface : class
 {
@@ -166,22 +184,19 @@ where TInterface : class
     }
 }
 
-public abstract class ServiceSource(ServiceLifetime serviceLifetime, Type implementationType)
+public abstract record ServiceSource(ServiceLifetime ServiceLifetime, Type ImplementationType)
 {
-    public ServiceLifetime ServiceLifetime { get; } = serviceLifetime;
-    public Type ImplementationType { get; } = implementationType;
-
     public abstract ServiceDescriptor Describe();
 }
 
-public class InstanceServiceSource<TInstance>(TInstance instance) : ServiceSource(ServiceLifetime.Singleton, typeof(TInstance))
+public record InstanceServiceSource<TInstance>(TInstance Instance) : ServiceSource(ServiceLifetime.Singleton, typeof(TInstance))
 where TInstance : class
 {
     public override ServiceDescriptor Describe() =>
-        ServiceDescriptor.Singleton(instance);
+        ServiceDescriptor.Singleton(Instance);
 }
 
-public class TypeServiceSource<TType>(ServiceLifetime serviceLifetime) : ServiceSource(serviceLifetime, typeof(TType))
+public record TypeServiceSource<TType>(ServiceLifetime ServiceLifetime) : ServiceSource(ServiceLifetime, typeof(TType))
 {
     public override ServiceDescriptor Describe() =>
         ServiceDescriptor.Describe(ImplementationType, ImplementationType, ServiceLifetime);

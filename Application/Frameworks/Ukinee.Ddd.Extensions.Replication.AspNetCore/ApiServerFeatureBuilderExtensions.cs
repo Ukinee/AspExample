@@ -23,17 +23,18 @@ public static class ApiServerFeatureBuilderExtensions
             int batchSize = 200,
             Action<RouteHandlerBuilder>? routeBuilder = null,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(AddVersionedSync);   
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var feature = builder.Feature;
 
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-                ReplicationConstants.Replication,
                 ReplicationConstants.ReplicationFeature<TEntity>(),
-                nameof(AddVersionedSync),
+                EndpointType.Custom,
                 declarationPlace,
                 group =>
                 {

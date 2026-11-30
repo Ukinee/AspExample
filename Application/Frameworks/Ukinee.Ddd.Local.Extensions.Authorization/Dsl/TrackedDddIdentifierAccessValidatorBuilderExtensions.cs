@@ -17,11 +17,13 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessProvidersAndTaggerFromPolicy(
             AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition,
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(SetAccessProvidersAndTaggerFromPolicy);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var policy = AuthorizationPolicy.Compile(policyDefinition);
 
             var builder = validatorBuilder.SetAccessExpressionProvider<PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>(
@@ -31,11 +33,12 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
                     definition.AddService(policyDefinition, declarationPlace);
                     definition.AddService(policy, declarationPlace);
                 },
+                methodName,
                 filePath,
                 lineNumber
             );
 
-            builder.SetEntityTagger<EntityAccessTagger<TIdentifier, TEntity>>(null, filePath, lineNumber);
+            builder.SetEntityTagger<EntityAccessTagger<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
             return builder;
         }

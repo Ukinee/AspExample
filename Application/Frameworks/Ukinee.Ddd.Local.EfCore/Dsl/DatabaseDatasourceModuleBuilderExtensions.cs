@@ -17,12 +17,15 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
 {
     public ModuleDefinition<TTag> Register<TContext>(
         Action<DatabaseDatasourceDefinition<TTag, TContext>> databaseConfigurator,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TContext : TaggedDbContext<TTag, TContext>
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(Register);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         if (typeof(TContext).IsAbstract)
         {

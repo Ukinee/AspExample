@@ -12,11 +12,13 @@ public static class SignalRServerFeatureBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithImmediateSink(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            return builder.SetSignalRSink<ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(filePath, lineNumber);
+            methodName ??= nameof(WithImmediateSink);   
+            return builder.SetSignalRSink<ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
         }
     }
 }

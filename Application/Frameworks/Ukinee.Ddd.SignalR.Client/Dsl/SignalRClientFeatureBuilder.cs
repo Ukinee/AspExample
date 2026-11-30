@@ -27,12 +27,15 @@ where TEntity : class, IEntity<TIdentifier>
 
     public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> AddRegisterer<TRegisterer>(
         Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TRegisterer : class, IHubConnectionRegisterer<THubTag>
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(AddRegisterer);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var feature = FeatureAggregate.GetOrCreate(SignalRNotificationClientConstants.Registerers, declarationPlace);
 

@@ -13,15 +13,23 @@ public static class LocalTrackedDddBuilderExtensions
     where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> AllowAllAccess(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
-        ) =>
-            builder.SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, filePath, lineNumber);
+        )
+        {
+            methodName ??= nameof(AllowAllAccess);   
+            return builder.SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
+        }
 
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> DenyAllAccess(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
-        ) =>
-            builder.SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, filePath, lineNumber);
+        )
+        {
+            methodName ??= nameof(DenyAllAccess);   
+            return builder.SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
+        }
     }
 }

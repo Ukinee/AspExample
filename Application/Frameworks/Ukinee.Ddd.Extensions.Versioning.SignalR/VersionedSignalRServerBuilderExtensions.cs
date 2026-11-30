@@ -14,11 +14,13 @@ public static class VersionedSignalRServerBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithImmediateVersionedUpdateSink(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            return definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(filePath, lineNumber);
+            methodName ??= nameof(WithImmediateVersionedUpdateSink);   
+            return definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
         }
     }
 }

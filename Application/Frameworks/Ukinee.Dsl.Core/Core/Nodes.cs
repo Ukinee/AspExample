@@ -62,6 +62,14 @@ where TChild : DslNode
             node.Register(serviceCollection, policy);
         }
     }
+
+    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+    {
+        foreach (var node in Children)
+        {
+            node.Validate(sink, registrationPolicy);
+        }
+    }
 }
 
 public abstract class EmptyDslNode(DeclarationPlace declarationPlace) : DslNode(declarationPlace)

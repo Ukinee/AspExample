@@ -12,10 +12,8 @@ using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 namespace Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.Dsl;
 
 public class ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
-    bool throwOnUnexpectedEndpoint,
     DeclarationPlace declarationPlace,
-    AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition,
-    IReadOnlyDictionary<string, AuthorizedOperation> dddFeatureKeyToOperation
+    AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition
 ) : EmptyDslNode(declarationPlace), IApiServerConfigurator<TTag, TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
@@ -37,45 +35,26 @@ where TEntity : class, IEntity<TIdentifier>
             return;
         }
 
-        foreach (var endpointDefinition in definition.Endpoints)
+        foreach (var endpointDefinition in definition.Endpoints.Where(d => d.EndpointType == EndpointType.Custom))
         {
-            if (dddFeatureKeyToOperation.ContainsKey(endpointDefinition.Key))
-                continue;
-
             var diagnostic = new GeneralDiagnostic(
-                DiagnosticSeverity.Warning,
+                DiagnosticSeverity.Information,
                 this,
-                $"'{endpointDefinition.Key}' is not defined in '{nameof(dddFeatureKeyToOperation)}'. This is fine for custom endpoints, but make sure to configure AspNet auth yourself."
+                $"'{endpointDefinition.Key}' has {EndpointType.Custom} {nameof(ApiServerEndpointDefinition<,,>.EndpointType)}. This is fine, but make sure to configure AspNet auth yourself."
             );
 
             sink.Report(diagnostic);
         }
     }
 
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
-    {
-    }
+    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy) { }
 
     public void ConfigureGroup(ILogger logger, RouteGroupBuilder groupBuilder) { }
 
     public void ConfigureEndpoint(ILogger logger, ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> endpointDefinition)
     {
-        var hasOperation = dddFeatureKeyToOperation.TryGetValue(endpointDefinition.Key, out var operation);
-
-        if (hasOperation == false && throwOnUnexpectedEndpoint)
-            throw new InternalDslException(DeclarationPlace, $"{nameof(dddFeatureKeyToOperation)} does not declare operation for {endpointDefinition.Key}.");
-
-        if (hasOperation)
-        {
-            if (logger.IsEnabled(LogLevel.Information))
-                logger.LogInformation(
-                    "Endpoint with key '{Key}' cannot be configured via policy because it's key not defined in {DddFeatureKeyToOperationName}",
-                    endpointDefinition.Key,
-                    nameof(dddFeatureKeyToOperation)
-                );
-
+        if (endpointDefinition.EndpointType == EndpointType.Custom)
             return;
-        }
 
         endpointDefinition.Configurations.Add(Configure);
 
@@ -83,7 +62,7 @@ where TEntity : class, IEntity<TIdentifier>
 
         void Configure(RouteHandlerBuilder builder)
         {
-            ApiAuthorizationHelper.ApplyPolicy(builder, policyDefinition, operation);
+            ApiAuthorizationHelper.ApplyPolicy(builder, policyDefinition, endpointDefinition.EndpointType);
         }
     }
 }

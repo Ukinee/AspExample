@@ -9,11 +9,14 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
 {
     public ModuleDefinition<TTag> Register(
         Action<IHttpClientBuilder> httpClientBuilder,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(Register);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var definition = new RemoteDatasourceDefinition(
             serviceCollection =>

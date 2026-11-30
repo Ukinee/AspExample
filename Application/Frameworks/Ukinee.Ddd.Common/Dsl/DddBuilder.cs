@@ -46,14 +46,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     protected void AddEntityCreateFeature<TInterface, TImplementation, TPayload>(
         Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TInterface : class, IEntityCreator<TEntity, TPayload>
     where TImplementation : class, TInterface
     {
+        methodName ??= nameof(AddEntityCreateFeature);   
         var key = DddConstants.CreatorFeature<TPayload>();
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
@@ -64,14 +67,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     protected void AddPayloadEntityUpdateFeature<TInterface, TImplementation, TUpdatePayload>(
         Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TInterface : class, IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
     where TImplementation : class, TInterface
     {
+        methodName ??= nameof(AddPayloadEntityUpdateFeature);   
         var key = DddConstants.PayloadUpdateFeature<TUpdatePayload>();
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
@@ -82,14 +88,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     protected void OverwriteEntityRemover<TInterface, TImplementation>(
         Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TInterface : class, IEntityRemover<TIdentifier, TEntity>
     where TImplementation : class, TInterface
     {
+        methodName ??= nameof(OverwriteEntityRemover);   
         var key = DddConstants.EntityRemover;
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
@@ -100,14 +109,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     protected void AddEnsureExistsFeature<TInterface, TImplementation, TCreatePayload>(
         Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TInterface : class, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
     where TImplementation : class, TInterface
     {
+        methodName ??= nameof(AddEnsureExistsFeature);   
         var key = DddConstants.EnsureExistsFeature<TCreatePayload>();
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 

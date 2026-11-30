@@ -10,11 +10,14 @@ public static class ModuleDefinitionExtensions
 {
     public static ModuleDefinition<TTag> RegisterModule<TTag>(
         this IServiceCollection serviceCollection,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declaration = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(RegisterModule);   
+        var declaration = new DeclarationPlace(methodName, filePath, lineNumber);
 
         return new ModuleDefinition<TTag>(serviceCollection, declaration);
     }
@@ -25,13 +28,16 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
 {
     public ModuleDefinition<TTag> Entity<TIdentifier, TEntity>(
         Action<EntityDefinition<TTag, TIdentifier, TEntity>> builder,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
-        var declaration = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(Entity);   
+        var declaration = new DeclarationPlace(methodName, filePath, lineNumber);
         var entityDefinition = new EntityDefinition<TTag, TIdentifier, TEntity>(declaration);
         Add(entityDefinition);
 

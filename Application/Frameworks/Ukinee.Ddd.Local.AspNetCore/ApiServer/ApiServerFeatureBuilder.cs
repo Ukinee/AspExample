@@ -27,74 +27,96 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterRead(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return WithFindMany(builder, filePath, lineNumber)
-            .WithGet(builder, filePath, lineNumber)
-            .WithGetAll(builder, filePath, lineNumber);
+        methodName ??= nameof(RegisterRead);
+
+        return WithFindMany(builder, methodName, filePath, lineNumber)
+            .WithGet(builder, methodName, filePath, lineNumber)
+            .WithGetAll(builder, methodName, filePath, lineNumber);
     }
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterDelete(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return WithDelete(builder, filePath, lineNumber)
-            .WithDeleteRange(builder, filePath, lineNumber);
+        methodName ??= nameof(RegisterDelete);
+
+        return WithDelete(builder, methodName, filePath, lineNumber)
+            .WithDeleteRange(builder, methodName, filePath, lineNumber);
     }
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TCreatePayload, TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return RegisterRead(builder, filePath, lineNumber)
-                .RegisterDelete(builder, filePath, lineNumber)
-                .RegisterCreate<TCreatePayload>(builder, filePath, lineNumber)
-                .RegisterUpdate<TUpdatePayload>(builder, filePath, lineNumber)
+        methodName ??= nameof(RegisterCrud);
+
+        return RegisterRead(builder, methodName, filePath, lineNumber)
+                .RegisterDelete(builder, methodName, filePath, lineNumber)
+                .RegisterCreate<TCreatePayload>(builder, methodName, filePath, lineNumber)
+                .RegisterUpdate<TUpdatePayload>(builder, methodName, filePath, lineNumber)
             ;
     }
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TPayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return RegisterRead(builder, filePath, lineNumber)
-                .RegisterDelete(builder, filePath, lineNumber)
-                .RegisterCreate<TPayload>(builder, filePath, lineNumber)
-                .RegisterUpdate<TPayload>(builder, filePath, lineNumber)
+        methodName ??= nameof(RegisterCrud);
+
+        return RegisterRead(builder, methodName, filePath, lineNumber)
+                .RegisterDelete(builder, methodName, filePath, lineNumber)
+                .RegisterCreate<TPayload>(builder, methodName, filePath, lineNumber)
+                .RegisterUpdate<TPayload>(builder, methodName, filePath, lineNumber)
             ;
     }
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterUpdate<TPayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return AddUpdate<TPayload>(builder, filePath, lineNumber)
-            .AddUpdateMany<TPayload>(builder, filePath, lineNumber);
+        methodName ??= nameof(RegisterUpdate);
+
+        return AddUpdate<TPayload>(builder, methodName, filePath, lineNumber)
+            .AddUpdateMany<TPayload>(builder, methodName, filePath, lineNumber);
     }
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        return WithThrowingOnDuplicatesCreateMany<TCreatePayload>(builder, filePath, lineNumber)
-            .WithThrowingOnDuplicatesCreate<TCreatePayload>(builder, filePath, lineNumber);
+        methodName ??= nameof(RegisterCreate);
+
+        return WithThrowingOnDuplicatesCreateMany<TCreatePayload>(builder, methodName, filePath, lineNumber)
+            .WithThrowingOnDuplicatesCreate<TCreatePayload>(builder, methodName, filePath, lineNumber);
     }
 
-    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddGroupConfiguration(
-        Action<RouteGroupBuilder> builder
-    )
+    public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddGroupConfiguration(Action<RouteGroupBuilder> builder)
     {
         Feature.ConfigureGroup(builder);
 
@@ -103,16 +125,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGetAll(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithGetAll);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
-            DddConstants.Reader,
-            nameof(WithGetAll),
+            EndpointType.Read,
             declarationPlace,
             group =>
             {
@@ -149,16 +173,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithFindMany(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithFindMany);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
-            DddConstants.Reader,
-            nameof(WithFindMany),
+            EndpointType.Read,
             declarationPlace,
             group =>
             {
@@ -196,16 +222,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGet(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithGet);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
-            DddConstants.Reader,
-            nameof(WithGet),
+            EndpointType.Read,
             declarationPlace,
             group =>
             {
@@ -243,16 +271,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(AddUpdate);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.PayloadEntityUpdaters,
             DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
-            nameof(AddUpdate),
+            EndpointType.Update,
             declarationPlace,
             group =>
             {
@@ -292,16 +322,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(AddUpdateMany);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.PayloadEntityUpdaters,
             DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
-            nameof(AddUpdateMany),
+            EndpointType.Update,
             declarationPlace,
             group =>
             {
@@ -340,16 +372,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithThrowingOnDuplicatesCreate);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EntityCreator,
             DddConstants.CreatorFeature<TCreatePayload>(),
-            nameof(WithThrowingOnDuplicatesCreate),
+            EndpointType.Create,
             declarationPlace,
             group =>
             {
@@ -388,16 +422,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EntityCreator,
             DddConstants.CreatorFeature<TCreatePayload>(),
-            nameof(WithThrowingOnDuplicatesCreateMany),
+            EndpointType.Create,
             declarationPlace,
             group =>
             {
@@ -436,16 +472,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithEnsureExistsCreate);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EnsureExists,
             DddConstants.EnsureExistsFeature<TCreatePayload>(),
-            nameof(WithEnsureExistsCreate),
+            EndpointType.Create,
             declarationPlace,
             group =>
             {
@@ -485,16 +523,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithEnsureExistsCreateMany);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EnsureExists,
             DddConstants.EnsureExistsFeature<TCreatePayload>(),
-            nameof(WithEnsureExistsCreateMany),
+            EndpointType.Create,
             declarationPlace,
             group =>
             {
@@ -533,16 +573,18 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDelete(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithDelete);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EntityRemover,
-            DddConstants.EntityRemover,
-            nameof(WithDelete),
+            EndpointType.Delete,
             declarationPlace,
             group =>
             {
@@ -579,16 +621,19 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDeleteRange(
         Action<RouteHandlerBuilder>? builder = null,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(WithDeleteRange);
+
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EntityRemover,
-            DddConstants.EntityRemover,
-            nameof(WithDeleteRange),
+            EndpointType.Delete,
             declarationPlace,
             group =>
             {

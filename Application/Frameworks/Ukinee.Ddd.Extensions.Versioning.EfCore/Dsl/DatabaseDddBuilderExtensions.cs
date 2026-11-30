@@ -25,11 +25,13 @@ public static class DatabaseDddBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> WithVersioningFeature(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Register<TTag, TIdentifier, TEntity>(ServiceLifetime.Singleton, builder.FeatureAggregate, filePath, lineNumber);
+            methodName ??= nameof(WithVersioningFeature);   
+            Register<TTag, TIdentifier, TEntity>(ServiceLifetime.Singleton, builder.FeatureAggregate, methodName, filePath, lineNumber);
 
             return builder;
         }
@@ -40,11 +42,13 @@ public static class DatabaseDddBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> WithVersioningFeature(
+            string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Register<TTag, TIdentifier, TEntity>(ServiceLifetime.Singleton, builder.FeatureAggregate, filePath, lineNumber);
+            methodName ??= nameof(WithVersioningFeature);   
+            Register<TTag, TIdentifier, TEntity>(ServiceLifetime.Singleton, builder.FeatureAggregate, methodName, filePath, lineNumber);
 
             return builder;
         }
@@ -53,13 +57,14 @@ public static class DatabaseDddBuilderExtensions
     private static void Register<TTag, TIdentifier, TEntity>(
         ServiceLifetime serviceLifetime,
         DddDefinition<TIdentifier, TEntity> definition,
+        string methodName,
         string filePath,
         int lineNumber
     )
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var feature = definition.GetOrCreate(LocalDatabaseVersioningConstants.VersionFeatures, declarationPlace);
 

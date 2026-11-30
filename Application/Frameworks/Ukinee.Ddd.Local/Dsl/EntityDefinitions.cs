@@ -10,9 +10,13 @@ namespace Ukinee.Ddd.DependencyInjection.Core
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public List<Action<IServiceCollection>> UserServices { get; } = [];
-        
-        public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+
+        public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
         {
+            base.Register(serviceCollection, policy);
+            
+            foreach (var userService in UserServices)
+                userService.Invoke(serviceCollection);
         }
     }
 

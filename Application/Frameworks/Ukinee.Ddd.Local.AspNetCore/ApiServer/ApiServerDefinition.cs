@@ -16,6 +16,8 @@ public interface IApiServerDefinition
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
 }
 
+
+
 public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<DslNode>, IApiServerDefinition
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
@@ -23,7 +25,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public string BaseRoute { get; }
 
     public string Tag => $"{typeof(TTag).Name}.{typeof(TEntity).Name}";
-    
+
     public IEnumerable<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints => Children.OfType<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>();
 
     private Action<RouteGroupBuilder>? _groupConfiguration;
@@ -80,6 +82,24 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             return;
         }
 
+        foreach (var apiServerFeatureDefinition in Children.Except(Endpoints))
+        {
+            apiServerFeatureDefinition.Validate(sink, registrationPolicy);
+        }
+
+        var duplicateEndpoints = Endpoints
+            .ToLookup(e => (e.Key, e.DeclarationPlace.Method))
+            .Where(g => g.Count() > 1)
+            .SelectMany(g => g)
+            .ToList();
+
+        if (duplicateEndpoints.Count > 0)
+        {
+            var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
+
+            sink.Report(diagnostic);
+        }
+
         var dddDefinition = Parent.Nodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
 
         if (dddDefinition == null)
@@ -95,25 +115,10 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             return;
         }
 
-        var duplicateEndpoints = Endpoints
-            .GroupBy(e => (e.Key, e.Feature))
-            .Where(g => g.Count() > 1)
-            .SelectMany(g => g)
-            .ToList();
+        var dddFeatures = dddDefinition.Children.ToDictionary(c => c.Key);
 
-        if (duplicateEndpoints.Count > 0)
-        {
-            var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
+        var endpointsWithMissingDddFeatures = Endpoints.Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key));
 
-            sink.Report(diagnostic);
-        }
-
-        foreach (var apiServerFeatureDefinition in Children)
-        {
-            if (apiServerFeatureDefinition is ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> endpoint)
-                endpoint.Validate(dddDefinition, sink, registrationPolicy);
-            else
-                apiServerFeatureDefinition.Validate(sink, registrationPolicy);
-        }
+        throw new NotImplementedException();
     }
 }

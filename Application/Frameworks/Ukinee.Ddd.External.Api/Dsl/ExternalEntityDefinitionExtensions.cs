@@ -17,12 +17,15 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Register<TResponse>(
         Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TResponse : class
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(Register);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         RegisterClear<TResponse>(
             dddBuilder =>
@@ -36,15 +39,17 @@ where TEntity : class, IEntity<TIdentifier>
                             IExternalGatewayReader<TIdentifier, TResponse>
                         >(declarationPlace, ServiceLifetime.Scoped);
                     },
+                    methodName,
                     filePath,
                     lineNumber
                 );
 
-                dddBuilder.SetRemover<ExternalGatewayRemoveAdapter<TIdentifier, TEntity>>(filePath, lineNumber);
+                dddBuilder.SetRemover<ExternalGatewayRemoveAdapter<TIdentifier, TEntity>>(methodName, filePath, lineNumber);
 
                 factory?.Invoke(dddBuilder);
             },
             ServiceLifetime.Scoped,
+            methodName,
             filePath,
             lineNumber
         );
@@ -55,12 +60,15 @@ where TEntity : class, IEntity<TIdentifier>
     public ApiTransportEntityModule<TTag, TIdentifier, TEntity> RegisterClear<TResponse>(
         Action<ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> action,
         ServiceLifetime serviceLifeTime = ServiceLifetime.Scoped,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     where TResponse : class
     {
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        methodName ??= nameof(RegisterClear);   
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
         var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(feature, serviceLifeTime);

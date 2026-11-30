@@ -18,11 +18,13 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
     {
         public DatabaseDatasourceDefinition<TTag, TContext> SetVersioning<T>(
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
         )
         where T : class, IVersionStrategy<TTag>
         {
-            var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+            methodName ??= nameof(SetVersioning);   
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var feature = definition.GetOrCreate(LocalDatabaseVersioningConstants.VersionFeatures, declarationPlace);
 

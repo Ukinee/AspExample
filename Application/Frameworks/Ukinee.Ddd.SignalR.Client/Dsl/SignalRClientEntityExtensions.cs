@@ -14,12 +14,15 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public TDefinition Register<THubTag>(
         Func<SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>,
             SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>> factory,
+        string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
+    
     )
     {
+        methodName ??= nameof(Register);   
         var serviceLifetime = ServiceLifetime.Singleton;
-        var declarationPlace = new DeclarationPlace(filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var feature = new SignalRClientDefinition(declarationPlace);
 
         var builder = new SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>(feature, serviceLifetime);

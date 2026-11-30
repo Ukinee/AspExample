@@ -2,25 +2,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore;
-
-public enum AuthorizedOperation
-{
-    Read,
-    Create,
-    Update,
-    Delete,
-}
 
 public static class ApiAuthorizationHelper
 {
     public static void ApplyPolicy<TIdentifier, TEntity>(
         RouteHandlerBuilder endpoint,
         AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition,
-        AuthorizedOperation operation
+        EndpointType operation
     )
     where TEntity : class, IEntity<TIdentifier>
     {
@@ -48,14 +41,14 @@ file static class AuthorizationEndpointExtensions
 {
     public static EndpointAuthRequirement RequirementFor<TIdentifier, TEntity>(
         this AuthorizationPolicyDefinition<TIdentifier, TEntity> def,
-        AuthorizedOperation operation
+        EndpointType operation
     )
     where TEntity : class, IEntity<TIdentifier> =>
         operation switch {
-            AuthorizedOperation.Read => Combine(def.ReadRules.Select(r => (IsGuest: r.Mode == ReadAccessMode.Guest, r.RequiredRoles))),
-            AuthorizedOperation.Create => Combine(def.CreateRules.Select(r => (IsGuest: false, r.RequiredRoles))),
-            AuthorizedOperation.Update => Combine(def.UpdateRules.Select(r => (IsGuest: false, r.RequiredRoles))),
-            AuthorizedOperation.Delete => Combine(def.DeleteRules.Select(r => (IsGuest: false, r.RequiredRoles))),
+            EndpointType.Read => Combine(def.ReadRules.Select(r => (IsGuest: r.Mode == ReadAccessMode.Guest, r.RequiredRoles))),
+            EndpointType.Create => Combine(def.CreateRules.Select(r => (IsGuest: false, r.RequiredRoles))),
+            EndpointType.Update => Combine(def.UpdateRules.Select(r => (IsGuest: false, r.RequiredRoles))),
+            EndpointType.Delete => Combine(def.DeleteRules.Select(r => (IsGuest: false, r.RequiredRoles))),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),
         };
 
