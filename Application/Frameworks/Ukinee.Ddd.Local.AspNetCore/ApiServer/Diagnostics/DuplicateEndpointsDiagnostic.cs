@@ -10,6 +10,7 @@ public class DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
+    public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> DuplicateEndpoints { get; } = duplicateEndpoints;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public IDslNode Node => definition;
 

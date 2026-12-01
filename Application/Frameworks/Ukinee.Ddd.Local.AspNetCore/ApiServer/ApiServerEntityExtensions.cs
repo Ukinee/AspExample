@@ -41,7 +41,6 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
         string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(Register);

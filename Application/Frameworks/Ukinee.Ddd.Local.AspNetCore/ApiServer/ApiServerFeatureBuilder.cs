@@ -27,10 +27,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterRead(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterRead);
@@ -42,10 +41,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterDelete(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterDelete);
@@ -56,10 +54,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TCreatePayload, TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterCrud);
@@ -73,10 +70,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCrud<TPayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterCrud);
@@ -90,10 +86,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterUpdate<TPayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterUpdate);
@@ -104,10 +99,9 @@ where TEntity : class, IEntity<TIdentifier>
 
     public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> RegisterCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(RegisterCreate);
@@ -125,24 +119,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGetAll(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(WithGetAll);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.FindAll<TEntity>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
             EndpointType.Read,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapGet(
-                        RelationalPathUtils.FindAll<TEntity>(),
+                        pattern,
                         (
                             [FromServices] IGetAllEntityUseCase<TIdentifier, TEntity> useCase,
                             [FromServices] IMapper mapper,
@@ -173,24 +168,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithFindMany(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(WithFindMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.FindMany<TEntity>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
             EndpointType.Read,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPost(
-                        RelationalPathUtils.FindMany<TEntity>(),
+                        pattern,
                         (
                             [FromBody] SearchByIdRequest<TIdentifier> request,
                             [FromServices] IGetEntityUseCase<TIdentifier, TEntity> useCase,
@@ -222,24 +218,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithGet(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(WithGet);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.Reader,
             EndpointType.Read,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapGet(
-                        RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate),
+                        pattern,
                         async (
                             [AsParameters] TIdentifier identifier,
                             [FromServices] IGetEntityUseCase<TIdentifier, TEntity> useCase,
@@ -271,24 +268,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdate<TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(AddUpdate);   
+        methodName ??= nameof(AddUpdate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
             EndpointType.Update,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPut(
-                        RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate),
+                        pattern,
                         async (
                             [AsParameters] TIdentifier identifier,
                             [FromBody] TUpdatePayload request,
@@ -322,24 +320,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdateMany<TUpdatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(AddUpdateMany);   
+        methodName ??= nameof(AddUpdateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
             EndpointType.Update,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPut(
-                        RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>(),
+                        pattern,
                         async (
                             [FromBody] IReadOnlyCollection<UpdateEntityRequest<TIdentifier, TUpdatePayload>> requests,
                             [FromServices] IUpdateEntityUseCase<TIdentifier, TEntity, TUpdatePayload> updateUseCase,
@@ -372,24 +371,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(WithThrowingOnDuplicatesCreate);   
+        methodName ??= nameof(WithThrowingOnDuplicatesCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.Create<TEntity, TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.CreatorFeature<TCreatePayload>(),
             EndpointType.Create,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPost(
-                        RelationalPathUtils.Create<TEntity, TCreatePayload>(),
+                        pattern,
                         async (
                             [FromBody] TCreatePayload request,
                             [FromServices] ICreateEntityUseCase<TEntity, TCreatePayload> useCase,
@@ -422,24 +422,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithThrowingOnDuplicatesCreateMany<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);   
+        methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.CreateMany<TEntity, TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.CreatorFeature<TCreatePayload>(),
             EndpointType.Create,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPost(
-                        RelationalPathUtils.CreateMany<TEntity, TCreatePayload>(),
+                        pattern,
                         async (
                             [FromBody] IReadOnlyCollection<TCreatePayload> requests,
                             [FromServices] ICreateEntityUseCase<TEntity, TCreatePayload> useCase,
@@ -472,28 +473,29 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreate<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(WithEnsureExistsCreate);   
+        methodName ??= nameof(WithEnsureExistsCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EnsureExistsFeature<TCreatePayload>(),
             EndpointType.Create,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPost(
-                        RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate),
+                        pattern,
                         async (
                             [AsParameters] TIdentifier identifier,
                             [FromBody] TCreatePayload request,
-                            [FromServices] IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
+                            [FromServices] IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
                             [FromServices] IMapper mapper,
                             [FromServices] IUserContextProvider userContextProvider,
                             CancellationToken ct
@@ -523,27 +525,28 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(WithEnsureExistsCreateMany);   
+        methodName ??= nameof(WithEnsureExistsCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EnsureExistsFeature<TCreatePayload>(),
             EndpointType.Create,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapPost(
-                        RelationalPathUtils.EnsureExistsMany<TEntity>(),
+                        pattern,
                         async (
                             [FromBody] IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TCreatePayload>> requests,
-                            [FromServices] IGetOrCreateEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
+                            [FromServices] IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
                             [FromServices] IMapper mapper,
                             [FromServices] IUserContextProvider userContextProvider,
                             CancellationToken ct
@@ -573,24 +576,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDelete(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(WithDelete);   
+        methodName ??= nameof(WithDelete);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate);
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EntityRemover,
             EndpointType.Delete,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapDelete(
-                        RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate),
+                        pattern,
                         async (
                             [AsParameters] TIdentifier identifier,
                             [FromServices] IRemoveEntityUseCase<TIdentifier, TEntity> removeUseCase,
@@ -621,25 +625,25 @@ where TEntity : class, IEntity<TIdentifier>
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithDeleteRange(
         Action<RouteHandlerBuilder>? builder = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(WithDeleteRange);
-
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var pattern = RelationalPathUtils.DeleteMany<TEntity>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EntityRemover,
             EndpointType.Delete,
+            pattern,
             declarationPlace,
             group =>
             {
                 var endpoint = group
                     .MapDelete(
-                        RelationalPathUtils.DeleteMany<TEntity>(),
+                        pattern,
                         async (
                             [FromBody] List<TIdentifier> identifiers,
                             [FromServices] IRemoveEntityUseCase<TIdentifier, TEntity> removeUseCase,

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
@@ -27,7 +28,7 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
             var policy = AuthorizationPolicy.Compile(policyDefinition);
 
             var builder = validatorBuilder.SetAccessExpressionProvider<PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>(
-                null,
+                ServiceLifetime.Singleton,
                 definition =>
                 {
                     definition.AddService(policyDefinition, declarationPlace);
@@ -38,7 +39,7 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
                 lineNumber
             );
 
-            builder.SetEntityTagger<EntityAccessTagger<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
+            builder.SetEntityTagger<EntityAccessTagger<TIdentifier, TEntity>>(ServiceLifetime.Singleton, methodName, filePath, lineNumber);
 
             return builder;
         }

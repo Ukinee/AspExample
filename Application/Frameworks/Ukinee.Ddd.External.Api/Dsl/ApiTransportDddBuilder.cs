@@ -3,6 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.UseCases;
+using Ukinee.Ddd.Common.UseCases.Contracts;
+using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.External.Api.Domain;
@@ -23,7 +26,11 @@ public class ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> : Ddd
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 {
-    public ApiTransportDddBuilder(DddDefinition<TIdentifier, TEntity> feature, ServiceLifetime serviceLifetime) : base(feature, serviceLifetime) { }
+    public ApiTransportDddBuilder(
+        ApiTransportEntityModule<TTag, TIdentifier, TEntity> module,
+        DddDefinition<TIdentifier, TEntity> feature,
+        ServiceLifetime serviceLifetime
+    ) : base(module, feature, true, serviceLifetime) { }
 
     ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>.WithMapper<TImplementation>(
         string? methodName,
@@ -42,10 +49,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     }
 
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddCreateFeature<TCreatePayload>(
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(AddCreateFeature);
@@ -77,10 +83,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     }
 
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddUpdateFeature<TUpdatePayload>(
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(AddUpdateFeature);
@@ -112,10 +117,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     }
 
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddEnsureExistsFeature<TCreatePayload>(
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(AddEnsureExistsFeature);
@@ -149,10 +153,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> SetRemoteReader<TImplementation>(
         ServiceLifetime? lifetime = null,
         Action<ServiceFeatureDefinition>? extension = null,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TImplementation : class, IRemoteReader<TIdentifier, TEntity>
     {
@@ -171,13 +174,27 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
             IRemoteReader<TIdentifier, TEntity>
         >(declarationPlace, lifetime.Value);
 
+        var sotDefinition = SourceOfTruth.ReadAggregate.GetOrCreate(key, declarationPlace);
+
+        sotDefinition.AddService<
+            TImplementation,
+            IEntityReader<TIdentifier, TEntity>,
+            IAllEntityReader<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
+        sotDefinition.AddService<
+            GetEntityUseCase<TIdentifier, TEntity>,
+            IGetEntityUseCase<TIdentifier, TEntity>,
+            IGetAllEntityUseCase<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
         extension?.Invoke(definition);
 
         return this;
     }
 
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> SetRemover<TImplementation>(
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
@@ -196,6 +213,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                     RemoteTransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>,
                     IRemoteEntityRemover<TIdentifier, TEntity>
                 >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+
+                definition.AddService<
+                    HttpGatewayRemover<TTag, TIdentifier, TEntity>,
+                    IExternalGatewayRemover<TIdentifier>
+                >(declarationPlace, ServiceLifetime);
             },
             methodName,
             filePath,
@@ -211,10 +233,9 @@ where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 {
     public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> WithMapper<TImplementation>(
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TImplementation : class, IMapService<TResponse, TEntity>;
 }

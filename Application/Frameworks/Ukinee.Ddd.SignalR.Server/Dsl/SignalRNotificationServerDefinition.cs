@@ -2,6 +2,6 @@
 
 namespace Ukinee.Ddd.SignalR.Server.Dsl;
 
-public class SignalRServerDefinition<THub>(DeclarationPlace declarationPlace) : FeatureAggregate<ServiceFeatureDefinition>(declarationPlace)
+public class SignalRNotificationServerDefinition<THub>(DeclarationPlace declarationPlace) : FeatureAggregate<ServiceFeatureDefinition>(declarationPlace)
 {
 }

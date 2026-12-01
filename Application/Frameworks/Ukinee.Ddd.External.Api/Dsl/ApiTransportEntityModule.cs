@@ -11,5 +11,17 @@ namespace Ukinee.Ddd.DependencyInjection.Core
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public List<Action<IServiceCollection>> UserServices { get; } = [];
+        
+        public SourceOfTruthAggregate ReadAggregate { get; } = new SourceOfTruthAggregate(declarationPlace);
+        public SourceOfTruthAggregate EditAggregate { get; } = new SourceOfTruthAggregate(declarationPlace);
+        
+        
+        public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+        {
+            base.Register(serviceCollection, policy);
+
+            foreach (var userService in UserServices)
+                userService.Invoke(serviceCollection);
+        }
     }
 }

@@ -11,7 +11,7 @@ public static class SignalRServerFeatureBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
-        public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithImmediateSink(
+        public SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> WithImmediateSink(
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0

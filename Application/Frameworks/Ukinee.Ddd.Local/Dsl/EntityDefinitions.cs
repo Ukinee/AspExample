@@ -5,16 +5,20 @@ using Ukinee.Ddd.Common.Entities;
 // ReSharper disable once CheckNamespace
 namespace Ukinee.Ddd.DependencyInjection.Core
 {
-    public class LocalStorageEntityModule<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace) : DslNode<DslNode>(declarationPlace), IStorageNode
+    public class LocalStorageEntityModule<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace)
+        : DslNode<DslNode>(declarationPlace), IStorageNode
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
         public List<Action<IServiceCollection>> UserServices { get; } = [];
 
+        public SourceOfTruthAggregate ReadAggregate { get; } = new SourceOfTruthAggregate(declarationPlace);
+        public SourceOfTruthAggregate EditAggregate { get; } = new SourceOfTruthAggregate(declarationPlace);
+
         public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
         {
             base.Register(serviceCollection, policy);
-            
+
             foreach (var userService in UserServices)
                 userService.Invoke(serviceCollection);
         }

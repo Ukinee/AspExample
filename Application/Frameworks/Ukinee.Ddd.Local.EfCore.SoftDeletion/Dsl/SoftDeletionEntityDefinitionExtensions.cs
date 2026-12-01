@@ -23,13 +23,12 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Register(
         Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
             LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(Register);   
+        methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         return ConfigureClean(ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
@@ -43,12 +42,18 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
                     extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
                     extensions.AddService<SoftDeleteDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
                 },
-methodName,
-            filePath,
-            lineNumber
+                methodName,
+                filePath,
+                lineNumber
             );
 
-            builder.SetDeltaUpdater<LocalEntityDeltaUpdater<TIdentifier, TEntity>, LocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
+            builder.SetDeltaUpdater<LocalEntityDeltaUpdater<TIdentifier, TEntity>, LocalDeltaUpdateEntityUseCase<TIdentifier, TEntity>>(
+                null,
+                methodName,
+                filePath,
+                lineNumber
+            );
+
             builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
             builder.SetRemover<SoftTrackedRemover<TIdentifier, TEntity>>(methodName, filePath, lineNumber);
 
@@ -59,18 +64,18 @@ methodName,
     public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> ConfigureClean(
         ServiceLifetime defaultServiceLifetime,
         Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(ConfigureClean);   
+        methodName ??= nameof(ConfigureClean);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
 
         var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>(
+            module,
             feature,
             defaultServiceLifetime,
             false

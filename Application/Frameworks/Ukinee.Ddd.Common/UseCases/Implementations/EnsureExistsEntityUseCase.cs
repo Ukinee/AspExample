@@ -6,8 +6,8 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.UseCases;
 
-public class GetOrCreateEntityUseCase<TIdentifier, TEntity, TPayload>(IEntityEnsureExistsCreator<TIdentifier, TEntity, TPayload> entityEnsureExistsCreator)
-    : IGetOrCreateEntityUseCase<TIdentifier, TEntity, TPayload>
+public class EnsureExistsEntityUseCase<TIdentifier, TEntity, TPayload>(IEntityEnsureExistsCreator<TIdentifier, TEntity, TPayload> entityEnsureExistsCreator)
+    : IEnsureExistsEntityUseCase<TIdentifier, TEntity, TPayload>
 where TIdentifier : struct
 where TEntity : IEntity<TIdentifier>
 {
@@ -31,10 +31,10 @@ where TEntity : IEntity<TIdentifier>
     }
 }
 
-public class TransactionGetOrCreateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TPayload>(
-    IGetOrCreateEntityUseCase<TIdentifier, TEntity, TPayload> inner,
+public class TransactionEnsureExistsEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TPayload>(
+    IEnsureExistsEntityUseCase<TIdentifier, TEntity, TPayload> inner,
     IUnitOfWorkFactory unitOfWorkFactory
-) : IGetOrCreateEntityUseCase<TIdentifier, TEntity, TPayload>
+) : IEnsureExistsEntityUseCase<TIdentifier, TEntity, TPayload>
 where TIdentifier : struct
 where TEntity : IEntity<TIdentifier>
 {

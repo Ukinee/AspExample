@@ -4,7 +4,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.UseCases.Contracts;
 
-public interface IGetOrCreateEntityUseCase<TIdentifier, TEntity, TPayload>
+public interface IEnsureExistsEntityUseCase<TIdentifier, TEntity, TPayload>
 where TEntity : IEntity<TIdentifier>
 where TIdentifier : struct
 {

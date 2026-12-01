@@ -23,7 +23,7 @@ public class SignalRNotificationServerConstants
     }
 }
 
-public class SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> :
+public class SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> :
     IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>,
     ISinkRegisterer<THub, TTag, TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
@@ -31,9 +31,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where THub : HubBase
 {
     public ServiceLifetime ServiceLifetime { get; }
-    public SignalRServerDefinition<THub> FeatureAggregate { get; }
+    public SignalRNotificationServerDefinition<THub> FeatureAggregate { get; }
 
-    public SignalRServerFeatureBuilder(SignalRServerDefinition<THub> featureAggregate, ServiceLifetime serviceLifetime)
+    public SignalRNotificationServerFeatureBuilder(SignalRNotificationServerDefinition<THub> featureAggregate, ServiceLifetime serviceLifetime)
     {
         ServiceLifetime = serviceLifetime;
         FeatureAggregate = featureAggregate;
@@ -56,7 +56,7 @@ where THub : HubBase
         return this;
     }
 
-    SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> ISinkRegisterer<THub, TTag, TIdentifier, TEntity>.SetSignalRSink<TImplementation>(
+    SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> ISinkRegisterer<THub, TTag, TIdentifier, TEntity>.SetSignalRSink<TImplementation>(
         string? methodName,
         string filePath,
         int lineNumber
@@ -72,7 +72,7 @@ where THub : HubBase
         return this;
     }
 
-    internal SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddHandler<TImplementation>(
+    internal SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddHandler<TImplementation>(
         string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -98,7 +98,7 @@ where THub : HubBase
         return this;
     }
 
-    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddSubscriptionRequest<TRequest, TValidator, TRouteHandler>(
+    public SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddSubscriptionRequest<TRequest, TValidator, TRouteHandler>(
         string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -140,7 +140,7 @@ where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where THub : HubBase
 {
-    public SignalRServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> SetSignalRSink<TImplementation>(
+    public SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> SetSignalRSink<TImplementation>(
         string? methodName = null, 
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0

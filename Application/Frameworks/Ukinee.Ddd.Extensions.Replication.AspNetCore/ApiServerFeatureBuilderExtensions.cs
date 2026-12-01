@@ -29,18 +29,20 @@ public static class ApiServerFeatureBuilderExtensions
         {
             methodName ??= nameof(AddVersionedSync);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            var pattern = RelationalPathUtils.Sync<TEntity>(SyncCursor.Template);
 
             var feature = builder.Feature;
 
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 ReplicationConstants.ReplicationFeature<TEntity>(),
                 EndpointType.Custom,
+                pattern,
                 declarationPlace,
                 group =>
                 {
                     var endpoint = group
                         .MapGet(
-                            RelationalPathUtils.Sync<TEntity>(SyncCursor.Template),
+                            pattern,
                             async (
                                 [FromRoute] long fromVersion,
                                 [FromServices] ISyncDataReader<TIdentifier, TEntity> reader,

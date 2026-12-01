@@ -54,6 +54,7 @@ where TEntity : class, IEntity<TIdentifier>
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
 
         var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(
+            module,
             feature,
             defaultServiceLifetime,
             true

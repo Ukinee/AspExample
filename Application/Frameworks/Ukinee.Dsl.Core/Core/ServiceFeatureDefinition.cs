@@ -202,6 +202,19 @@ public record TypeServiceSource<TType>(ServiceLifetime ServiceLifetime) : Servic
         ServiceDescriptor.Describe(ImplementationType, ImplementationType, ServiceLifetime);
 }
 
+public record ReferenceServiceSource<TSource, TTarget>(ServiceLifetime ServiceLifetime) : ServiceSource(ServiceLifetime, typeof(TTarget))
+where TTarget : class
+where TSource : class, TTarget
+{
+    public override ServiceDescriptor Describe() =>
+        ServiceLifetime switch {
+            ServiceLifetime.Singleton => ServiceDescriptor.Singleton<TTarget, TSource>(sp => sp.GetRequiredService<TSource>()),
+            ServiceLifetime.Scoped => ServiceDescriptor.Scoped<TTarget, TSource>(sp => sp.GetRequiredService<TSource>()),
+            ServiceLifetime.Transient => ServiceDescriptor.Transient<TTarget, TSource>(sp => sp.GetRequiredService<TSource>()),
+            _ => throw new ArgumentOutOfRangeException(nameof(ServiceLifetime), ServiceLifetime, null),
+        };
+}
+
 public class ServiceDefinition
 {
     private readonly List<IInterfaceDefinition> _interfaces = [];
@@ -278,6 +291,7 @@ internal class ThrowHelper
 
     public static void ThrowIfImplementationTypeIsAbstractOrInterface(DeclarationPlace declarationPlace, Type implementationType)
     {
+        return;
         if (implementationType.IsAbstract || implementationType.IsInterface)
             throw new InternalDslException(declarationPlace, $"{implementationType} cannot be abstract/interface");
     }

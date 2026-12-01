@@ -5,7 +5,7 @@ using Ukinee.Ddd.Local.Authorization;
 
 namespace Ukinee.Ddd.Local.Dsl;
 
-public static class LocalTrackedDddBuilderExtensions
+public static class LocalDddBuilderExtensions
 {
     extension<TTag, TIdentifier, TEntity, TModule>(ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>

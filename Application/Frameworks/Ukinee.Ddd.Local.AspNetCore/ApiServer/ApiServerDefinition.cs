@@ -16,8 +16,6 @@ public interface IApiServerDefinition
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
 }
 
-
-
 public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<DslNode>, IApiServerDefinition
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
@@ -88,7 +86,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         }
 
         var duplicateEndpoints = Endpoints
-            .ToLookup(e => (e.Key, e.DeclarationPlace.Method))
+            .ToLookup(e => (e.Key, e.Pattern))
             .Where(g => g.Count() > 1)
             .SelectMany(g => g)
             .ToList();
@@ -117,8 +115,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         var dddFeatures = dddDefinition.Children.ToDictionary(c => c.Key);
 
-        var endpointsWithMissingDddFeatures = Endpoints.Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key));
+        var endpointsWithMissingDddFeatures = Endpoints.Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key)).ToList();
 
-        throw new NotImplementedException();
+        if (endpointsWithMissingDddFeatures.Count > 0)
+        {
+            sink.Report(new EndpointsWithMissingDddFeatures<TTag, TIdentifier, TEntity>(dddDefinition, this, endpointsWithMissingDddFeatures));
+        }
     }
 }

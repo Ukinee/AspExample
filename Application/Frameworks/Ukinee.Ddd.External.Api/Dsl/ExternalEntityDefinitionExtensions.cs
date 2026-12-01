@@ -71,7 +71,7 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
-        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(feature, serviceLifeTime);
+        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(module, feature, serviceLifeTime);
 
         action.Invoke(builder);
 
