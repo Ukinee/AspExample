@@ -24,12 +24,6 @@ where TContext : TaggedDbContext<TTag, TContext>
                 }
             }
         );
-
-        // services
-        //     .AddScoped<TaggedDbContext<TTag>>(sp => sp.GetRequiredService<TContext>())
-        //     .AddSingleton<IDbContextFactory<TaggedDbContext<TTag>>>(sp =>
-        //         new TaggedDbContextFactoryWrapper<TContext>(sp.GetRequiredService<IDbContextFactory<TContext>>())
-        //     );
     }
 
     public DatabaseDatasourceDefinition<TTag, TContext> Configure(Action<IServiceProvider, DbContextOptionsBuilder> configuration)

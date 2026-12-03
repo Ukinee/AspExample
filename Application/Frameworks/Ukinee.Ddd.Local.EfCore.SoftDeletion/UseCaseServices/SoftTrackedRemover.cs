@@ -15,7 +15,7 @@ public sealed class SoftTrackedRemover<TIdentifier, TEntity>(
     IPublisher publisher,
     TimeProvider timeProvider
 ) : ILocalEntityRemover<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 {
     public Task RemoveAsync(UserContext userContext, IReadOnlyCollection<TEntity> entities, CancellationToken cancellationToken)

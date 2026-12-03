@@ -10,9 +10,12 @@
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning\Ukinee.Ddd.Extensions.Versioning.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.External.Api.Domain\Ukinee.Ddd.External.Api.Domain.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.External\Ukinee.Ddd.External.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Implementations\" />
     </ItemGroup>
 
 </Project>

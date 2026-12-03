@@ -4,7 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Extensions.Replication.SignalR.Dsl;
+using Ukinee.Ddd.Extensions.Replication.Dsl;
+using Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.Dsl;
+using Ukinee.Ddd.Extensions.Versioning.Local.AspNetCore;
 using Ukinee.Ddd.Extensions.Versioning.SignalR;
 using Ukinee.Ddd.External.Api.Dsl;
 using Ukinee.Ddd.Local.AspNetCore;
@@ -68,6 +70,7 @@ public static class SetupAuthServerServices
             serviceCollection
                 .RegisterModule<ServerTag>()
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
+                        .RegisterTransportToStoreReplication()
                         .InMemoryStoreContext(contextConfigurator => contextConfigurator
                             .Ddd.Register(dddConfigurator => dddConfigurator
                                     .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)
@@ -80,6 +83,8 @@ public static class SetupAuthServerServices
                                 apiServerConfigurator => apiServerConfigurator
                                     .SetPolicyAuth(announcementPolicy)
                                     .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
+                                    .AddReplicationSource()
+                                    .AddSynchronizationSource()
                             )
                             .SignalRNotificationServer.Register<THub>(signalRConfigurator => signalRConfigurator
                                 .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
@@ -87,17 +92,16 @@ public static class SetupAuthServerServices
                                 .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
                             )
                         )
-                    // .ApiTransportContext(contextConfigurator => contextConfigurator
-                    //     .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
-                    //         .WithMapper<AnnouncementMapService>()
-                    //         .AddCreateFeature<CreateAnnouncementRequest>()
-                    //         .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
-                    //     )
-                    //     .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                    //         .RegisterVersionedReplicationSource()
-                    //     )
-                    // )
-                    // .RegisterReplication()
+                        .ApiTransportContext(contextConfigurator => contextConfigurator
+                            .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
+                                .WithMapper<AnnouncementMapService>()
+                                .AddCreateFeature<CreateAnnouncementRequest>()
+                                .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                            )
+                            .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
+                                .RegisterVersionedReplicationSource()
+                            )
+                        )
                     // .MarkAsSourceOfTruth<Remote>()
                     // .MarkReadSourceOfTruth<Remote>()
                     // .RegisterOfflineOutbox(offlineOutboxBuilder => offlineOutboxBuilder
@@ -147,61 +151,6 @@ public static class SetupAuthServerServices
                     )
                 )
                 .Build(policy);
-
-            // serviceCollection
-            //     .RegisterModule<ServerTag>()
-            //     .InMemoryContext.AddContext<AnnouncementIdentifier, Announcement>(contextConfigurator => contextConfigurator
-            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-            //             .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)
-            //             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-            //             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
-            //         )
-            //         .ApiServer.Register<AnnouncementResponse>(
-            //             config.ApiBaseRoute,
-            //             apiServerConfigurator => apiServerConfigurator
-            //                 .WrapInPolicyAuth(announcementPolicy)
-            //                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
-            //         )
-            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-            //             .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
-            //             .AddSubscriptionRequest<AnnouncementSignalRRequest, AnnouncementSignalRAccessValidator, AnnouncementSignalRRequestRouteResolver>()
-            //         )
-            //     )
-            //     .InMemoryContext.AddContext<BorderIdentifier, Border>(contextConfigurator => contextConfigurator
-            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-            //             .SetAccessProvidersAndTaggerFromPolicy(borderPolicy)
-            //             .AddCreateFeature<CreateBorderRequest, CreateBorderRequestValidator, BorderFactory>()
-            //             .AddUpdateFeature<UpdateBorderRequest, UpdateBorderRequestValidator, BorderFactory>()
-            //         )
-            //         .ApiServer.Register<BorderResponse>(
-            //             config.ApiBaseRoute,
-            //             apiServerConfigurator => apiServerConfigurator
-            //                 .WrapInPolicyAuth(borderPolicy)
-            //                 .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
-            //         )
-            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-            //             .SetGroupResolver<BorderSignalRRequestRouteResolver>()
-            //             .AddSubscriptionRequest<BorderSignalRRequest, BorderSignalRAccessValidator, BorderSignalRRequestRouteResolver>()
-            //         )
-            //     )
-            //     .InMemoryContext.AddContext<CookieIdentifier, Cookie>(contextConfigurator => contextConfigurator
-            //         .Ddd.RegisterAsInMemoryState(dddConfigurator => dddConfigurator
-            //             .SetAccessProvidersAndTaggerFromPolicy(cookiePolicy)
-            //             .AddCreateFeature<CreateCookieRequest, CreateCookieRequestValidator, CookieFactory>()
-            //             .AddUpdateFeature<UpdateCookieRequest, UpdateCookieRequestValidator, CookieFactory>()
-            //         )
-            //         .ApiServer.Register<CookieResponse>(
-            //             config.ApiBaseRoute,
-            //             apiServerConfigurator => apiServerConfigurator
-            //                 .WrapInPolicyAuth(cookiePolicy)
-            //                 .RegisterCrud<CreateCookieRequest, UpdateCookieRequest>()
-            //         )
-            //         .SignalRServer.Register<THub>(signalRConfigurator => signalRConfigurator
-            //             .SetGroupResolver<CookieSignalRRequestRouteResolver>()
-            //             .AddSubscriptionRequest<CookieSignalRRequest, CookieSignalRAccessValidator, CookieSignalRRequestRouteResolver>()
-            //         )
-            //     )
-            //     .Build(policy);
 
             return serviceCollection;
         }

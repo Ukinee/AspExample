@@ -9,7 +9,7 @@ using Ukinee.Ddd.Local.Contracts;
 namespace Ukinee.Ddd.Local.InMemory.Repositories;
 
 public class InMemoryRepository<TIdentifier, TEntity> : IEditableLocalRepository<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : IEntity<TIdentifier>
 {
     private readonly ReaderWriterLockSlim _lock = new ReaderWriterLockSlim();
@@ -112,6 +112,8 @@ where TEntity : IEntity<TIdentifier>
             _lock.ExitWriteLock();
         }
     }
+
+
 
     public async Task<UpdateResult<TEntity>> UpdateByIdAsync(
         TIdentifier identifier,

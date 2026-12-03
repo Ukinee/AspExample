@@ -35,12 +35,14 @@ where TEntity : class, IEntity<TIdentifier>
             return;
         }
 
-        foreach (var endpointDefinition in definition.Endpoints.Where(d => d.EndpointType == EndpointType.Custom))
+        foreach (var endpointDefinition in definition.Endpoints.Where(d =>
+                     d.EndpointType is not (EndpointType.Create or EndpointType.Delete or EndpointType.Update or EndpointType.Read)
+                 ))
         {
             var diagnostic = new GeneralDiagnostic(
                 DiagnosticSeverity.Information,
                 this,
-                $"'{endpointDefinition.Key}' has {EndpointType.Custom} {nameof(ApiServerEndpointDefinition<,,>.EndpointType)}. This is fine, but make sure to configure AspNet auth yourself."
+                $"'{endpointDefinition.Key}' has {endpointDefinition.EndpointType} {nameof(ApiServerEndpointDefinition<,,>.EndpointType)} and auth cannot be configured because of it. This is fine, but make sure to configure AspNet auth yourself."
             );
 
             sink.Report(diagnostic);
@@ -53,7 +55,7 @@ where TEntity : class, IEntity<TIdentifier>
 
     public void ConfigureEndpoint(ILogger logger, ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> endpointDefinition)
     {
-        if (endpointDefinition.EndpointType == EndpointType.Custom)
+        if (endpointDefinition.EndpointType == EndpointType.CustomRequireDddFeature)
             return;
 
         endpointDefinition.Configurations.Add(Configure);

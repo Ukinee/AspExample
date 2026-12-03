@@ -1,0 +1,120 @@
+﻿using System.Runtime.CompilerServices;
+using MapsterMapper;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Mvc;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Domain;
+using Ukinee.Ddd.Extensions.Versioning.Dsl;
+using Ukinee.Ddd.External.Api.Domain;
+using Ukinee.Ddd.External.Api.Utils;
+using Ukinee.Ddd.Local.AspNetCore;
+using Ukinee.Users.Domain.Contracts;
+
+namespace Ukinee.Ddd.Extensions.Versioning.Local.AspNetCore;
+
+public static class ApiServerFeatureBuilderExtensions
+{
+    extension<TTag, TIdentifier, TEntity, TResponse>(ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> builder)
+    where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+    where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+    {
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSynchronizationSource(
+            int batchSize = 200,
+            Action<RouteHandlerBuilder>? routeBuilder = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
+        )
+        {
+            methodName ??= nameof(AddReplicationSource);
+            var pattern = RelationalPathUtils.Sync<TEntity>(SyncCursor.Template);
+
+            return builder.AddSync<TTag, TIdentifier, TEntity, TResponse, SimpleTombstone<TIdentifier, TEntity>>(
+                pattern,
+                batchSize,
+                routeBuilder,
+                filePath,
+                lineNumber,
+                methodName
+            );
+        }
+
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddReplicationSource(
+            int batchSize = 200,
+            Action<RouteHandlerBuilder>? routeBuilder = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
+        )
+        {
+            methodName ??= nameof(AddReplicationSource);
+            var pattern = RelationalPathUtils.TombstoneSync<TEntity>(SyncCursor.Template);
+
+            return builder.AddSync<TTag, TIdentifier, TEntity, TResponse, Tombstone<TIdentifier, TEntity>>(
+                pattern,
+                batchSize,
+                routeBuilder,
+                filePath,
+                lineNumber,
+                methodName
+            );
+        }
+
+        private ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSync<TTombstone>(
+            string pattern,
+            int batchSize,
+            Action<RouteHandlerBuilder>? routeBuilder,
+            string filePath,
+            int lineNumber,
+            string methodName
+        )
+        where TTombstone : ITombstone<TIdentifier, TEntity>
+        {
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+            var feature = builder.Feature;
+
+            var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+                VersioningConstants.VersioningFeature<TEntity, TTombstone>(),
+                EndpointType.CustomRequireDddFeature,
+                pattern,
+                declarationPlace,
+                group =>
+                {
+                    var endpoint = group
+                        .MapGet(
+                            pattern,
+                            async (
+                                [FromRoute] long fromVersion,
+                                [FromServices] ISyncDataReader<TIdentifier, TEntity, TTombstone> reader,
+                                [FromServices] IMapper mapper,
+                                [FromServices] IUserContextProvider userContextProvider,
+                                CancellationToken ct
+                            ) =>
+                            {
+                                var userContext = userContextProvider.GetActiveUserContext();
+
+                                throw new NotImplementedException();
+
+                                var result = await reader.ReadPage(userContext);
+
+                                // return (IResult)TypedResults.Ok(response);
+                            }
+                        )
+                        .WithName($"Sync{typeof(TEntity).Name}");
+
+                    return endpoint;
+                }
+            );
+
+            if (routeBuilder != null)
+                endpointDefinition.Configurations.Add(routeBuilder);
+
+            feature.Add(endpointDefinition);
+
+            return builder;
+        }
+    }
+}

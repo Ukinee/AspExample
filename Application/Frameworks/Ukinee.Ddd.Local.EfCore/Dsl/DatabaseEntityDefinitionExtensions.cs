@@ -18,8 +18,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Register(
-        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+        ServiceLifetime defaultServiceLifetime,
+        Action<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>>
+            dddConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -28,7 +29,7 @@ where TEntity : class, IEntity<TIdentifier>
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        return ConfigureClean(ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+        return ConfigureClean(defaultServiceLifetime, Configure, methodName, filePath, lineNumber);
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
         {

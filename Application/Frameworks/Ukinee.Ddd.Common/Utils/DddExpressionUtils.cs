@@ -44,7 +44,7 @@ public static class DddExpressionUtils
         throw new InvalidOperationException("Expression must be either id => id (for Guid), either struct property (id => id.UserGuid).");
     }
 
-    public static Expression<Func<TEntity, bool>> CombineAnd<TEntity>(IReadOnlyCollection<Expression<Func<TEntity, bool>>?> collection)
+    public static Expression<Func<TEntity, bool>> CombineAnd<TEntity>(params IReadOnlyCollection<Expression<Func<TEntity, bool>>?> collection)
     {
         if (collection.Count == 0)
         {

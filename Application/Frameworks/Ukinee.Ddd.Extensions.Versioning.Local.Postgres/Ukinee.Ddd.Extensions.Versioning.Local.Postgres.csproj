@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning.Local.EfCore\Ukinee.Ddd.Extensions.Versioning.Local.EfCore.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Local.EfCore\Ukinee.Ddd.Local.EfCore.csproj" />
+    </ItemGroup>
+
+</Project>

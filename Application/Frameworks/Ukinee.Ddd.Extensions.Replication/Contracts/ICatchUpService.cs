@@ -24,7 +24,7 @@ where TIdentifier : struct
     {
         using var scope = serviceProvider.CreateScope();
 
-        var syncTarget = scope.ServiceProvider.GetRequiredService<IEntitySyncTarget<TIdentifier, TEntity>>();
+        var syncTarget = scope.ServiceProvider.GetRequiredService<ISyncTarget<TIdentifier, TEntity>>();
         var resyncService = scope.ServiceProvider.GetRequiredService<IEntityResyncService<TIdentifier, TEntity>>();
 
         var cursor = await syncTarget.GetLastKnownCursor(cancellationToken);

@@ -176,7 +176,9 @@
     &lt;TestId&gt;NUnit3x::E8D37E5C-3173-18F7-570A-4E933510F1A8::net10.0::Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.CrudOperations.ClientCreateOperationsTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
-	<s:Boolean x:Key="/Default/UnloadedProject/UnloadedProjects/=4d45cd56_002D5ea1_002D0a86_002Da53f_002D5066387c10d7_0023Ukinee_002EDdd_002EExtensions_002EVersioning_002EInMemory/@EntryIndexedValue">True</s:Boolean>
+	
+	
+	
 	
 	
 	

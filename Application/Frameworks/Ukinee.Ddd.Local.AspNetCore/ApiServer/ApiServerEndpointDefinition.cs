@@ -12,7 +12,8 @@ public enum EndpointType
     Create,
     Update,
     Delete,
-    Custom,
+    CustomRequireDddFeature,
+    CustomIgnoreDddFeature,
 }
 
 public class ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> : EmptyDslNode

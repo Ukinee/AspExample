@@ -7,7 +7,7 @@ namespace Ukinee.Ddd.Local.Contracts;
 
 public interface ILocalRepository<in TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public Task<TEntity?> FindByIdAsync(TIdentifier identifier, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken);
     public Task<TEntity?> FindAsync(Specification<TEntity> specification, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken);
@@ -17,7 +17,7 @@ where TIdentifier : notnull
 
 public interface IEditableLocalRepository<TIdentifier, TEntity> : ILocalRepository<TIdentifier, TEntity>
 where TEntity : IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public Task AddRange(
         IReadOnlyCollection<TEntity> entities,

@@ -1,5 +1,4 @@
 ﻿using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.External.Api.Domain.ValueObjects;
 
 namespace Ukinee.Ddd.External.Api.Utils;
 
@@ -10,7 +9,7 @@ public static class EndpointsNames
     {
         return $"Update{typeof(TEntity).Name}Using{typeof(TPayload).Name}";
     }
-    
+
     public static string UpdateMany<TEntity, TPayload>()
     where TEntity : IEntity
     {
@@ -36,12 +35,6 @@ public static class RelationalPathUtils
     where TEntity : IEntity
     {
         return $"{typeof(TEntity).Name}";
-    }
-    
-    public static string Sync<TEntity>(string template)
-    where TEntity : IEntity
-    {
-        return $"{typeof(TEntity).Name}/sync/{template}";
     }
 
     public static string Create<TEntity, TPayload>()
@@ -96,5 +89,17 @@ public static class RelationalPathUtils
     where TEntity : IEntity
     {
         return $"{typeof(TEntity).Name}/effectMany/{typeof(TPayload).Name}";
+    }
+
+    public static string TombstoneSync<TEntity>(string template)
+    where TEntity : class, IEntity
+    {
+        return $"{typeof(TEntity).Name}/tombstoneSync/{template}";
+    }
+
+    public static string Sync<TEntity>(string template)
+    where TEntity : IEntity
+    {
+        return $"{typeof(TEntity).Name}/sync/{template}";
     }
 }

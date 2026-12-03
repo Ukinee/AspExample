@@ -14,7 +14,7 @@ public class LocalReader<TIdentifier, TEntity>(
     ILocalRepository<TIdentifier, TEntity> repository,
     IEntityReadAccessExpressionProvider<TIdentifier, TEntity> accessValidator
 ) : ILocalReader<TIdentifier, TEntity>
-where TIdentifier : struct
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task<TEntity?> FindByIdAsync(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken)

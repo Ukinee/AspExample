@@ -14,7 +14,7 @@ public class LocalEntityDeltaUpdater<TIdentifier, TEntity>(
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : ILocalEntityDeltaUpdater<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task<TEntity> Update(
@@ -49,7 +49,7 @@ public class LocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>(
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task<TEntity> UpdateAsync(

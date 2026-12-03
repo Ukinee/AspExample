@@ -5,6 +5,8 @@ using Ukinee.Ddd.Common.Entities;
 // ReSharper disable once CheckNamespace
 namespace Ukinee.Ddd.DependencyInjection.Core
 {
+    public interface IDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>;
+    
     public class LocalStorageEntityModule<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace)
         : DslNode<DslNode>(declarationPlace), IStorageNode
     where TEntity : class, IEntity<TIdentifier>
@@ -30,12 +32,12 @@ namespace Ukinee.Ddd.DependencyInjection.Core
     where TIdentifier : struct, IEquatable<TIdentifier>;
 
     public class HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace)
-        : LocalStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace)
+        : LocalStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace), IDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>;
 
     public class SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace)
-        : LocalStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace)
+        : LocalStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace), IDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>;
 }

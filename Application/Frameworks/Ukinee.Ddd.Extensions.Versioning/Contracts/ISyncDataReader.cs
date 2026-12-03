@@ -4,11 +4,12 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Contracts;
 
-public interface ISyncDataReader<TIdentifier, TEntity>
+public interface ISyncDataReader<TIdentifier, TEntity, TTombstone>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
 where TIdentifier : notnull
+where TTombstone : ITombstone<TIdentifier, TEntity>
 {
-    public Task<SyncResponse<TIdentifier, TEntity>> ReadPage(
+    public Task<SyncResponse<TTombstone, TEntity>> ReadPage(
         UserContext userContext,
         SyncCursor cursor,
         int maxEntries,

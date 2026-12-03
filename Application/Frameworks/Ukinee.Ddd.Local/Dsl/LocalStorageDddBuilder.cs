@@ -106,6 +106,33 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 
         return this;
     }
+    
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetReadonlyRepository<TRepository>(
+        ServiceLifetime? lifetime = null,
+        Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TRepository : class, ILocalRepository<TIdentifier, TEntity>
+    {
+        methodName ??= nameof(SetReadonlyRepository);
+        var key = DddConstants.Repository;
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+
+        lifetime ??= ServiceLifetime;
+
+        definition.AddService<
+            TRepository,
+            ILocalRepository<TIdentifier, TEntity>
+        >(declarationPlace, lifetime.Value);
+
+        extensions?.Invoke(definition);
+
+        return this;
+    }
 
     public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddCreateFeature<TCreatePayload, TValidator, TFactory>(
         string? methodName = null,

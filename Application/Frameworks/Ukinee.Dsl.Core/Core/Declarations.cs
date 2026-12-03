@@ -1,9 +1,16 @@
-﻿using System.Runtime.CompilerServices;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
-public record DeclarationPlace(string Method, string FilePath, int LineNumber);
+public record DeclarationPlace(string Method, string FilePath, int LineNumber)
+{
+    public override string ToString()
+    {
+        var fileName = Path.GetFileName(FilePath);
+
+        return $"{{{fileName}:{LineNumber}:{Method}}}";
+    }
+}
 
 public interface IDeclaredService
 {

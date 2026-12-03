@@ -10,7 +10,7 @@ public class VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>(
     IHubContext<THub> hub,
     IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
 ) : SignalRSinkBase<TIdentifier, TEntity, THub, UpdatedVersionedEntry<TIdentifier>>(hub, entityRouteResolver)
-where TEntity : IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where THub : Hub
 {
     protected override UpdatedVersionedEntry<TIdentifier> ToViewModel(TEntity entity) =>

@@ -115,7 +115,10 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         var dddFeatures = dddDefinition.Children.ToDictionary(c => c.Key);
 
-        var endpointsWithMissingDddFeatures = Endpoints.Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key)).ToList();
+        var endpointsWithMissingDddFeatures = Endpoints
+            .Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key))
+            .Where(endpoint => endpoint.EndpointType != EndpointType.CustomIgnoreDddFeature)
+            .ToList();
 
         if (endpointsWithMissingDddFeatures.Count > 0)
         {

@@ -14,7 +14,7 @@ public class TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePaylo
     IEntityCreator<TEntity, TCreatePayload> creator
 ) : ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
     {
@@ -53,7 +53,7 @@ public abstract class TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayl
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : ILocalEntityCreator<TEntity, TCreatePayload>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task<TEntity> CreateAsync(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)
@@ -94,7 +94,7 @@ public class FactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePayload>(
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     protected override ValueTask<TEntity> CreateInternal(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)
@@ -110,7 +110,7 @@ public class AsyncFactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePaylo
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     protected override ValueTask<TEntity> CreateInternal(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)

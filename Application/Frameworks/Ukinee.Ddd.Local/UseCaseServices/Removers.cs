@@ -13,7 +13,7 @@ public class HardLocalRemover<TIdentifier, TEntity>(
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
 ) : ILocalEntityRemover<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public Task RemoveAsync(UserContext userContext, IReadOnlyCollection<TEntity> entities, CancellationToken cancellationToken)
