@@ -12,7 +12,7 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> DuplicateEndpoints { get; } = duplicateEndpoints;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public IDslNode Node => definition;
+    public object Source => definition;
 
     public string Format(IndentationHelper helper)
     {

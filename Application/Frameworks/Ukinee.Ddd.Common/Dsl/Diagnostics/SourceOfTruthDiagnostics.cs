@@ -1,14 +1,14 @@
 ﻿using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Ddd.Common.Dsl.Implementations;
 using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Common.Dsl.Diagnostics;
 
-public class MultipleSourcesOfTruthAreNotSupported<T>(T node, List<IDddSourceOfTruth> sourcesOfTruth) : IDiagnostic
-where T : IDslNode, ISourceOfTruthRegistererNode
+public class MultipleSourcesOfTruthAreNotSupported<T>(T source, List<IEntityModuleNode> modules) : IDiagnostic
+where T : IValidatorNode
 {
+    public List<IEntityModuleNode> Modules { get; } = modules;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public IDslNode Node => node;
+    public object Source => source;
 
     public string Format(IndentationHelper helper)
     {
@@ -16,11 +16,11 @@ where T : IDslNode, ISourceOfTruthRegistererNode
     }
 }
 
-public class NoSourceOfTruthRegistered<T>(T node) : IDiagnostic
-where T : IDslNode, ISourceOfTruthRegistererNode
+public class NoSourceOfTruthRegistered<T>(T source) : IDiagnostic
+where T : IValidatorNode
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
-    public IDslNode Node => node;
+    public object Source => source;
 
     public string Format(IndentationHelper helper)
     {

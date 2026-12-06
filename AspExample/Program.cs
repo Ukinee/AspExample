@@ -120,8 +120,8 @@ public static class Program
 
         builder
             .Services
-            // .SetupServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            .RegisterExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
             ;
     }
 }

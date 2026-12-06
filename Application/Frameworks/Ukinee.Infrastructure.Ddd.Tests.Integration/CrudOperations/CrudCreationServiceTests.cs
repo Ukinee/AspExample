@@ -131,7 +131,7 @@ public class CrudCreationServiceTests : TestBase
 
     private void Seed<TIdentifier, TEntity>(params TEntity[] entities)
     where TEntity : IEntity<TIdentifier>
-    where TIdentifier : notnull
+    where TIdentifier : struct, IEquatable<TIdentifier>
     {
         var repository = GetService<IEditableLocalRepository<TIdentifier, TEntity>>();
         repository.AddRange(entities, CancellationToken);

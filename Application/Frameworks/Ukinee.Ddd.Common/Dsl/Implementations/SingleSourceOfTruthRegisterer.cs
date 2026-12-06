@@ -5,24 +5,27 @@ using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 
-public class SingleSourceOfTruthRegisterer(DeclarationPlace declarationPlace) : EmptyDslNode(declarationPlace), ISourceOfTruthRegistererNode, IOverridableNode
+public class SingleSourceOfTruthRegisterer(
+    IEntityDefinitionNode definitionNode,
+    DeclarationPlace declarationPlace
+) : IExtensionNode, ISourceOfTruthRegistererNode, IValidatorNode, IOverridableNode
 {
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+
+    public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
-        var sourceOfTruth = Parent!.Nodes.OfType<IDddSourceOfTruth>().Single();
+        var sourceOfTruth = definitionNode.Modules.Single();
 
         sourceOfTruth.EditAggregate.Register(serviceCollection, policy);
         sourceOfTruth.ReadAggregate.Register(serviceCollection, policy);
     }
 
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+    public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        var sourcesOfTruth = Parent!.Nodes.OfType<IDddSourceOfTruth>().ToList();
-
-        switch (sourcesOfTruth.Count)
+        switch (definitionNode.Modules.Count)
         {
             case 0: sink.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
-            case > 1: sink.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, sourcesOfTruth)); break;
+            case > 1: sink.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
         }
     }
 }

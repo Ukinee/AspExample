@@ -19,4 +19,8 @@
       <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Domain\" />
+    </ItemGroup>
+
 </Project>

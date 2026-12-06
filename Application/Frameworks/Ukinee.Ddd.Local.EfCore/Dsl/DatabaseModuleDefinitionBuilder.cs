@@ -28,11 +28,11 @@ public static class DatabaseModuleBuilderExtensions
                     $"Cannot add {nameof(HardDeletionDatabaseStorageContext)} to {typeof(TEntity).Name} because it's implementing {nameof(IEntityWithSoftDelete<>)}. Use {nameof(SoftDeletionDatabaseStorageContext)} instead."
                 );
 
-            var definition = new HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
+            var definition = new HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace, entityDefinition);
+            entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);
 
-            entityDefinition.Add(definition);
 
             return entityDefinition;
         }
@@ -52,11 +52,11 @@ public static class DatabaseModuleBuilderExtensions
             methodName ??= nameof(SoftDeletionDatabaseStorageContext);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-            var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace);
+            var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace, entityDefinition);
+            entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);
 
-            entityDefinition.Add(definition);
 
             return entityDefinition;
         }

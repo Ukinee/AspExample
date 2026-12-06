@@ -13,23 +13,24 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Extensions.Replication.External.Api;
 
-public class HttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
+public abstract class HttpEntitySynchronizerBase<TTag, TIdentifier, TEntity, TTombstone, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
-) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IEntityResyncService<TIdentifier, TEntity>
+) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IEntityResyncService<TIdentifier, TEntity, TTombstone>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 where TIdentifier : struct, IRouteParams
 where TResponse : class
+where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public async Task CatchUp<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
-    where TTarget : ISyncTarget<TIdentifier, TEntity>
+    where TTarget : ISyncTarget<TIdentifier, TEntity, TTombstone>
     {
         await CatchUpInternal(userContext, target, cancellationToken);
     }
 
     public async Task ClearAndResync<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
-    where TTarget : ISyncTarget<TIdentifier, TEntity>
+    where TTarget : ISyncTarget<TIdentifier, TEntity, TTombstone>
     {
         await target.Clear(cancellationToken);
 
@@ -46,9 +47,9 @@ where TResponse : class
         TTarget target,
         CancellationToken cancellationToken
     )
-    where TTarget : ISyncTarget<TIdentifier, TEntity>
+    where TTarget : ISyncTarget<TIdentifier, TEntity, TTombstone>
     {
-        SyncResponse<TIdentifier, TResponse> response;
+        SyncResponse<TTombstone, TResponse> response;
 
         do
         {
@@ -58,11 +59,11 @@ where TResponse : class
 
             using var request = CreateRequest(userContext, HttpMethod.Get, requestUrl);
 
-            response = (await ReadJsonAsync<SyncResponse<TIdentifier, TResponse>>(request, allowNotFound: false, cancellationToken))!;
+            response = (await ReadJsonAsync<SyncResponse<TTombstone, TResponse>>(request, allowNotFound: false, cancellationToken))!;
 
             var entities = await mapService.Map(response.Upsert, cancellationToken);
 
-            var entityResponse = new SyncResponse<TIdentifier, TEntity> {
+            var entityResponse = new SyncResponse<TTombstone, TEntity> {
                 Tombstones = response.Tombstones,
                 Upsert = entities,
                 NextCursor = response.NextCursor,

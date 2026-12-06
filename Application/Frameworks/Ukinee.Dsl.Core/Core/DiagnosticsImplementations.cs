@@ -2,15 +2,15 @@
 
 public class HangingDecoratorDiagnostic : IDiagnostic
 {
-    private readonly ServiceDslNode _serviceFeatureDefinition;
+    private readonly ServiceFeatureDefinition _serviceFeatureDefinition;
 
-    public HangingDecoratorDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> hangingDecorators)
+    public HangingDecoratorDiagnostic(ServiceFeatureDefinition serviceFeatureDefinition, List<DecoratorDefinition> hangingDecorators)
     {
         _serviceFeatureDefinition = serviceFeatureDefinition;
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node => _serviceFeatureDefinition;
+    public object Source => _serviceFeatureDefinition;
 
     public string Format(IndentationHelper helper)
     {
@@ -20,13 +20,13 @@ public class HangingDecoratorDiagnostic : IDiagnostic
 
 public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
 {
-    public DuplicateOrderByDecoratorsDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> duplicatingOrderByDecorators)
+    public DuplicateOrderByDecoratorsDiagnostic(ServiceFeatureDefinition serviceFeatureDefinition, List<DecoratorDefinition> duplicatingOrderByDecorators)
     {
         throw new NotImplementedException();
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
+    public object Source { get; }
 
     public string Format(IndentationHelper helper)
     {
@@ -36,13 +36,13 @@ public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
 
 public class DuplicateDecoratorsDiagnostic : IDiagnostic
 {
-    public DuplicateDecoratorsDiagnostic(ServiceDslNode serviceFeatureDefinition, List<DecoratorDefinition> duplicatingDecorators)
+    public DuplicateDecoratorsDiagnostic(ServiceFeatureDefinition serviceFeatureDefinition, List<DecoratorDefinition> duplicatingDecorators)
     {
         throw new NotImplementedException();
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
+    public object Source { get; }
 
     public string Format(IndentationHelper helper)
     {
@@ -52,13 +52,13 @@ public class DuplicateDecoratorsDiagnostic : IDiagnostic
 
 public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
 {
-    public IgnoredInterfacesRegisteredDiagnostic(ServiceDslNode serviceFeatureDefinition, ServiceDefinition ignoredDefinition)
+    public IgnoredInterfacesRegisteredDiagnostic(ServiceFeatureDefinition serviceFeatureDefinition, ServiceDefinition ignoredDefinition)
     {
         throw new NotImplementedException();
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
+    public object Source { get; }
 
     public string Format(IndentationHelper helper)
     {
@@ -66,16 +66,12 @@ public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
     }
 }
 
-public class DuplicateFeatureKeys<TFeature> : IDiagnostic
-where TFeature : DslNode, IDslFeatureNode<TFeature>
+public class DuplicateFeatureKeys<TFeature>(FeatureAggregate<TFeature> featureAggregate, IEnumerable<TFeature> duplicatingFeatures)
+    : IDiagnostic
+where TFeature : IFeature<TFeature>
 {
-    public DuplicateFeatureKeys(FeatureAggregate<TFeature> featureAggregate, IEnumerable<TFeature> duplicatingFeatures)
-    {
-        throw new NotImplementedException();
-    }
-
+    public object Source { get; } = featureAggregate;
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
 
     public string Format(IndentationHelper helper)
     {
@@ -85,17 +81,17 @@ where TFeature : DslNode, IDslFeatureNode<TFeature>
 
 public class DuplicateServices : IDiagnostic
 {
-    private readonly ServiceDslNode _serviceDslNode;
+    private readonly ServiceFeatureDefinition _serviceDslNode;
     private readonly IReadOnlyList<IGrouping<IInterfaceDefinition, ServiceDefinition>> _duplicatingServices;
 
-    public DuplicateServices(ServiceDslNode serviceDslNode, IReadOnlyList<IGrouping<IInterfaceDefinition, ServiceDefinition>> duplicatingServices)
+    public DuplicateServices(ServiceFeatureDefinition serviceDslNode, IReadOnlyList<IGrouping<IInterfaceDefinition, ServiceDefinition>> duplicatingServices)
     {
         _serviceDslNode = serviceDslNode;
         _duplicatingServices = duplicatingServices;
     }
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public IDslNode Node => _serviceDslNode;
+    public object Source => _serviceDslNode;
 
     public string Format(IndentationHelper helper)
     {

@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
+using Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Local.Postgres.Versioning;
 

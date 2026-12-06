@@ -22,10 +22,15 @@ public static class ModuleDefinitionExtensions
     }
 }
 
-public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationPlace declarationPlace) : DslNode<DslNode>(declarationPlace)
+public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationPlace declarationPlace) : IModuleDefinitionNode
 {
+    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+
+    public List<IExtensionNode> Extensions { get; } = [];
+    public List<IEntityDefinitionNode> Entities { get; } = [];
+
     public ModuleDefinition<TTag> Entity<TIdentifier, TEntity>(
-        Action<EntityDefinition<TTag, TIdentifier, TEntity>> builder,
+        Action<EntityDefinition<TTag, TIdentifier, TEntity>> entityDefinition,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -35,14 +40,14 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     {
         methodName ??= nameof(Entity);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var entityDefinition = new EntityDefinition<TTag, TIdentifier, TEntity>(declarationPlace);
+        var buildable = new EntityDefinition<TTag, TIdentifier, TEntity>(this, declarationPlace);
 
-        var registerer = new SingleSourceOfTruthRegisterer(declarationPlace);
-        entityDefinition.Add(registerer);
+        var registerer = new SingleSourceOfTruthRegisterer(buildable, declarationPlace);
+        buildable.Extensions.Add(registerer);
 
-        Add(entityDefinition);
+        Entities.Add(buildable);
 
-        builder?.Invoke(entityDefinition);
+        entityDefinition?.Invoke(buildable);
 
         return this;
     }
@@ -53,17 +58,27 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
 
         Validate(sink, policy);
 
-        foreach (var node in Children)
-        {
+        foreach (var node in Traverse().OfType<IRegistererNode>())
             node.Register(serviceCollection, policy);
-        }
     }
 
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
+    public void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
     {
-        foreach (var node in Children)
-        {
+        foreach (var node in Traverse().OfType<IValidatorNode>())
             node.Validate(sink, policy);
+    }
+
+    public IEnumerable<INode> Traverse()
+    {
+        foreach (var entity in Entities)
+        {
+            yield return entity;
+
+            foreach (var node in entity.Traverse())
+                yield return node;
         }
+
+        foreach (var extensionNode in Extensions)
+            yield return extensionNode;
     }
 }

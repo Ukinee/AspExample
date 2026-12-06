@@ -94,7 +94,7 @@ public static class RelationalPathUtils
     public static string TombstoneSync<TEntity>(string template)
     where TEntity : class, IEntity
     {
-        return $"{typeof(TEntity).Name}/tombstoneSync/{template}";
+        return $"{typeof(TEntity).Name}/replicate/{template}";
     }
 
     public static string Sync<TEntity>(string template)

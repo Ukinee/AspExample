@@ -5,11 +5,10 @@ using Ukinee.Ddd.Extensions.Versioning.Local.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Implementations;
 
-public class VersionedInMemoryCursorStore<TIdentifier, TEntity, TTombstone>(VersionedInMemoryState<TIdentifier, TEntity, TTombstone> state) :
+public class VersionedInMemoryCursorStore<TIdentifier, TEntity>(VersionedInMemoryState<TIdentifier, TEntity> state) :
     ICursorStore<TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public ValueTask<SyncCursor> GetAsync(CancellationToken cancellationToken)
     {

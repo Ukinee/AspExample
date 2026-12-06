@@ -25,7 +25,6 @@
     <Project Path="Application/Frameworks/Ukinee.Ddd.External.Api/Ukinee.Ddd.External.Api.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.External/Ukinee.Ddd.External.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.AspNetCore/Ukinee.Ddd.Local.AspNetCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore.SoftDeletion/Ukinee.Ddd.Local.EfCore.SoftDeletion.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore/Ukinee.Ddd.Local.EfCore.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.Tests/Ukinee.Ddd.Local.Extensions.Authorization.Tests.csproj" />

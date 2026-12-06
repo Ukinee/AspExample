@@ -3,14 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Ukinee.DbAccess.Extensions;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
 using Ukinee.Ddd.Local.Contracts;
 using Ukinee.Ddd.Local.EfCore.Contracts;
-using Ukinee.Ddd.Local.Tombstones;
 
 namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 
@@ -33,11 +30,15 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
         var tombstoneSet = context.Set<Tombstone<TIdentifier, TEntity>>();
         var cursor = 1;
 
-        var prefix = AccessTagPrefix<TTag, TEntity>.Feature("Tombstone");
+        var prefix = AccessTagPrefix<TTag, TEntity>.Feature(TombstoneTag.FeatureName);
 
         foreach (var entry in changedEntries)
         {
-            var tags = entityAccessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).ToImmutableArray();
+            var tags = entityAccessTagger
+                .GetTags(entry.Entity)
+                .Select(tag => tag.ToGroupKey(prefix))
+                .Select(t => new TombstoneTag(t, TombstoneTagKind.Access))
+                .ToList();
 
             var tombstone = new Tombstone<TIdentifier, TEntity> {
                 Identifier = Guid.NewGuid(),
@@ -46,8 +47,7 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
                 DeletedAt = now,
                 Cursor = cursor,
                 Reason = TombstoneReason.Deleted,
-                RevokedTags = null,
-                AccessTags = tags,
+                Tags = tags,
             };
 
             cursor++;
@@ -63,7 +63,6 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
         modelBuilder.Entity<Tombstone<TIdentifier, TEntity>>(b =>
             {
                 b.ToTable(Tombstone<TIdentifier, TEntity>.TableName);
-                
                 b.HasKey(e => e.Identifier);
 
                 b.OwnsMany(
@@ -124,16 +123,24 @@ where TIdentifier : struct
             if (!oldById.TryGetValue(entry.Entity.Identifier, out var oldEntity))
                 continue;
 
-            var oldTags = entityAccessTagger.GetTags(oldEntity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
-            var newTags = entityAccessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
+            var oldKeys = entityAccessTagger.GetTags(oldEntity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
+            var newKeys = entityAccessTagger.GetTags(entry.Entity).Select(tag => tag.ToGroupKey(prefix)).Order().ToList();
 
-            if (oldTags.SequenceEqual(newTags))
+            if (oldKeys.SequenceEqual(newKeys))
                 continue;
 
-            var removed = oldTags.Except(newTags).ToImmutableArray();
+            var revoked = oldKeys.Except(newKeys).ToImmutableArray();
 
-            if (removed.Length == 0)
+            if (revoked.Length == 0)
                 continue;
+
+            var tags = new List<TombstoneTag>();
+
+            var accessTags = newKeys.Select(t => new TombstoneTag(t, TombstoneTagKind.Access));
+            var revokedTags = revoked.Select(t => new TombstoneTag(t, TombstoneTagKind.Revoked));
+
+            tags.AddRange(accessTags);
+            tags.AddRange(revokedTags);
 
             tombstoneSet.Add(
                 new Tombstone<TIdentifier, TEntity> {
@@ -143,8 +150,7 @@ where TIdentifier : struct
                     Cursor = cursor++,
                     DeletedAt = timeProvider.GetUtcNow(),
                     Reason = TombstoneReason.AccessRevoked,
-                    RevokedTags = removed,
-                    AccessTags = null,
+                    Tags = tags,
                 }
             );
         }

@@ -4,9 +4,9 @@ namespace Ukinee.Ddd.DependencyInjection.Extensions;
 
 public static class AddServiceInstanceFeatureDefinitionExtensions
 {
-    extension(ServiceDslNode serviceFeature)
+    extension(ServiceFeatureDefinition serviceFeature)
     {
-        public ServiceDslNode AddService<TImplementation>(
+        public ServiceFeatureDefinition AddService<TImplementation>(
             TImplementation instance,
             DeclarationPlace declarationPlace,
             params List<IInterfaceDefinition> interfaces
@@ -22,7 +22,7 @@ public static class AddServiceInstanceFeatureDefinitionExtensions
             return serviceFeature;
         }
 
-        public ServiceDslNode AddService<TImplementation, TInterface>(TImplementation instance, DeclarationPlace declarationPlace)
+        public ServiceFeatureDefinition AddService<TImplementation, TInterface>(TImplementation instance, DeclarationPlace declarationPlace)
         where TImplementation : class, TInterface
         where TInterface : class
         {
@@ -33,7 +33,7 @@ public static class AddServiceInstanceFeatureDefinitionExtensions
             );
         }
 
-        public ServiceDslNode AddService<TImplementation, TInterface1, TInterface2>(TImplementation instance, DeclarationPlace declarationPlace)
+        public ServiceFeatureDefinition AddService<TImplementation, TInterface1, TInterface2>(TImplementation instance, DeclarationPlace declarationPlace)
         where TImplementation : class, TInterface1, TInterface2
         where TInterface1 : class
         where TInterface2 : class
@@ -46,7 +46,7 @@ public static class AddServiceInstanceFeatureDefinitionExtensions
             );
         }
 
-        public ServiceDslNode AddService<TImplementation, TInterface1, TInterface2, TInterface3>(TImplementation instance, DeclarationPlace declarationPlace)
+        public ServiceFeatureDefinition AddService<TImplementation, TInterface1, TInterface2, TInterface3>(TImplementation instance, DeclarationPlace declarationPlace)
         where TImplementation : class, TInterface1, TInterface2, TInterface3
         where TInterface1 : class
         where TInterface2 : class
@@ -61,7 +61,7 @@ public static class AddServiceInstanceFeatureDefinitionExtensions
             );
         }
 
-        public ServiceDslNode AddService<TImplementation, TInterface1, TInterface2, TInterface3, TInterface4>(TImplementation instance, DeclarationPlace declarationPlace)
+        public ServiceFeatureDefinition AddService<TImplementation, TInterface1, TInterface2, TInterface3, TInterface4>(TImplementation instance, DeclarationPlace declarationPlace)
         where TImplementation : class, TInterface1, TInterface2, TInterface3, TInterface4
         where TInterface1 : class
         where TInterface2 : class
@@ -78,7 +78,7 @@ public static class AddServiceInstanceFeatureDefinitionExtensions
             );
         }
 
-        public ServiceDslNode AddService<TImplementation, TInterface1, TInterface2, TInterface3, TInterface4, TInterface5>(
+        public ServiceFeatureDefinition AddService<TImplementation, TInterface1, TInterface2, TInterface3, TInterface4, TInterface5>(
             TImplementation instance,
             DeclarationPlace declarationPlace
         )

@@ -2,7 +2,7 @@
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Domain;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
+using Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 using Ukinee.Ddd.Local.EfCore.Context;
 
 namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Services;

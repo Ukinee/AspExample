@@ -4,7 +4,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Local.AspNetCore.Diagnostics;
 
-public class EndpointsWithMissingDddFeatures<TTag, TIdentifier, TEntity>(
+public class EndpointsWithMissingDddFeaturesDiagnostic<TTag, TIdentifier, TEntity>(
     DddDefinition<TIdentifier, TEntity> dddDefinition,
     ApiServerDefinition<TTag, TIdentifier, TEntity> apiServerDefinition,
     IReadOnlyCollection<ApiServerEndpointDefinition<TTag,TIdentifier,TEntity>> endpointsWithMissingDddFeatures
@@ -12,8 +12,9 @@ public class EndpointsWithMissingDddFeatures<TTag, TIdentifier, TEntity>(
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
+    public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> EndpointsWithMissingDddFeatures { get; } = endpointsWithMissingDddFeatures;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public IDslNode Node => apiServerDefinition;
+    public object Source => apiServerDefinition;
 
     public string Format(IndentationHelper helper)
     {

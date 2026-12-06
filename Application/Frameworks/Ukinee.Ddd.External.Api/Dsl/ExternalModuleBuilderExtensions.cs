@@ -18,13 +18,13 @@ public static class ExternalModuleBuilderExtensions
             string? methodName = null
         )
         {
-            methodName ??= nameof(ApiTransportContext);   
+            methodName ??= nameof(ApiTransportContext);
             var declaration = new DeclarationPlace(methodName, filePath, lineNumber);
-            var apiTransportEntityModule = new ApiTransportEntityModule<TTag, TIdentifier, TEntity>(declaration);
+
+            var apiTransportEntityModule = new ApiTransportEntityModule<TTag, TIdentifier, TEntity>(entityDefinition, declaration);
+            entityDefinition.Modules.Add(apiTransportEntityModule);
 
             builder.Invoke(apiTransportEntityModule);
-
-            entityDefinition.Add(apiTransportEntityModule);
 
             return entityDefinition;
         }

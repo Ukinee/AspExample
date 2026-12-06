@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+﻿using System.ComponentModel.DataAnnotations;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 
@@ -27,7 +27,7 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
     public required DateTimeOffset DeletedAt { get; init; }
 }
 
-public enum  TombstoneReason
+public enum TombstoneReason
 {
     Deleted,
     AccessRevoked,
@@ -39,12 +39,9 @@ public enum TombstoneTagKind : byte
     Revoked,
 }
 
-public sealed class TombstoneTag
+public sealed record TombstoneTag([property: Required] string TagKey, [property: Required] TombstoneTagKind Kind)
 {
     public const string FeatureName = "Tombstone";
-    
-    public required string TagKey { get; init; }
-    public required TombstoneTagKind Kind { get; init; }
 }
 
 public record SimpleTombstone<TIdentifier, TEntity>(TIdentifier EntityIdentifier, long GlobalVersion, int Cursor) : ITombstone<TIdentifier, TEntity>

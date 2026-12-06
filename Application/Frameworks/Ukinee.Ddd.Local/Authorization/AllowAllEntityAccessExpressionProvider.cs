@@ -22,3 +22,17 @@ where TEntity : IEntity<TIdentifier>
     public Task<Expression<Func<TEntity, bool>>> GetDeleteExpression(UserContext userContext) =>
         True;
 }
+
+public class AllowAllEntityAccessTagger<TIdentifier, TEntity> : IEntityAccessTagger<TIdentifier, TEntity>
+where TEntity : IEntity<TIdentifier>
+{
+    public IReadOnlyCollection<AccessTag> GetTags(TEntity entity)
+    {
+        return [new SimpleAccessTag(typeof(TEntity).Name)];
+    }
+
+    public IReadOnlyCollection<AccessTag> GetTags(UserContext user)
+    {
+        return [new SimpleAccessTag(typeof(TEntity).Name)];
+    }
+}

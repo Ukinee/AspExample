@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
@@ -16,38 +16,24 @@ public enum EndpointType
     CustomIgnoreDddFeature,
 }
 
-public class ApiServerEndpointDefinition<TTag, TIdentifier, TEntity> : EmptyDslNode
+public class ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
+    string key,
+    string? dependencyRegistrationHint,
+    EndpointType endpointType,
+    string pattern,
+    DeclarationPlace declarationPlace,
+    Func<IEndpointRouteBuilder, RouteHandlerBuilder> endpoint
+)
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public ApiServerEndpointDefinition(
-        string key,
-        EndpointType endpointType,
-        string pattern,
-        DeclarationPlace declarationPlace,
-        Func<IEndpointRouteBuilder, RouteHandlerBuilder> endpoint
-    ) : base(declarationPlace)
-    {
-        Key = key;
-        EndpointType = endpointType;
-        Pattern = pattern;
-        Endpoint = endpoint;
-    }
+    public string Key { get; } = key;
+    public string? DependencyRegistrationHint { get; } = dependencyRegistrationHint;
+    public EndpointType EndpointType { get; } = endpointType;
+    public string Pattern { get; } = pattern;
+    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
 
-    public string Key { get; }
-    public EndpointType EndpointType { get; }
-    public string Pattern { get; }
-
-    public Func<IEndpointRouteBuilder, RouteHandlerBuilder> Endpoint { get; }
+    public Func<IEndpointRouteBuilder, RouteHandlerBuilder> Endpoint { get; } = endpoint;
     public List<Action<RouteHandlerBuilder>> Configurations { get; } = [];
-
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
-    {
-        throw new InvalidOperationException("Must not be called");
-    }
-
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
-    {
-        throw new InvalidOperationException("Must not be called");
-    }
 }
+

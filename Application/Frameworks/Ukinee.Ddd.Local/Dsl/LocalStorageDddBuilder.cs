@@ -358,7 +358,7 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
             ILocalSpecificationReader<TIdentifier, TEntity>
         >(declarationPlace, lifetime.Value);
 
-        var sotDefinition = SourceOfTruth.ReadAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.ReadAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddService<
             TImplementation,

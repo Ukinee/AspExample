@@ -9,6 +9,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning\Ukinee.Ddd.Extensions.Versioning.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.SignalR.Common\Ukinee.Ddd.SignalR.Common.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />

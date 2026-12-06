@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -10,18 +11,7 @@ using Ukinee.Ddd.SignalR.Server.Services;
 
 namespace Ukinee.Ddd.SignalR.Server.Dsl;
 
-public class SignalRNotificationServerConstants
-{
-    public const string GroupResolver = "GroupResolver";
-    public const string SubscriptionRequestHandler = "SubscriptionRequestHandler";
-    public const string Sink = "Sink";
-    public const string DomainEventToSinkAdapters = "DomainEventToSinkAdapters";
 
-    public static string SubscriptionRequestFeature<TPayload>()
-    {
-        return $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
-    }
-}
 
 public class SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> :
     IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>,
@@ -49,14 +39,15 @@ where THub : HubBase
         methodName ??= nameof(IGroupRoutingResolverRegisterer<,,,>.SetGroupResolver);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationServerConstants.GroupResolver, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.GroupResolver, declarationPlace);
 
         feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
 
         return this;
     }
 
-    SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> ISinkRegisterer<THub, TTag, TIdentifier, TEntity>.SetSignalRSink<TImplementation>(
+    SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> ISinkRegisterer<THub, TTag, TIdentifier, TEntity>
+        .SetSignalRSink<TImplementation>(
         string? methodName,
         string filePath,
         int lineNumber
@@ -65,7 +56,7 @@ where THub : HubBase
         methodName ??= nameof(ISinkRegisterer<,,,>.SetSignalRSink);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationServerConstants.Sink, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.Sink, declarationPlace);
 
         feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
 
@@ -86,7 +77,7 @@ where THub : HubBase
         methodName ??= nameof(AddHandler);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var adaptersFeature = FeatureAggregate.GetOrCreate(SignalRNotificationServerConstants.DomainEventToSinkAdapters, declarationPlace);
+        var adaptersFeature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.DomainEventToSinkAdapters, declarationPlace);
 
         adaptersFeature.AddService<
             TImplementation,
@@ -111,7 +102,7 @@ where THub : HubBase
         methodName ??= nameof(AddSubscriptionRequest);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationServerConstants.SubscriptionRequestFeature<TRequest>(), declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.SubscriptionRequestFeature<TRequest>(), declarationPlace);
 
         feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationPlace, ServiceLifetime);
         feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationPlace, ServiceLifetime);

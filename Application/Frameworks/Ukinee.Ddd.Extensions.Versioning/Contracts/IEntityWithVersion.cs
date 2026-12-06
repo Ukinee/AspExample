@@ -19,7 +19,7 @@ public readonly record struct SyncCursor(long GlobalVersion, int EntityCursor, i
     public static SyncCursor Init(long version) =>
         new SyncCursor(version, Start, Start);
 
-    public const string Template = "{version}?entityCursor={entityCursor}&tombstoneCursor={tombstoneCursor}";
+    public const string Template = "{version:long}";
 
     public string ToTemplate()
     {

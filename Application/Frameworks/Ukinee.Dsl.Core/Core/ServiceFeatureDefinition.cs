@@ -1,80 +1,25 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.DependencyInjection.Utils;
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
-public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(declarationPlace)
+public class ServiceFeatureDefinition : IFeature<ServiceFeatureDefinition>
 {
+    private ServiceFeatureDefinition(string key, DeclarationPlace declarationPlace)
+    {
+        Key = key;
+        DeclarationPlace = declarationPlace;
+    }
+
+    public string Key { get; }
+    public DeclarationPlace DeclarationPlace { get; }
+
+    public static ServiceFeatureDefinition Create(string key, DeclarationPlace declarationPlace)
+    {
+        return new ServiceFeatureDefinition(key, declarationPlace);
+    }
+
     public List<ServiceDefinition> Services { get; } = [];
     public List<DecoratorDefinition> Decorators { get; } = [];
-
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
-    {
-        var servicesTypes = Services
-            .SelectMany(s => s.Interfaces.Select(i => i.InterfaceType).Prepend(s.ImplementationType))
-            .ToList();
-
-        var hangingDecorators = Decorators
-            .Where(decorator => !servicesTypes.Contains(decorator.WrappingType))
-            .ToList();
-
-        if (hangingDecorators.Count > 0)
-            sink.Report(new HangingDecoratorDiagnostic(this, hangingDecorators));
-
-        var duplicatingOrderByDecorators = Decorators
-            .GroupBy(d => (d.WrappingType, d.OrderBy))
-            .Where(g => g.Count() > 1)
-            .SelectMany(pairing => pairing)
-            .ToList();
-
-        if (duplicatingOrderByDecorators.Count > 0)
-            sink.Report(new DuplicateOrderByDecoratorsDiagnostic(this, duplicatingOrderByDecorators));
-
-        var duplicatingDecorators = Decorators
-            .GroupBy(d => (d.ImplementationType, d.WrappingType))
-            .Where(g => g.Count() > 1)
-            .SelectMany(pairing => pairing)
-            .ToList();
-
-        if (duplicatingDecorators.Count > 0)
-            sink.Report(new DuplicateDecoratorsDiagnostic(this, duplicatingDecorators));
-
-        var registeredIgnoredTypes = Services
-            .Where(service => service
-                .Interfaces
-                .Select(i => i.InterfaceType)
-                .Any(registrationPolicy.IsIgnored)
-            )
-            .ToList();
-
-        foreach (var ignoredDefinition in registeredIgnoredTypes)
-            sink.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
-
-        var interfaceEqualityComparer = EqualityComparer<IInterfaceDefinition>
-            .Create(
-                (lhs, rhs) => lhs?.InterfaceType == rhs?.InterfaceType,
-                def => def.InterfaceType.GetHashCode()
-            );
-
-        var duplicatingServices = Services
-            .SelectMany(
-                s => s.Interfaces,
-                (item, key) => (Key: key, Element: item)
-            )
-            .ToLookup(x => x.Key, x => x.Element, interfaceEqualityComparer)
-            .Where(e => e.Count() > 1)
-            .ToList();
-
-        if (duplicatingServices.Count > 0)
-            sink.Report(new DuplicateServices(this, duplicatingServices));
-    }
-
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
-    {
-        var services = Compile();
-
-        PayloadHelper.AddFiltered(serviceCollection, policy, services.Select(x => x.ServiceDescriptor));
-    }
 
     public IEnumerable<DeclaredService> Compile()
     {
@@ -135,20 +80,67 @@ public class ServiceDslNode(DeclarationPlace declarationPlace) : EmptyDslNode(de
             inner.Lifetime
         );
     }
-}
 
-public class ServiceFeatureDefinition : ServiceDslNode, IDslFeatureNode<ServiceFeatureDefinition>
-{
-    private ServiceFeatureDefinition(string key, DeclarationPlace declarationPlace) : base(declarationPlace)
+    public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        Key = key;
-    }
+        var servicesTypes = Services
+            .SelectMany(s => s.Interfaces.Select(i => i.InterfaceType).Prepend(s.ImplementationType))
+            .ToList();
 
-    public string Key { get; }
+        var hangingDecorators = Decorators
+            .Where(decorator => !servicesTypes.Contains(decorator.WrappingType))
+            .ToList();
 
-    public static ServiceFeatureDefinition Create(string key, DeclarationPlace declarationPlace)
-    {
-        return new ServiceFeatureDefinition(key, declarationPlace);
+        if (hangingDecorators.Count > 0)
+            sink.Report(new HangingDecoratorDiagnostic(this, hangingDecorators));
+
+        var duplicatingOrderByDecorators = Decorators
+            .GroupBy(d => (d.WrappingType, d.OrderBy))
+            .Where(g => g.Count() > 1)
+            .SelectMany(pairing => pairing)
+            .ToList();
+
+        if (duplicatingOrderByDecorators.Count > 0)
+            sink.Report(new DuplicateOrderByDecoratorsDiagnostic(this, duplicatingOrderByDecorators));
+
+        var duplicatingDecorators = Decorators
+            .GroupBy(d => (d.ImplementationType, d.WrappingType))
+            .Where(g => g.Count() > 1)
+            .SelectMany(pairing => pairing)
+            .ToList();
+
+        if (duplicatingDecorators.Count > 0)
+            sink.Report(new DuplicateDecoratorsDiagnostic(this, duplicatingDecorators));
+
+        var registeredIgnoredTypes = Services
+            .Where(service => service
+                .Interfaces
+                .Select(i => i.InterfaceType)
+                .Any(registrationPolicy.IsIgnored)
+            )
+            .ToList();
+
+        foreach (var ignoredDefinition in registeredIgnoredTypes)
+            sink.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
+
+        var interfaceEqualityComparer = EqualityComparer<IInterfaceDefinition>
+            .Create(
+                (lhs, rhs) => lhs?.InterfaceType == rhs?.InterfaceType,
+                def => def.InterfaceType.GetHashCode()
+            );
+
+        var duplicatingServices = Services
+            .SelectMany(
+                s => s.Interfaces,
+                (item, key) => (Key: key, Element: item)
+            )
+            .Where(pair => !registrationPolicy.AllowsMultiple(pair.Key.InterfaceType))
+            .ToLookup(x => x.Key, x => x.Element, interfaceEqualityComparer)
+            .Where(e => e.Count() > 1)
+            .ToList();
+
+        if (duplicatingServices.Count > 0)
+            sink.Report(new DuplicateServices(this, duplicatingServices));
     }
 }
 
@@ -228,7 +220,7 @@ public class ServiceDefinition
         DeclarationPlace = declarationPlace;
         ServiceSource = serviceSource;
 
-        ThrowHelper.ThrowIfImplementationTypeIsAbstractOrInterface(declarationPlace, ImplementationType);
+        // ThrowHelper.ThrowIfImplementationTypeIsAbstractOrInterface(declarationPlace, ImplementationType);
         ThrowHelper.ThrowIfImplementationTypeIsOpenGeneric(declarationPlace, ImplementationType);
 
         foreach (var interfaceDefinition in interfaces)
@@ -291,7 +283,6 @@ internal class ThrowHelper
 
     public static void ThrowIfImplementationTypeIsAbstractOrInterface(DeclarationPlace declarationPlace, Type implementationType)
     {
-        return;
         if (implementationType.IsAbstract || implementationType.IsInterface)
             throw new InternalDslException(declarationPlace, $"{implementationType} cannot be abstract/interface");
     }

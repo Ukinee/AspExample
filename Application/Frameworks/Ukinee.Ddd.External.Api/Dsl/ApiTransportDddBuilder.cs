@@ -174,7 +174,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
             IRemoteReader<TIdentifier, TEntity>
         >(declarationPlace, lifetime.Value);
 
-        var sotDefinition = SourceOfTruth.ReadAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.ReadAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddService<
             TImplementation,

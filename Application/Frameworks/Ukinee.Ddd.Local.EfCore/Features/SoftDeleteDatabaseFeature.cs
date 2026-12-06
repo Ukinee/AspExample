@@ -4,7 +4,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 
-namespace Ukinee.Ddd.Local.EfCore.SoftDeletion.DatabaseFeatures;
+namespace Ukinee.Ddd.Local.EfCore.Features;
 
 public class SoftDeleteDatabaseFeature<TTag, TIdentifier, TEntity> : IDatabaseFeature<TTag>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>

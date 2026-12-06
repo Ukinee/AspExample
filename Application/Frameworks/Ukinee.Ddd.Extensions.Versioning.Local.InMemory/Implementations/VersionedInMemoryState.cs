@@ -5,15 +5,13 @@ using Ukinee.Ddd.Extensions.Versioning.Domain;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Implementations;
 
-public sealed class VersionedInMemoryState<TIdentifier, TEntity, TTombstone>
+public sealed class VersionedInMemoryState<TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     private readonly ReaderWriterLockSlim _lock = new ReaderWriterLockSlim(LockRecursionPolicy.NoRecursion);
 
     private readonly Dictionary<TIdentifier, TEntity> _entities = [];
-    private readonly Dictionary<TIdentifier, TTombstone> _tombstones = [];
     private SyncCursor _cursor = SyncCursor.Empty;
 
     public T Read<T>(Func<Snapshot, T> read)
@@ -58,48 +56,31 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
         }
     }
 
-    public readonly struct Snapshot(VersionedInMemoryState<TIdentifier, TEntity, TTombstone> owner)
+    public readonly struct Snapshot(VersionedInMemoryState<TIdentifier, TEntity> owner)
     {
         public SyncCursor Cursor { get => owner._cursor; set => owner._cursor = value; }
         public IReadOnlyDictionary<TIdentifier, TEntity> Entities => owner._entities;
-        public IReadOnlyDictionary<TIdentifier, TTombstone> Tombstones => owner._tombstones;
-
-        public void AddVersioned(TEntity entity)
-        {
-            if (owner._tombstones.TryGetValue(entity.Identifier, out var existingTombstone) && existingTombstone.GlobalVersion >= entity.GlobalVersion)
-                return;
-
-            if (owner._entities.TryAdd(entity.Identifier, entity) == false)
-                throw new EntityAlreadyExistsException<TIdentifier, TEntity>(entity.Identifier);
-
-            owner._tombstones.Remove(entity.Identifier);
-        }
 
         public void UpsertVersioned(TEntity entity)
         {
             if (owner._entities.TryGetValue(entity.Identifier, out var existingEntity) && existingEntity.GlobalVersion >= entity.GlobalVersion)
                 return;
 
-            if (owner._tombstones.TryGetValue(entity.Identifier, out var existingTombstone) && existingTombstone.GlobalVersion >= entity.GlobalVersion)
-                return;
-
             owner._entities[entity.Identifier] = entity;
-            owner._tombstones.Remove(entity.Identifier);
         }
 
-        public void DeleteVersioned(TTombstone deleted)
+        public void DeleteVersioned(TIdentifier identifier, long version)
         {
-            if (owner._entities.TryGetValue(deleted.EntityIdentifier, out var existing) && existing.GlobalVersion >= deleted.GlobalVersion)
+            if (owner._entities.TryGetValue(identifier, out var existing) && existing.GlobalVersion >= version)
                 return;
 
-            owner._entities.Remove(deleted.EntityIdentifier);
-            owner._tombstones[deleted.EntityIdentifier] = deleted;
+            owner._entities.Remove(identifier);
         }
 
         public TEntity? FindByIdCore(TIdentifier identifier, Func<TEntity, bool> filter)
         {
             if (owner._entities.TryGetValue(identifier, out var entity) == false || filter.Invoke(entity) == false)
-                return default;
+                return null;
 
             return entity;
         }

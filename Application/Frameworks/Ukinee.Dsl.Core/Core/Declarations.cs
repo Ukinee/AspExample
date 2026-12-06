@@ -2,7 +2,7 @@
 
 namespace Ukinee.Ddd.DependencyInjection.Core;
 
-public record DeclarationPlace(string Method, string FilePath, int LineNumber)
+public readonly record struct DeclarationPlace(string Method, string FilePath, int LineNumber)
 {
     public override string ToString()
     {

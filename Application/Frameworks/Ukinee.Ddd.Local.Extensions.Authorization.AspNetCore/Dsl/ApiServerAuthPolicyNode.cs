@@ -13,28 +13,16 @@ namespace Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.Dsl;
 
 public class ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
     DeclarationPlace declarationPlace,
+    ApiServerDefinition<TTag, TIdentifier, TEntity>  definition,
     AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition
-) : EmptyDslNode(declarationPlace), IApiServerConfigurator<TTag, TIdentifier, TEntity>
+) : IApiServerConfigurator<TTag, TIdentifier, TEntity>, IValidatorNode
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+
+    public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        var definition = Parent as ApiServerDefinition<TTag, TIdentifier, TEntity>;
-
-        if (definition is null)
-        {
-            var diagnostic = new GeneralDiagnostic(
-                DiagnosticSeverity.Warning,
-                this,
-                $"{nameof(ApiServerAuthPolicyNode<,,>)} expects {nameof(ApiServerDefinition<,,>)} as parent. Cannot validate endpoint's keys"
-            );
-
-            sink.Report(diagnostic);
-
-            return;
-        }
-
         foreach (var endpointDefinition in definition.Endpoints.Where(d =>
                      d.EndpointType is not (EndpointType.Create or EndpointType.Delete or EndpointType.Update or EndpointType.Read)
                  ))
@@ -48,8 +36,6 @@ where TEntity : class, IEntity<TIdentifier>
             sink.Report(diagnostic);
         }
     }
-
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy) { }
 
     public void ConfigureGroup(ILogger logger, RouteGroupBuilder groupBuilder) { }
 

@@ -16,21 +16,20 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
     public TDefinition Register<TResponse>(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationPlace, baseRoute);
+        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationPlace, definition, baseRoute);
+        Definition.Features.Add(feature);
+
         var builder = new ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>(feature);
 
         apiServerConfigurator.Invoke(builder);
-
-        Definition.Add(feature);
 
         return Definition;
     }
@@ -38,7 +37,7 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
     public TDefinition Register(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )

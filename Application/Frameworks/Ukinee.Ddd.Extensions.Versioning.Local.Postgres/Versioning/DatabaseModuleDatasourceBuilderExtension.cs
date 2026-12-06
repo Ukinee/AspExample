@@ -11,9 +11,9 @@ public static class PostgresDatabaseDatasourceModuleBuilderExtensions
     extension<TTag, TContext>(DatabaseDatasourceDefinition<TTag, TContext> definition)
     where TContext : TaggedDbContext<TTag, TContext>
     {
-        public DatabaseDatasourceDefinition<TTag, TContext> RegisterPostgresVersioning()
+        public DatabaseDatasourceDefinition<TTag, TContext> RegisterPostgresVersioningSourceOfTruth()
         {
-            definition.SetVersioning<TTag, TContext, PostgresDatabaseVersionStrategy<TTag>>();
+            definition.SetVersioningSourceOfTruth<TTag, TContext, PostgresDatabaseVersionStrategy<TTag>>();
 
             definition.Configure((sp, builder) =>
                 {

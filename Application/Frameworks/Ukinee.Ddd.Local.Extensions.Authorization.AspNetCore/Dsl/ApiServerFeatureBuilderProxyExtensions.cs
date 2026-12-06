@@ -27,10 +27,12 @@ public static class ApiServerFeatureBuilderProxyExtensions
 
             var policyNode = new ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
                 declarationPlace,
+                originalBuilder.Feature,
                 policyDefinition
             );
 
-            originalBuilder.Feature.Add(policyNode);
+            originalBuilder.Feature.Configurators.Add(policyNode);
+            originalBuilder.Feature.Validators.Add(policyNode);
 
             return originalBuilder;
         }

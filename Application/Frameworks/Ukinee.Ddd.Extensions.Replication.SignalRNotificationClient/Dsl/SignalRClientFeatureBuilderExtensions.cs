@@ -16,13 +16,13 @@ public static class SignalRClientFeatureBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
-        public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> RegisterVersionedReplicationSource(
+        public SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity> RegisterSynchronizationNotificationSource(
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            methodName ??= nameof(RegisterVersionedReplicationSource);   
+            methodName ??= nameof(RegisterSynchronizationNotificationSource);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(

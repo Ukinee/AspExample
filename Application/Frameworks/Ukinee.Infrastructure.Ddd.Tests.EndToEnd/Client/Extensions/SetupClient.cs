@@ -49,7 +49,7 @@ public static class SetupClientExtensions
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
                         )
                         .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                            // .RegisterVersionedReplicationSource()
+                            // .RegisterSynchronizationNotificationSource()
                         )
                     )
                 )
@@ -61,7 +61,7 @@ public static class SetupClientExtensions
                             .AddUpdateFeature<UpdateBorderRequest>()
                         )
                         .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                            // .RegisterVersionedReplicationSource()
+                            // .RegisterSynchronizationNotificationSource()
                         )
                     )
                 )

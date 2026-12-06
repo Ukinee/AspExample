@@ -8,6 +8,7 @@ namespace Ukinee.Ddd.Extensions.Replication.Contracts;
 public interface IEntityResyncService<TIdentifier, TEntity, TTombstone>
 where TIdentifier : struct
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public Task CatchUp<TTarget>(UserContext? userContext, TTarget target, CancellationToken cancellationToken)
     where TTarget : ISyncTarget<TIdentifier, TEntity, TTombstone>;
@@ -19,6 +20,7 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 public interface ISyncTarget<TIdentifier, TEntity, TTombstone>
 where TIdentifier : struct
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public ValueTask<SyncCursor> GetLastKnownCursor(CancellationToken cancellationToken);
 

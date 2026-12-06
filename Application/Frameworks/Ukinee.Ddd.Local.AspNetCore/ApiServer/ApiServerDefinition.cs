@@ -16,25 +16,26 @@ public interface IApiServerDefinition
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
 }
 
-public class ApiServerDefinition<TTag, TIdentifier, TEntity> : DslNode<DslNode>, IApiServerDefinition
+public class ApiServerDefinition<TTag, TIdentifier, TEntity>(DeclarationPlace declarationPlace, IEntityModuleNode parent, string baseRoute)
+    :  IApiServerDefinition, IValidatorNode, IFeatureNode, IRegistererNode
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public string BaseRoute { get; }
-
-    public string Tag => $"{typeof(TTag).Name}.{typeof(TEntity).Name}";
-
-    public IEnumerable<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints => Children.OfType<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>();
-
     private Action<RouteGroupBuilder>? _groupConfiguration;
 
-    public ApiServerDefinition(
-        DeclarationPlace declarationPlace,
-        string baseRoute
-    ) : base(declarationPlace)
-    {
-        BaseRoute = baseRoute;
-    }
+    public string Tag => $"{typeof(TTag).Name}.{typeof(TEntity).Name}";
+    public string BaseRoute { get; } = baseRoute;
+
+    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+
+    public List<IExtensionNode> Extensions { get; } = [];
+    public IEntityModuleNode Parent { get; } = parent;
+    public List<IValidatorNode> Validators { get; } = [];
+    public IEnumerable<string> RegisteredKeys => Endpoints.Select(e => e.Key);
+
+    public List<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints { get; } = [];
+
+    public List<IApiServerConfigurator<TTag, TIdentifier, TEntity>> Configurators { get; } = [];
 
     public void ConfigureGroup(Action<RouteGroupBuilder> config)
     {
@@ -43,48 +44,33 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app)
     {
-        var extensions = Nodes.OfType<IApiServerConfigurator<TTag, TIdentifier, TEntity>>().ToList();
         var group = app.MapGroup(BaseRoute).WithTags(Tag);
 
-        foreach (var apiServerConfigurator in extensions)
+        foreach (var apiServerConfigurator in Configurators)
         {
             apiServerConfigurator.ConfigureGroup(logger, group);
         }
 
         _groupConfiguration?.Invoke(group);
 
-        foreach (var endpointDefinition in Children.OfType<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>>())
+        foreach (var endpointDefinition in Endpoints)
         {
             var endpoint = endpointDefinition.Endpoint.Invoke(group);
 
-            foreach (var apiServerConfigurator in extensions)
+            foreach (var apiServerConfigurator in Configurators)
                 apiServerConfigurator.ConfigureEndpoint(logger, endpointDefinition);
 
             endpointDefinition.Configurations.ForEach(e => e.Invoke(endpoint));
         }
     }
 
-    public override void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
+    public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         serviceCollection.AddSingleton<IApiServerDefinition>(this);
     }
 
-    public override void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+    public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
     {
-        if (Parent == null)
-        {
-            var diagnostic = new GeneralDiagnostic(DiagnosticSeverity.Error, this, "ApiServer node requires a parent");
-
-            sink.Report(diagnostic);
-
-            return;
-        }
-
-        foreach (var apiServerFeatureDefinition in Children.Except(Endpoints))
-        {
-            apiServerFeatureDefinition.Validate(sink, registrationPolicy);
-        }
-
         var duplicateEndpoints = Endpoints
             .ToLookup(e => (e.Key, e.Pattern))
             .Where(g => g.Count() > 1)
@@ -98,7 +84,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             sink.Report(diagnostic);
         }
 
-        var dddDefinition = Parent.Nodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
+        var dddDefinition = Parent.Features.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
 
         if (dddDefinition == null)
         {
@@ -113,7 +99,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             return;
         }
 
-        var dddFeatures = dddDefinition.Children.ToDictionary(c => c.Key);
+        var dddFeatures = dddDefinition.Features.ToDictionary(c => c.Key);
 
         var endpointsWithMissingDddFeatures = Endpoints
             .Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key))
@@ -122,7 +108,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         if (endpointsWithMissingDddFeatures.Count > 0)
         {
-            sink.Report(new EndpointsWithMissingDddFeatures<TTag, TIdentifier, TEntity>(dddDefinition, this, endpointsWithMissingDddFeatures));
+            sink.Report(new EndpointsWithMissingDddFeaturesDiagnostic<TTag, TIdentifier, TEntity>(dddDefinition, this, endpointsWithMissingDddFeatures));
         }
+    }
+
+
+    public IEnumerable<INode> Traverse()
+    {
+        foreach (var extension in Extensions)
+            yield return extension;
+
+        foreach (var validator in Validators)
+            yield return validator;
     }
 }

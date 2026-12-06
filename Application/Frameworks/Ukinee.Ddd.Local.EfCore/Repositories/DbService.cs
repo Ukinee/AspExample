@@ -14,7 +14,7 @@ using Ukinee.Ddd.Local.EfCore.Context;
 
 namespace Ukinee.Ddd.Local.EfCore.Repositories;
 
-public class DbService<TIdentifier, TEntity, TTag>(
+public class DbService<TTag, TIdentifier, TEntity>(
     IUnitOfWorkProvider unitOfWorkProvider,
     TaggedDbContext<TTag> context
 ) : IEditableLocalRepository<TIdentifier, TEntity>, IDisposable, IAsyncDisposable

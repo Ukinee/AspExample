@@ -17,14 +17,13 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Register<TResponse>(
         Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TResponse : class
     {
-        methodName ??= nameof(Register);   
+        methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
         RegisterClear<TResponse>(
@@ -60,22 +59,21 @@ where TEntity : class, IEntity<TIdentifier>
     public ApiTransportEntityModule<TTag, TIdentifier, TEntity> RegisterClear<TResponse>(
         Action<ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> action,
         ServiceLifetime serviceLifeTime = ServiceLifetime.Scoped,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TResponse : class
     {
-        methodName ??= nameof(RegisterClear);   
+        methodName ??= nameof(RegisterClear);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace);
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace, module);
+        module.Features.Add(feature);
+
         var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(module, feature, serviceLifeTime);
 
         action.Invoke(builder);
-
-        module.Add(feature);
 
         return module;
     }
@@ -83,17 +81,27 @@ where TEntity : class, IEntity<TIdentifier>
 
 public static class ExternalEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> definition)
+    extension<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>
     {
-        public ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(definition);
+        public ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public ApiTransportEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action)
+        public ApiTransportEntityModule<TTag, TIdentifier, TEntity> WithServices(
+            Action<IServiceCollection> action,
+            string? methodName = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
-            definition.UserServices.Add(action);
+            methodName ??= nameof(WithServices);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-            return definition;
+            var node = new ActionRegistererNode(declarationPlace, action);
+
+            module.Extensions.Add(node);
+
+            return module;
         }
     }
 }

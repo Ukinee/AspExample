@@ -7,7 +7,7 @@ public sealed record AccessTagPublic() : AccessTag
 {
     public override string ToGroupKey(string prefix)
     {
-        return $"{prefix}.Public";
+        return $"{prefix}{Separator}Public";
     }
 }
 
@@ -15,7 +15,7 @@ public sealed record AccessTagOwner(Guid OwnerGuid) : AccessTag
 {
     public override string ToGroupKey(string prefix)
     {
-        return $"{prefix}.Owner.{OwnerGuid}";
+        return $"{prefix}{Separator}Owner{Separator}{OwnerGuid}";
     }
 }
 
@@ -23,7 +23,7 @@ public sealed record AccessTagShared(Guid UserGuid) : AccessTag
 {
     public override string ToGroupKey(string prefix)
     {
-        return $"{prefix}.Shared.{UserGuid}";
+        return $"{prefix}{Separator}Shared{Separator}{UserGuid}";
     }
 }
 
@@ -31,6 +31,6 @@ public sealed record AccessTagRoles(string CanonicalRolesKey) : AccessTag
 {
     public override string ToGroupKey(string prefix)
     {
-        return $"{prefix}.Roles.{CanonicalRolesKey}";
+        return $"{prefix}{Separator}Roles{Separator}{CanonicalRolesKey}";
     }
 }

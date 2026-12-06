@@ -10,18 +10,48 @@ using Ukinee.Ddd.DependencyInjection.Extensions;
 
 namespace Ukinee.Ddd.Common.Dsl;
 
+public static class DddHints
+{
+    /// <summary>
+    /// from LocalStorageDddBuilder
+    /// </summary>
+    public static class ApiToDdd
+    {
+        public static string Read() =>
+            "Call any variation of .Ddd.Register(...)";
+
+        public static string CreatorFeature<TPayload>() =>
+            $"Call `.AddCreateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+
+        public static string EnsureExistsFeature<TPayload>() =>
+            $"Call both `.AddEnsureExistsFeature<{typeof(TPayload).Name}>()` and .AddCreateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+
+        public static string PayloadUpdateFeature<TPayload>() =>
+            $"Call `.AddUpdateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+
+        public static string Delete() =>
+            "Call variation of .Ddd.Register(...) that supports deletion";
+    }
+
+    public static class Replication
+    {
+        public static string MissingReplicationSource() =>
+            "Replication and Synchronization api methods supported only by DatabaseStorageModule with AsSynchronizationSourceOfTruth called on it";
+    }
+}
+
 public static class DddConstants
 {
     public const int TransactionDecoratorsOrderByWeight = 1000;
 
-    public const string Repository = "Core.Repository";
-    public const string EntityRemover = "Core.EntityRemover";
+    public const string Repository = "Core.Ddd.Repository";
+    public const string EntityRemover = "Core.Ddd.EntityRemover";
 
-    public const string Reader = "Core.Reader";
+    public const string Reader = "Core.Ddd.Reader";
 
-    public const string PayloadEntityUpdaters = "Core.PayloadEntityUpdaters";
-    public const string EnsureExists = "Core.EnsureExists";
-    public const string EntityCreator = "Core.EntityCreator";
+    public const string PayloadEntityUpdaters = "Core.Ddd.PayloadEntityUpdaters";
+    public const string EnsureExists = "Core.Ddd.EnsureExists";
+    public const string EntityCreator = "Core.Ddd.EntityCreator";
 
     public static string CreatorFeature<TPayload>() =>
         $"{EntityCreator}.{typeof(TPayload).Name}";
@@ -31,6 +61,28 @@ public static class DddConstants
 
     public static string PayloadUpdateFeature<TPayload>() =>
         $"{PayloadEntityUpdaters}.{typeof(TPayload).Name}";
+
+    public static bool IsFeatureOf(string feature, string prefix) =>
+        feature.StartsWith(prefix);
+
+    public class Versioning
+    {
+        public const string VersioningPrefix = "Extensions.Versioning";
+
+        public static string VersioningFeature<TEntity, TTombstone>() =>
+            $"{VersioningPrefix}.{typeof(TEntity).Name}.{typeof(TTombstone).Name}";
+    }
+
+    public class SignalRNotificationServer
+    {
+        public const string GroupResolver = "Extensions.SignalRNotificationServer.GroupResolver";
+        public const string SubscriptionRequestHandler = "Extensions.SignalRNotificationServer.SubscriptionRequestHandler";
+        public const string Sink = "Extensions.SignalRNotificationServer.Sink";
+        public const string DomainEventToSinkAdapters = "Extensions.SignalRNotificationServer.DomainEventToSinkAdapters";
+
+        public static string SubscriptionRequestFeature<TPayload>() =>
+            $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
+    }
 }
 
 public abstract class DddBuilder<TTag, TIdentifier, TEntity>
@@ -38,20 +90,20 @@ where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public DddBuilder(
-        IDddSourceOfTruth sourceOfTruth,
+        IEntityModuleNode moduleNode,
         DddDefinition<TIdentifier, TEntity> featureAggregate,
         bool throwOnTransaction,
         ServiceLifetime serviceLifetime
     )
     {
-        SourceOfTruth = sourceOfTruth;
+        ModuleNode = moduleNode;
         FeatureAggregate = featureAggregate;
         ThrowOnTransaction = throwOnTransaction;
         ServiceLifetime = serviceLifetime;
     }
 
     public ServiceLifetime ServiceLifetime { get; }
-    public IDddSourceOfTruth SourceOfTruth { get; }
+    public IEntityModuleNode ModuleNode { get; }
     public DddDefinition<TIdentifier, TEntity> FeatureAggregate { get; }
     public bool ThrowOnTransaction { get; }
 
@@ -72,7 +124,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
 
-        var sotDefinition = SourceOfTruth.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddServiceReference<TInterface, IEntityCreator<TEntity, TPayload>>(
             declarationPlace,
@@ -112,7 +164,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
 
-        var sotDefinition = SourceOfTruth.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddServiceReference<TInterface, IEntityPayloadUpdater<TIdentifier, TEntity, TPayload>>(
             declarationPlace,
@@ -150,7 +202,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
 
-        var sotDefinition = SourceOfTruth.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddServiceReference<TInterface, IEntityRemover<TIdentifier, TEntity>>(
             declarationPlace,
@@ -187,8 +239,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
 
         definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
-        
-        var sotDefinition = SourceOfTruth.EditAggregate.GetOrCreate(key, declarationPlace);
+
+        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
 
         sotDefinition.AddServiceReference<TImplementation, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>>(
             declarationPlace,
@@ -201,10 +253,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         );
 
         if (!ThrowOnTransaction)
-            sotDefinition.Decorate<TransactionEnsureExistsEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TCreatePayload>, IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload>>(
-                declarationPlace,
-                DddConstants.TransactionDecoratorsOrderByWeight
-            );
+            sotDefinition
+                .Decorate<TransactionEnsureExistsEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TCreatePayload>,
+                    IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload>>(
+                    declarationPlace,
+                    DddConstants.TransactionDecoratorsOrderByWeight
+                );
 
         extensions?.Invoke(definition);
     }

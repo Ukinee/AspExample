@@ -7,11 +7,10 @@ using Ukinee.Ddd.Local.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Implementations;
 
-public class VersionedInMemoryReader<TIdentifier, TEntity, TTombstone>(VersionedInMemoryState<TIdentifier, TEntity, TTombstone> state) :
+public class VersionedInMemoryReader<TIdentifier, TEntity>(VersionedInMemoryState<TIdentifier, TEntity> state) :
     ILocalRepository<TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public async Task<TEntity?> FindByIdAsync(TIdentifier identifier, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken)
     {
@@ -57,7 +56,7 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
             .ToList()
             .ToAsyncEnumerable();
 
-        IEnumerable<TEntity> ReadFiltered(VersionedInMemoryState<TIdentifier, TEntity, TTombstone>.Snapshot s)
+        IEnumerable<TEntity> ReadFiltered(VersionedInMemoryState<TIdentifier, TEntity>.Snapshot s)
         {
             // ReSharper disable once PossibleMultipleEnumeration
             foreach (var identifier in identifiers)

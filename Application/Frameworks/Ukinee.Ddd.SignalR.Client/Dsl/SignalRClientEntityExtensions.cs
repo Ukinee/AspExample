@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 
@@ -14,22 +13,21 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public TDefinition Register<THubTag>(
         Func<SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>,
             SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>> factory,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     {
-        methodName ??= nameof(Register);   
+        methodName ??= nameof(Register);
         var serviceLifetime = ServiceLifetime.Singleton;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var feature = new SignalRClientDefinition(declarationPlace);
+
+        var feature = new SignalRClientDefinition(declarationPlace, definition);
+        definition.Features.Add(feature);
 
         var builder = new SignalRClientFeatureBuilder<TTag, THubTag, TIdentifier, TEntity>(feature, serviceLifetime);
 
         factory.Invoke(builder);
-
-        definition.Add(feature);
 
         return definition;
     }

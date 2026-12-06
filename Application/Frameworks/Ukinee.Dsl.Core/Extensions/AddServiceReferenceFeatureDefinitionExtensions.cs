@@ -5,9 +5,9 @@ namespace Ukinee.Ddd.DependencyInjection.Extensions;
 
 public static class AddServiceReferenceFeatureDefinitionExtensions
 {
-    extension(ServiceDslNode serviceFeature)
+    extension(ServiceFeatureDefinition serviceFeature)
     {
-        public ServiceDslNode AddServiceReference<TSource, TTarget>(DeclarationPlace declarationPlace, ServiceLifetime serviceLifetime)
+        public ServiceFeatureDefinition AddServiceReference<TSource, TTarget>(DeclarationPlace declarationPlace, ServiceLifetime serviceLifetime)
         where TTarget : class
         where TSource : class, TTarget
         {

@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Extensions.Replication.Dsl;
 using Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.Local.AspNetCore;
 using Ukinee.Ddd.Extensions.Versioning.SignalR;
@@ -12,7 +11,6 @@ using Ukinee.Ddd.External.Api.Dsl;
 using Ukinee.Ddd.Local.AspNetCore;
 using Ukinee.Ddd.Local.Dsl;
 using Ukinee.Ddd.Local.EfCore.Contracts;
-using Ukinee.Ddd.Local.EfCore.Dsl;
 using Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.Dsl;
 using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
 using Ukinee.Ddd.Local.Extensions.Authorization.Dsl;
@@ -43,7 +41,7 @@ public static class SetupAuthServerServices
                 AssembliesToScanHandlers = [typeof(SetupAuthServerServices).Assembly]
             };
 
-            var serConfig = new UserConfig {
+            var userConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
                 DatabaseName = config.DatabaseName,
@@ -55,7 +53,7 @@ public static class SetupAuthServerServices
                 .AllowMultiple(typeof(IDatabaseFeature<>));
 
             serviceCollection.SetupCommonServices(mediatrOptions);
-            serviceCollection.SetupUsers(configuration, serConfig);
+            serviceCollection.SetupUsers(configuration, userConfig);
 
             serviceCollection
                 .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
@@ -70,13 +68,11 @@ public static class SetupAuthServerServices
             serviceCollection
                 .RegisterModule<ServerTag>()
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
-                        .RegisterTransportToStoreReplication()
                         .InMemoryStoreContext(contextConfigurator => contextConfigurator
                             .Ddd.Register(dddConfigurator => dddConfigurator
-                                    .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)
-                                    .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
-                                    .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
-                                //.RegisterVersionedReplicationTarget() // Метод расширения, требует IEntityWithVersion
+                                .SetAccessProvidersAndTaggerFromPolicy(announcementPolicy)
+                                .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
+                                .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                             )
                             .ApiServer.Register<AnnouncementResponse>(
                                 config.ApiBaseRoute,
@@ -99,7 +95,7 @@ public static class SetupAuthServerServices
                                 .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
                             )
                             .SignalRNotificationClient.Register<THub>(signalRConfigurator => signalRConfigurator
-                                .RegisterVersionedReplicationSource()
+                                .RegisterSynchronizationNotificationSource()
                             )
                         )
                     // .MarkAsSourceOfTruth<Remote>()

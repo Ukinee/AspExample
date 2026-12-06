@@ -15,26 +15,25 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public TDefinition Register<THub>(
-        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>, SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>> factory,
-        string? methodName = null, 
+        Func<IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>, SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>>
+            notificationConfigurator,
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where THub : HubBase
     {
-        methodName ??= nameof(Register);   
+        methodName ??= nameof(Register);
         var serviceLifetime = ServiceLifetime.Singleton;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = new SignalRNotificationServerDefinition<THub>(declarationPlace);
-        var builder = new SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature, serviceLifetime);
+        var feature = new SignalRNotificationServerDefinition<THub>(declarationPlace, definition);
+        definition.Features.Add(feature);
 
+        var builder = new SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature, serviceLifetime);
         builder.AddHandler<SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>();
 
-        factory.Invoke(builder);
-
-        definition.Add(feature);
+        notificationConfigurator.Invoke(builder);
 
         return definition;
     }

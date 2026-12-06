@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Local.Authorization;
@@ -18,8 +19,17 @@ public static class LocalDddBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            methodName ??= nameof(AllowAllAccess);   
-            return builder.SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
+            methodName ??= nameof(AllowAllAccess);
+
+            var typedBuilder = builder.SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(
+                ServiceLifetime.Singleton,
+                null,
+                methodName,
+                filePath,
+                lineNumber
+            );
+
+            return typedBuilder;
         }
 
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> DenyAllAccess(
@@ -28,8 +38,17 @@ public static class LocalDddBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            methodName ??= nameof(DenyAllAccess);   
-            return builder.SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
+            methodName ??= nameof(DenyAllAccess);
+
+            var typedBuilder = builder.SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>(
+                ServiceLifetime.Singleton,
+                null,
+                methodName,
+                filePath,
+                lineNumber
+            );
+
+            return typedBuilder;
         }
     }
 }

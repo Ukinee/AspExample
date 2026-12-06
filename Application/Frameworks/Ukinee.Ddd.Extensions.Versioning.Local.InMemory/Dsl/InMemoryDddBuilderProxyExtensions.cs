@@ -4,7 +4,6 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
-using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.Extensions.Versioning.Local.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Implementations;
 using Ukinee.Ddd.Local.Dsl;
@@ -19,7 +18,7 @@ public static class InMemoryDddBuilderProxyExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> RegisterReplicationLeaf(
+        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
             Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
                 LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
             string? methodName = null,
@@ -27,7 +26,7 @@ public static class InMemoryDddBuilderProxyExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            methodName ??= nameof(RegisterReplicationLeaf);
+            methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
@@ -35,16 +34,16 @@ public static class InMemoryDddBuilderProxyExtensions
 
             void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
             {
-                builder.SetReadonlyRepository<VersionedInMemoryReader<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
+                builder.SetReadonlyRepository<VersionedInMemoryReader<TIdentifier, TEntity>>(
                     ServiceLifetime.Singleton,
                     def =>
                     {
-                        def.AddService<VersionedInMemoryState<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
+                        def.AddService<VersionedInMemoryState<TIdentifier, TEntity>>(
                             declarationPlace,
                             ServiceLifetime.Singleton
                         );
 
-                        def.AddService<VersionedInMemoryCursorStore<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>, ICursorStore<TEntity>>(
+                        def.AddService<VersionedInMemoryCursorStore<TIdentifier, TEntity>, ICursorStore<TEntity>>(
                             declarationPlace,
                             ServiceLifetime.Singleton
                         );
@@ -53,7 +52,7 @@ public static class InMemoryDddBuilderProxyExtensions
                     filePath,
                     lineNumber
                 );
-                
+
                 builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
                 dddConfigurator.Invoke(builder);

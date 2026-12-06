@@ -16,7 +16,9 @@ public interface IDiagnosticSink
 public interface IDiagnostic
 {
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
+
+    public object Source { get; }
+
     public string Format(IndentationHelper helper);
 }
 
@@ -24,15 +26,15 @@ public class GeneralDiagnostic : IDiagnostic
 {
     private readonly string _message;
 
-    public GeneralDiagnostic(DiagnosticSeverity severity, IDslNode node, string message)
+    public GeneralDiagnostic(DiagnosticSeverity severity, object source, string message)
     {
         _message = message;
         Severity = severity;
-        Node = node;
+        Source = source;
     }
 
     public DiagnosticSeverity Severity { get; }
-    public IDslNode Node { get; }
+    public object Source { get; }
 
     public string Format(IndentationHelper helper)
     {

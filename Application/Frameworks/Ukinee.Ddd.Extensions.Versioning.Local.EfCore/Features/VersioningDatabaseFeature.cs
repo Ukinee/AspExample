@@ -1,8 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Domain;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 using Ukinee.Ddd.Local.EfCore.Contracts;
 
 namespace Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
+
+public class ChangeSequenceEntry
+{
+    [MaxLength(128)] public required string Tag { get; init; }
+
+    public required long Value { get; init; }
+}
+
+public static class ChangeSequenceEntryUtils<TTag>
+{
+    public static string Key => typeof(TTag).Name;
+    public static string TableName => "__ChangeSequence";
+}
 
 public class VersioningDatabaseFeature<TTag> : IDatabaseFeature<TTag>
 {

@@ -2,11 +2,13 @@
 using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
 using Ukinee.Ddd.Extensions.Versioning.Domain;
 using Ukinee.Ddd.Extensions.Versioning.Dsl;
+using Ukinee.Ddd.Extensions.Versioning.Local.Dsl;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.External.Api.Utils;
 using Ukinee.Ddd.Local.AspNetCore;
@@ -76,8 +78,15 @@ public static class ApiServerFeatureBuilderExtensions
 
             var feature = builder.Feature;
 
+            var hint = DddHints.Replication.MissingReplicationSource();
+
+            var syncConsumer = new SynchronizationSotConsumerNode(declarationPlace);
+            feature.Extensions.Add(syncConsumer);
+            SyncConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-                VersioningConstants.VersioningFeature<TEntity, TTombstone>(),
+                DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
+                hint,
                 EndpointType.CustomRequireDddFeature,
                 pattern,
                 declarationPlace,
@@ -87,23 +96,26 @@ public static class ApiServerFeatureBuilderExtensions
                         .MapGet(
                             pattern,
                             async (
-                                [FromRoute] long fromVersion,
+                                [FromRoute] long version,
+                                [FromQuery] int? entityCursor, 
+                                [FromQuery] int? tombstoneCursor,
                                 [FromServices] ISyncDataReader<TIdentifier, TEntity, TTombstone> reader,
                                 [FromServices] IMapper mapper,
                                 [FromServices] IUserContextProvider userContextProvider,
                                 CancellationToken ct
                             ) =>
                             {
+                                var cursor = new SyncCursor(version, entityCursor ?? SyncCursor.Start, tombstoneCursor ?? SyncCursor.Start);
                                 var userContext = userContextProvider.GetActiveUserContext();
 
                                 throw new NotImplementedException();
 
-                                var result = await reader.ReadPage(userContext);
+                                // var result = await reader.ReadPage(userContext);
 
                                 // return (IResult)TypedResults.Ok(response);
                             }
                         )
-                        .WithName($"Sync{typeof(TEntity).Name}");
+                        .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}");
 
                     return endpoint;
                 }
@@ -112,7 +124,7 @@ public static class ApiServerFeatureBuilderExtensions
             if (routeBuilder != null)
                 endpointDefinition.Configurations.Add(routeBuilder);
 
-            feature.Add(endpointDefinition);
+            feature.Endpoints.Add(endpointDefinition);
 
             return builder;
         }

@@ -16,17 +16,17 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
     extension<TTag, TContext>(DatabaseDatasourceDefinition<TTag, TContext> definition)
     where TContext : TaggedDbContext<TTag, TContext>
     {
-        public DatabaseDatasourceDefinition<TTag, TContext> SetVersioning<T>(
+        public DatabaseDatasourceDefinition<TTag, TContext> SetVersioningSourceOfTruth<T>(
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
             string? methodName = null
         )
         where T : class, IDatabaseVersionStrategy<TTag>
         {
-            methodName ??= nameof(SetVersioning);   
+            methodName ??= nameof(SetVersioningSourceOfTruth);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-            var feature = definition.GetOrCreate(LocalDatabaseVersioningConstants.VersionFeatures, declarationPlace);
+            var feature = definition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationPlace);
 
             feature.AddService<T, IDatabaseVersionStrategy<TTag>>(declarationPlace, ServiceLifetime.Singleton);
             feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationPlace, ServiceLifetime.Singleton);

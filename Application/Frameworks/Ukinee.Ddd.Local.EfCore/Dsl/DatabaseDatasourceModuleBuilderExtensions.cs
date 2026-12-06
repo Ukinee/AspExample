@@ -11,6 +11,9 @@ namespace Ukinee.Ddd.Local.EfCore.Dsl;
 public class LocalDatabaseDddConstants
 {
     public const string TaggedDatabaseFeature = "Core.TaggedDatabase";
+    public const string SyncCursor = "Extensions.Versioning.Database.SyncCursor";
+    public const string Versions = "Extensions.Versioning.Database.VersionFeatures";
+    
 }
 
 public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module)
@@ -33,6 +36,7 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
         }
 
         var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationPlace);
+        module.Extensions.Add(definition);
 
         var feature = definition.GetOrCreate(LocalDatabaseDddConstants.TaggedDatabaseFeature, declarationPlace);
 
@@ -41,7 +45,6 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
 
         databaseConfigurator?.Invoke(definition);
 
-        module.Add(definition);
 
         return module;
     }
