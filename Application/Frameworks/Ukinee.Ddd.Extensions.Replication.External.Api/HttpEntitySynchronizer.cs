@@ -34,12 +34,7 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
     {
         await target.Clear(cancellationToken);
 
-        var requestUri = RelationalPathUtils.FindAll<TEntity>(); // todo: to separate endpoint
-        using var request = CreateRequest(userContext, HttpMethod.Get, requestUri);
-
-        var responses = ReadJsonStreamAsync<TResponse>(request, cancellationToken);
-        var entities = mapService.Map(responses, cancellationToken);
-        await target.Upsert(entities, cancellationToken);
+        throw new NotImplementedException();
     }
 
     private async Task CatchUpInternal<TTarget>(
@@ -55,7 +50,7 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
         {
             var syncCursor = await target.GetLastKnownCursor(cancellationToken);
 
-            var requestUrl = RelationalPathUtils.Sync<TEntity>(syncCursor.ToTemplate());
+            var requestUrl = GetRequestUrl(syncCursor);
 
             using var request = CreateRequest(userContext, HttpMethod.Get, requestUrl);
 
@@ -79,4 +74,6 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
         }
         while (response.HasMore && !cancellationToken.IsCancellationRequested);
     }
+
+    protected abstract string GetRequestUrl(SyncCursor syncCursor);
 }

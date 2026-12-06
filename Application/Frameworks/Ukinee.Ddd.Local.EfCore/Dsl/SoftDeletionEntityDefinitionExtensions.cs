@@ -63,7 +63,7 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
             );
 
             builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
-            builder.SetRemover<SoftTrackedRemover<TIdentifier, TEntity>>(methodName, filePath, lineNumber);
+            builder.SetRemover<SoftLocalRemover<TIdentifier, TEntity>>(methodName, filePath, lineNumber);
 
             dddConfigurator.Invoke(builder);
         }

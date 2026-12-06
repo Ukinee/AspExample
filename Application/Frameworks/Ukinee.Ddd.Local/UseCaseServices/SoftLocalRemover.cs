@@ -9,7 +9,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Local.EfCore.SoftDeletion.UseCaseServices;
 
-public sealed class SoftTrackedRemover<TIdentifier, TEntity>(
+public sealed class SoftLocalRemover<TIdentifier, TEntity>(
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessValidator,
     IPublisher publisher,

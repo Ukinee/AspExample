@@ -22,7 +22,7 @@ public static class ApiServerFeatureBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSynchronizationSource(
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSynchronizationSourceForLeaves(
             int batchSize = 200,
             Action<RouteHandlerBuilder>? routeBuilder = null,
             [CallerFilePath] string filePath = "",
@@ -80,9 +80,9 @@ public static class ApiServerFeatureBuilderExtensions
 
             var hint = DddHints.Replication.MissingReplicationSource();
 
-            var syncConsumer = new SynchronizationSotConsumerNode(declarationPlace);
+            var syncConsumer = new ServerSynchronizationSotConsumer(declarationPlace);
             feature.Extensions.Add(syncConsumer);
-            SyncConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            SyncProviderConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
             
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),

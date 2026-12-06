@@ -32,8 +32,8 @@ public static class AsSynchronizationSourceOfTruthExtension
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var feature = builder.FeatureAggregate;
-            feature.Parent.Extensions.Add(new SynchronizationSotNode(declarationPlace));
-            SyncConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationPlace));
+            SyncProviderConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
             
             var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
             var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationPlace);

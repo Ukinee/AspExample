@@ -4,9 +4,12 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.Local.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Local.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Implementations;
 using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.Dsl.Helpers;
 using Ukinee.Ddd.Local.InMemory.Dsl;
 using Ukinee.Ddd.Local.UseCaseServices;
 
@@ -29,8 +32,12 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            SyncConsumerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(proxy.Module, declarationPlace);
+            proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
-            return proxy.ConfigureClean(ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+            return LocalCleanRegisterHelper.RegisterClean<
+                InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>,
+                TTag, TIdentifier, TEntity>(proxy.Module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 
             void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
             {

@@ -5,6 +5,8 @@ using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.Contracts;
 using Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.Services;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Dsl;
+using Ukinee.Ddd.Extensions.Versioning.Local.Dsl;
 using Ukinee.Ddd.External.Api.Domain;
 using Ukinee.Ddd.SignalR.Client.Dsl;
 
@@ -22,8 +24,10 @@ public static class SignalRClientFeatureBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            methodName ??= nameof(RegisterSynchronizationNotificationSource);   
+            methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            SyncConsumerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(builder.FeatureAggregate.Parent, declarationPlace);
+            builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationPlace));
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(
                 feature =>

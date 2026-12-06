@@ -64,15 +64,14 @@ public static class SetupExampleServerExtension
                     .HardDeletionDatabaseStorageContext(contextConfigurator => contextConfigurator
                         .Ddd.Register(dddConfigurator => dddConfigurator
                             .AllowAllAccess()
-                            // .AsSynchronizationSourceOfTruth()
+                            .AsSynchronizationSourceOfTruth()
                             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                         )
                         .ApiServer.Register(
                             config.ApiBaseRoute,
                             apiServerConfigurator => apiServerConfigurator
-                                // .AddSynchronizationSource()
-                                // .AddReplicationSource()
+                                .AddSynchronizationSourceForLeaves()
                                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                         )
                     )

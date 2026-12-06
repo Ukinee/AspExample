@@ -24,7 +24,7 @@ public static class SignalRServerFeatureBuilderExtensions
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var builder = registerer.SetSignalRSink<ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
-            builder.FeatureAggregate.Extensions.Add(new ClientSyncNotificationSourceNode(declarationPlace));
+            builder.FeatureAggregate.Extensions.Add(new ServerClientSyncNotificationSource(declarationPlace));
 
             return builder;
         }

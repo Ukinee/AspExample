@@ -80,7 +80,7 @@ public static class SetupAuthServerServices
                                     .SetPolicyAuth(announcementPolicy)
                                     .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                                     .AddReplicationSource()
-                                    .AddSynchronizationSource()
+                                    .AddSynchronizationSourceForLeaves()
                             )
                             .SignalRNotificationServer.Register<THub>(signalRConfigurator => signalRConfigurator
                                 .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()

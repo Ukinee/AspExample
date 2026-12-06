@@ -5,29 +5,29 @@ using Ukinee.Ddd.Extensions.Versioning.Dsl;
 
 namespace Ukinee.Ddd.Extensions.Versioning.Local.Dsl;
 
-public static class SyncConsistencyValidatorHelper
+public static class SyncProviderConsistencyValidatorHelper
 {
     public static void AddIfNotExists<TTag, TIdentifier, TEntity>(IEntityModuleNode moduleNode, DeclarationPlace declarationPlace)
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
-        if (moduleNode.CrossFeatureValidators.OfType<SyncConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
+        if (moduleNode.CrossFeatureValidators.OfType<SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
             return;
 
-        var validator = new SyncConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationPlace);
+        var validator = new SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationPlace);
 
         moduleNode.CrossFeatureValidators.Add(validator);
     }
 }
 
-public sealed class SyncConsistencyValidator<TTag, TIdentifier, TEntity> : IValidatorNode
+public sealed class SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity> : IValidatorNode
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
     private readonly IEntityModuleNode _storageModule;
     public DeclarationPlace DeclarationPlace { get; }
 
-    public SyncConsistencyValidator(IEntityModuleNode storageModule, DeclarationPlace place)
+    public SyncProviderConsistencyValidator(IEntityModuleNode storageModule, DeclarationPlace place)
     {
         _storageModule = storageModule;
         DeclarationPlace = place;
@@ -35,9 +35,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
     {
-        var hasSot = _storageModule.Traverse().OfType<ISynchronizationSotNode>().Any();
-        var hasConsumers = _storageModule.Traverse().OfType<ISynchronizationSotConsumerNode>().Any();
-        var hasClientNotification = _storageModule.Traverse().OfType<IClientSyncNotificationSourceNode>().Any();
+        var hasSot = _storageModule.Traverse().OfType<IServerAsSynchronizationSot>().Any();
+        var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
+        var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
         if (hasConsumers && !hasSot)
             sink.Report(new SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));

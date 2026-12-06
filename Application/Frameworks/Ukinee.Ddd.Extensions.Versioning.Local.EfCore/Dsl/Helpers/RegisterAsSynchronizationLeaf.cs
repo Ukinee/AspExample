@@ -4,6 +4,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Extensions.Versioning.Contracts;
+using Ukinee.Ddd.Extensions.Versioning.Dsl;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Features;
 using Ukinee.Ddd.Extensions.Versioning.EfCore.Services;
 using Ukinee.Ddd.Extensions.Versioning.Local.Contracts;
@@ -34,6 +35,8 @@ public static class SynchronizationLeafRegistererHelper
         methodName ??= nameof(RegisterAsDatabaseSynchronizationLeaf);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        SyncConsumerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(module, declarationPlace);
+        module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
         return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 

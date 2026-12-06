@@ -36,6 +36,14 @@
     <Project Path="Application/Frameworks/Ukinee.Ddd.SignalR.Server/Ukinee.Ddd.SignalR.Server.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Dsl.Core/Ukinee.Dsl.Core.csproj" />
   </Folder>
+  <Folder Name="/Application/Frameworks/Ddd/Client/" />
+  <Folder Name="/Application/Frameworks/Ddd/Client/Extensions/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/Extensions/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/Store/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/Transport/" />
+  <Folder Name="/Application/Frameworks/Ddd/Server/" />
+  <Folder Name="/Application/Frameworks/Ddd/Server/Extensions/" />
   <Folder Name="/Application/Frameworks/Ddd/Tests/">
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Tests.Common/Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Tests.Domain/Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />

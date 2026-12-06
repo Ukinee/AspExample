@@ -4,6 +4,7 @@ using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Local.Dsl;
+using Ukinee.Ddd.Local.Dsl.Helpers;
 using Ukinee.Ddd.Local.InMemory.Repositories;
 using Ukinee.Ddd.Local.UseCases;
 using Ukinee.Ddd.Local.UseCaseServices;
@@ -26,7 +27,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
 
-        return ConfigureClean(ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+        return LocalCleanRegisterHelper.RegisterClean<
+            InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>,
+            TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
         {
@@ -45,32 +48,6 @@ where TEntity : class, IEntity<TIdentifier>
             dddConfigurator.Invoke(builder);
         }
     }
-
-    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> ConfigureClean(
-        ServiceLifetime defaultServiceLifetime,
-        Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
-        string? methodName = null,
-        [CallerFilePath] string filePath = "",
-        [CallerLineNumber] int lineNumber = 0
-    )
-    {
-        methodName ??= nameof(ConfigureClean);
-        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-
-        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace, module);
-        module.Features.Add(feature);
-
-        var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(
-            module,
-            feature,
-            defaultServiceLifetime,
-            true
-        );
-
-        dddConfigurator.Invoke(builder);
-
-        return module;
-    }
 }
 
 public static class InMemoryEntityDefinitionExtensions
@@ -81,10 +58,12 @@ public static class InMemoryEntityDefinitionExtensions
     {
         public InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(Action<IServiceCollection> action,
+        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(
+            Action<IServiceCollection> action,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
