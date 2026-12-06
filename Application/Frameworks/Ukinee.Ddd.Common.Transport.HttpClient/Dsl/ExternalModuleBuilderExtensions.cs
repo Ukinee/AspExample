@@ -1,0 +1,32 @@
+﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.DependencyInjection.Core;
+
+namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
+
+public static class ExternalModuleBuilderExtensions
+{
+    extension<TTag, TIdentifier, TEntity>(EntityDefinition<TTag, TIdentifier, TEntity> entityDefinition)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>
+    {
+        public EntityDefinition<TTag, TIdentifier, TEntity> ApiTransportContext(
+            Action<ApiTransportEntityModule<TTag, TIdentifier, TEntity>> builder,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0,
+            string? methodName = null
+        )
+        {
+            methodName ??= nameof(ApiTransportContext);
+            var declaration = new DeclarationPlace(methodName, filePath, lineNumber);
+
+            var apiTransportEntityModule = new ApiTransportEntityModule<TTag, TIdentifier, TEntity>(entityDefinition, declaration);
+            entityDefinition.Modules.Add(apiTransportEntityModule);
+
+            builder.Invoke(apiTransportEntityModule);
+
+            return entityDefinition;
+        }
+    }
+}

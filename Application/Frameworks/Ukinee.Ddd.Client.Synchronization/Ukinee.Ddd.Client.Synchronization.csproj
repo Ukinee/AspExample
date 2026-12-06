@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Synchronization\Ukinee.Ddd.Common.Synchronization.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Versioning\Ukinee.Ddd.Common.Versioning.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient.Domain\Ukinee.Ddd.Common.Transport.HttpClient.Domain.csproj" />
+      <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />
+    </ItemGroup>
+
+</Project>

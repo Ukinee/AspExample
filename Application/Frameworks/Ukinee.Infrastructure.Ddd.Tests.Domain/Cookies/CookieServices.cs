@@ -1,8 +1,8 @@
 ﻿using FluentValidation;
-using Ukinee.Ddd.External.Contracts;
-using Ukinee.Ddd.Local.Contracts;
-using Ukinee.Ddd.SignalR.Server.Contracts;
-using Ukinee.Ddd.SignalR.Server.Services;
+using Ukinee.Ddd.Common.Transport.Contracts;
+using Ukinee.Ddd.Common.Storage.Contracts;
+using Ukinee.Ddd.Server.SignalR.Contracts;
+using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;

@@ -1,0 +1,107 @@
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Transport.Contracts;
+using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
+using Ukinee.Ddd.Common.Transport.HttpClient.GatewayServices;
+using Ukinee.Ddd.Common.Transport.HttpClient.UseCaseServicesAdapters;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
+
+namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
+
+public class ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> module)
+where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+where TEntity : class, IEntity<TIdentifier>
+{
+    public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Register<TResponse>(
+        Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory,
+        string? methodName = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TResponse : class
+    {
+        methodName ??= nameof(Register);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+        RegisterClear<TResponse>(
+            dddBuilder =>
+            {
+                dddBuilder.SetRemoteReader<ExternalGatewayReaderAdapter<TIdentifier, TEntity, TResponse>>(
+                    null,
+                    definition =>
+                    {
+                        definition.AddService<
+                            HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>,
+                            IExternalGatewayReader<TIdentifier, TResponse>
+                        >(declarationPlace, ServiceLifetime.Scoped);
+                    },
+                    methodName,
+                    filePath,
+                    lineNumber
+                );
+
+                dddBuilder.SetRemover<ExternalGatewayRemoveAdapter<TIdentifier, TEntity>>(methodName, filePath, lineNumber);
+
+                factory?.Invoke(dddBuilder);
+            },
+            ServiceLifetime.Scoped,
+            methodName,
+            filePath,
+            lineNumber
+        );
+
+        return module;
+    }
+
+    public ApiTransportEntityModule<TTag, TIdentifier, TEntity> RegisterClear<TResponse>(
+        Action<ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> action,
+        ServiceLifetime serviceLifeTime = ServiceLifetime.Scoped,
+        string? methodName = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    where TResponse : class
+    {
+        methodName ??= nameof(RegisterClear);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace, module);
+        module.Features.Add(feature);
+
+        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(module, feature, serviceLifeTime);
+
+        action.Invoke(builder);
+
+        return module;
+    }
+}
+
+public static class ExternalEntityDefinitionExtensions
+{
+    extension<TTag, TIdentifier, TEntity>(ApiTransportEntityModule<TTag, TIdentifier, TEntity> module)
+    where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
+    where TEntity : class, IEntity<TIdentifier>
+    {
+        public ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
+
+        public ApiTransportEntityModule<TTag, TIdentifier, TEntity> WithServices(
+            Action<IServiceCollection> action,
+            string? methodName = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            methodName ??= nameof(WithServices);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+            var node = new ActionRegistererNode(declarationPlace, action);
+
+            module.Extensions.Add(node);
+
+            return module;
+        }
+    }
+}

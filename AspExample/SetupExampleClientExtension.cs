@@ -1,26 +1,18 @@
-﻿using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
+﻿using Ukinee.Ddd.Client.SignalR.Dsl;
+using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
+using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
+using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
+using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.Dsl;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Dsl;
-using Ukinee.Ddd.Extensions.Versioning.Local.InMemory.Dsl;
-using Ukinee.Ddd.Extensions.Versioning.SignalR;
-using Ukinee.Ddd.External.Api.Dsl;
-using Ukinee.Ddd.Local.AspNetCore;
-using Ukinee.Ddd.Local.Dsl;
-using Ukinee.Ddd.Local.EfCore.Contracts;
-using Ukinee.Ddd.Local.EfCore.Dsl;
-using Ukinee.Ddd.Local.Extensions.Authorization.Tests.Extensions;
-using Ukinee.Ddd.Local.InMemory.Dsl;
-using Ukinee.Ddd.SignalR.Client.Dsl;
-using Ukinee.Ddd.SignalR.Server.Services;
-using Ukinee.Ddd.SignalR.Server.Startup;
+using Ukinee.Ddd.Server.Storage.Authorization.Tests.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models.Contracts;
 using Ukinee.Users.Startup;
 
 namespace AspExample;
@@ -30,7 +22,6 @@ public static class SetupExampleClientExtension
     extension(IServiceCollection serviceCollection)
     {
         public IServiceCollection RegisterExampleClient<THub>(IConfigurationManager configuration, ServerConfig config)
-        where THub : HubBase
         {
             var mediatrOptions = new MediatRConfig {
                 AssembliesToScanHandlers = [typeof(SetupAuthServerServices).Assembly]
@@ -44,9 +35,7 @@ public static class SetupExampleClientExtension
 
             var policy = new RegistrationPolicy()
                 .Ignore<IDisposable>()
-                .AllowMultiple<IApiServerDefinition>()
-                .AllowMultiple(typeof(IDatabaseFeature<>))
-                .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));
+                .AllowMultiple(typeof(IDatabaseFeature<>));
 
             serviceCollection.SetupCommonServices(mediatrOptions);
             serviceCollection.SetupUsers(configuration, userConfig);
@@ -55,13 +44,11 @@ public static class SetupExampleClientExtension
                 .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
                 .AddScoped<IUserContextProvider, HttpUserContextProvider>();
 
-            serviceCollection.RegisterLocalSignalRServer<THub>();
-            
             serviceCollection
                 .RegisterModule<ExampleTag>()
-                .DatabaseDatasource.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
-                    .Configure((sp, builder) => { })
-                )
+                // .DatabaseDatasou\rce.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
+                //     .Configure((sp, builder) => { })
+                // )
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
                     .InMemoryStoreContext(contextConfigurator => contextConfigurator
                         .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator

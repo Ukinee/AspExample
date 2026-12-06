@@ -1,0 +1,72 @@
+﻿using System.Runtime.CompilerServices;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.Synchronization.Domain;
+using Ukinee.Ddd.Common.Synchronization.Dsl;
+using Ukinee.Ddd.Common.Versioning.Contracts;
+using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Ddd.Server.Synchronization.Contracts;
+using Ukinee.Ddd.Server.Synchronization.Dsl;
+using Ukinee.Ddd.Server.Synchronization.Implementations;
+using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Services;
+
+namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
+
+public static class AsSynchronizationSourceOfTruthExtension
+{
+    extension<TTag, TIdentifier, TEntity, TModule>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
+    {
+        public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>  AsSynchronizationSourceOfTruth(
+            string? methodName = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            methodName ??= nameof(AsSynchronizationSourceOfTruth);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
+            var feature = builder.FeatureAggregate;
+            feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationPlace));
+            SyncProviderConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            
+            var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
+            var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationPlace);
+
+            var simpleTombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, SimpleTombstone<TIdentifier, TEntity>>();
+            var simpleDef = feature.GetOrCreate(simpleTombstoneKey, declarationPlace);
+
+            var repositoryKey = DddConstants.Repository;
+            var repositoryDef = feature.GetOrCreate(repositoryKey, declarationPlace);
+
+            tombstoneDef.AddService<TombstoneSyncDataReader<TIdentifier, TEntity>, ISyncDataReader<TIdentifier, TEntity, Tombstone<TIdentifier, TEntity>>>(
+                declarationPlace,
+                ServiceLifetime.Scoped
+            );
+
+            simpleDef.AddService<SimpleTombstoneSyncDataReader<TIdentifier, TEntity>, ISyncDataReader<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
+                declarationPlace,
+                ServiceLifetime.Scoped
+            );
+
+            repositoryDef.AddService<TombstoneReader<TTag, TIdentifier, TEntity>, ITombstoneReader<TIdentifier, TEntity>>(
+                declarationPlace,
+                ServiceLifetime.Scoped
+            );
+
+            repositoryDef.AddService<DatabaseTombstoneRepository<TTag, TIdentifier, TEntity>, ITombstoneRepository<TIdentifier, TEntity>>(
+                declarationPlace,
+                ServiceLifetime.Scoped
+            );
+
+            builder.WithVersioningFeature();
+
+            return builder;
+        }
+    }
+}

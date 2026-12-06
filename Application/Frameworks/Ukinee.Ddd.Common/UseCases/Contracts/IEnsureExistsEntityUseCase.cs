@@ -9,5 +9,5 @@ where TEntity : IEntity<TIdentifier>
 where TIdentifier : struct
 {
     public Task<TEntity> Execute(UserContext userContext, TIdentifier identifier, TPayload payload, CancellationToken cancellationToken);
-    public Task<IReadOnlyCollection<TEntity>> Execute(UserContext userContext, IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TPayload>> payloads, CancellationToken cancellationToken);
+    public Task<IReadOnlyCollection<TEntity>> Execute(UserContext userContext, IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads, CancellationToken cancellationToken);
 }

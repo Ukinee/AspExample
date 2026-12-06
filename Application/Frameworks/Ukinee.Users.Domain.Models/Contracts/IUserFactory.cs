@@ -1,6 +1,6 @@
-﻿using Ukinee.Users.Domain.ValueObjects;
+﻿using Ukinee.Users.Domain.Models.ValueObjects;
 
-namespace Ukinee.Users.Domain.Contracts;
+namespace Ukinee.Users.Domain.Models.Contracts;
 
 public interface IUserFactory
 {

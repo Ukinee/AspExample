@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Ardalis.Specification" Version="9.3.1" />
+      <PackageReference Include="Ardalis.Specification.EntityFrameworkCore" Version="9.3.1" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.DbAccess\Ukinee.DbAccess.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient\Ukinee.Ddd.Common.Transport.HttpClient.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Storage\Ukinee.Ddd.Common.Storage.csproj" />
+    </ItemGroup>
+
+</Project>

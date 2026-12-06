@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Users.Domain;
+﻿namespace Ukinee.Users.Domain.Models;
 
 public class TokenOptions
 {

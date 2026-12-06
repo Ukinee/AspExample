@@ -1,10 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.External.Contracts;
+using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 using Ukinee.Infrastructure.Options.Extensions;
-using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models;
+using Ukinee.Users.Domain.Models.Contracts;
 using Ukinee.Users.Infrastructure.Services;
 using Ukinee.Users.Startup;
 
@@ -17,7 +17,7 @@ public static class SetupClientTestingServicesExtension
         public IServiceCollection SetupClientTestingServices(IConfigurationManager configuration, UserOptionsConfig config)
         {
             services.AddSingleton<IUserTokenFactory, TokenFactory>();
-            services.AddSingleton<IUserTokenStore, TestingUserTokenStore>();
+            services.AddSingleton<IBearerTokenStore, TestingUserTokenStore>();
 
             services.ConfigureJson<TokenOptions>(configuration, config.TokenOptionsSectionName, config.TokenOptionsFilePath);
 

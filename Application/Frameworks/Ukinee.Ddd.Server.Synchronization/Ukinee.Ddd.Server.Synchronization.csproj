@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Synchronization\Ukinee.Ddd.Common.Synchronization.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Versioning\Ukinee.Ddd.Common.Versioning.csproj" />
+    </ItemGroup>
+
+</Project>

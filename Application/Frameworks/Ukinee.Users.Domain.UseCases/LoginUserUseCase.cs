@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Ukinee.Users.Domain.Contracts;
-using Ukinee.Users.Domain.Exceptions;
-using Ukinee.Users.Domain.ValueObjects;
+using Ukinee.Users.Domain.Models.Contracts;
+using Ukinee.Users.Domain.Models.Exceptions;
+using Ukinee.Users.Domain.Models.ValueObjects;
 
 namespace Ukinee.Users.Domain.UseCases;
 
@@ -9,10 +9,10 @@ public class LoginUserUseCase(
     IUserReader userReader,
     IUserCredentialsUpdater userCredentialsUpdater,
     IUserTokenFactory userTokenFactory,
-    IPasswordHasher<User> passwordHasher
+    IPasswordHasher<Models.User> passwordHasher
 )
 {
-    private readonly string _dummyHash = passwordHasher.HashPassword(User.Dummy, "cool_dummy_password_11><23");
+    private readonly string _dummyHash = passwordHasher.HashPassword(Models.User.Dummy, "cool_dummy_password_11><23");
 
     public async Task<string> Execute(UserCredentials userCredentials, CancellationToken cancellationToken)
     {
@@ -20,7 +20,7 @@ public class LoginUserUseCase(
 
         if (existingUser == null)
         {
-            passwordHasher.VerifyHashedPassword(User.Dummy, _dummyHash, userCredentials.Password);
+            passwordHasher.VerifyHashedPassword(Models.User.Dummy, _dummyHash, userCredentials.Password);
 
             throw new InvalidCredentialsException(userCredentials.Username);
         }
@@ -35,12 +35,12 @@ public class LoginUserUseCase(
         };
     }
 
-    private string CreateToken(User user)
+    private string CreateToken(Models.User user)
     {
         return userTokenFactory.Generate(user);
     }
 
-    private async Task<string> RehashAndCreateToken(User user, UserCredentials credentials, CancellationToken cancellationToken)
+    private async Task<string> RehashAndCreateToken(Models.User user, UserCredentials credentials, CancellationToken cancellationToken)
     {
         var updatedUser = await userCredentialsUpdater.Rehash(user, credentials, cancellationToken);
 

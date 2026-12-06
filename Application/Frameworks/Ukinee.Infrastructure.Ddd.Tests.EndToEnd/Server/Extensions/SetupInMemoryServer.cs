@@ -1,21 +1,15 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
-using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Local.AspNetCore;
-using Ukinee.Ddd.Local.Dsl;
-using Ukinee.Ddd.Local.EfCore.Contracts;
-using Ukinee.Ddd.Local.InMemory.Dsl;
-using Ukinee.Ddd.SignalR.Server.Services;
-using Ukinee.Ddd.SignalR.Server.Startup;
+using Ukinee.Ddd.Server.SignalR.Services;
+using Ukinee.Ddd.Server.SignalR.Startup;
+using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
-using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
-using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
-using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models.Contracts;
 using Ukinee.Users.Startup;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;

@@ -1,7 +1,6 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Users;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -10,7 +9,7 @@ namespace Ukinee.Ddd.Common.Utils.Extensions;
 public static class IIdentifierReaderExtensions
 {
     extension<TIdentifier, TEntity>(IEntityReader<TIdentifier, TEntity> reader)
-    where TIdentifier : notnull
+    where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
         public async Task<TEntity> GetByIdAsync(

@@ -1,6 +1,5 @@
 ﻿using MediatR;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Users.Common.ValueObjects;
 

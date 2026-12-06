@@ -22,15 +22,17 @@
 
     <ItemGroup>
 
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Extensions.Versioning.Local.InMemory\Ukinee.Ddd.Extensions.Versioning.Local.InMemory.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Storage.InMemory\Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
 
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Local.Extensions.Authorization.Tests\Ukinee.Ddd.Local.Extensions.Authorization.Tests.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Storage.Authorization.Tests\Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
 
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.SignalR.Client\Ukinee.Ddd.SignalR.Client.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />
+
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.Storage.EfCore\Ukinee.Ddd.Server.Synchronization.Storage.EfCore.csproj" />
 
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
 
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Local.AspNetCore\Ukinee.Ddd.Local.AspNetCore.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Storage.ApiServer\Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.EndToEnd\Ukinee.Infrastructure.Ddd.Tests.EndToEnd.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj" />

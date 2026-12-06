@@ -1,6 +1,6 @@
 ﻿using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Users.Domain.Contracts;
+namespace Ukinee.Users.Domain.Models.Contracts;
 
 public interface IUserContextProvider
 {

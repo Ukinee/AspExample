@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Ukinee.Ddd.Local.EfCore.Context;
-using Ukinee.Ddd.Local.EfCore.Contracts;
+using Ukinee.Ddd.Common.Storage.EfCore.Context;
+using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;

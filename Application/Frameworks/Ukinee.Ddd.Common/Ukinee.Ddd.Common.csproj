@@ -20,9 +20,4 @@
       <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Replica\Contracts\" />
-      <Folder Include="Replica\Implementations\" />
-    </ItemGroup>
-
 </Project>

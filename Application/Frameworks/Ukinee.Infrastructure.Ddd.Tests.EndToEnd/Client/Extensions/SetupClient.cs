@@ -1,10 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
+using Ukinee.Ddd.Common.Transport.HttpClient.Services;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.External.Api.Dsl;
-using Ukinee.Ddd.External.Api.Services;
-using Ukinee.Ddd.SignalR.Client.Dsl;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;

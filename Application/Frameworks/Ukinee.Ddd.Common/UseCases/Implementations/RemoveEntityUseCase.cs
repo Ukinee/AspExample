@@ -7,7 +7,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Common.UseCases;
 
 public class RemoveEntityUseCase<TIdentifier, TEntity>(IEntityRemover<TIdentifier, TEntity> remover) : IRemoveEntityUseCase<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public Task Execute(UserContext userContext, TEntity entity, CancellationToken cancellationToken) =>
@@ -27,7 +27,7 @@ public class TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>
     IRemoveEntityUseCase<TIdentifier, TEntity> inner,
     IUnitOfWorkFactory unitOfWorkFactory
 ) : IRemoveEntityUseCase<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public async Task Execute(UserContext userContext, TEntity entity, CancellationToken cancellationToken)

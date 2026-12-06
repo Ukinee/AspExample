@@ -5,7 +5,6 @@
         <LangVersion>latestmajor</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <RootNamespace>Ukinee.Ddd.DependencyInjection</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>

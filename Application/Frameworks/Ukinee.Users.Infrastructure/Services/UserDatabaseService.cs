@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Ukinee.Users.Databases;
 using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
-using Ukinee.Users.Domain.ValueObjects;
+using Ukinee.Users.Domain.Models.Contracts;
+using Ukinee.Users.Domain.Models.ValueObjects;
+using User = Ukinee.Users.Domain.Models.User;
 
 namespace Ukinee.Users.Infrastructure.Services;
 

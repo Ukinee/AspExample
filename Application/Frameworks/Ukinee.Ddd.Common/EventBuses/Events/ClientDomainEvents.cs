@@ -1,5 +1,4 @@
 ﻿using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
 using Ukinee.Users;
 using Ukinee.Users.Common.ValueObjects;
 

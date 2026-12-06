@@ -25,12 +25,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient\Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.csproj" />
-        <ProjectReference Include="..\Ukinee.Ddd.Local.AspNetCore\Ukinee.Ddd.Local.AspNetCore.csproj" />
-        <ProjectReference Include="..\Ukinee.Ddd.Local.InMemory\Ukinee.Ddd.Local.InMemory.csproj" />
-        <ProjectReference Include="..\Ukinee.Ddd.SignalR.Client\Ukinee.Ddd.SignalR.Client.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Client.Synchronization.SignalR\Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Server.Storage.ApiServer\Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Common.Storage.InMemory\Ukinee.Ddd.Common.Storage.InMemory.csproj" />
+        <ProjectReference Include="..\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />
         <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
-        <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning.Local.Postgres\Ukinee.Ddd.Extensions.Versioning.Local.Postgres.csproj" />
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />
         <ProjectReference Include="..\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj"/>

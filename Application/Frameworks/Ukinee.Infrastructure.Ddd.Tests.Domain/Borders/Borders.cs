@@ -1,8 +1,8 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
-using Ukinee.Ddd.Extensions.Versioning.Contracts;
-using Ukinee.Ddd.Local.Extensions.Authorization.Domain;
-using Ukinee.Ddd.SignalR.Server.Contracts;
+using Ukinee.Ddd.Common.Versioning.Contracts;
+using Ukinee.Ddd.Server.SignalR.Contracts;
+using Ukinee.Ddd.Server.Storage.Authorization.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 

@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient\Ukinee.Ddd.Common.Transport.HttpClient.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Storage\Ukinee.Ddd.Common.Storage.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Mapster" Version="10.0.14" />
+    </ItemGroup>
+
+</Project>

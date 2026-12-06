@@ -1,12 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Ukinee.DbAccess.Extensions;
-using Ukinee.Ddd.Common.EntityFeatures.Extensions;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
-using Ukinee.Ddd.Local.Contracts;
+using Ukinee.Ddd.Common.Utils.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.Mocks;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
-using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Features.Repositories.Specifications;

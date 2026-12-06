@@ -116,7 +116,7 @@ namespace Ukinee.Ddd.Common.Identifiers.SourceGenerators.Identifiers
             sb.AppendLine("{");
 
             sb.AppendLine(
-                $"    public readonly partial record struct {info.OriginalTypeName} : Ukinee.Ddd.External.Api.Domain.IRouteParams"
+                $"    public readonly partial record struct {info.OriginalTypeName} : Ukinee.Ddd.Common.Transport.HttpClient.Domain.IRouteParams"
             );
 
             sb.AppendLine("    {");

@@ -1,18 +1,20 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
+using Ukinee.Ddd.Client.SignalR.Contracts;
+using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.External.Contracts;
-using Ukinee.Ddd.Local.Dsl;
-using Ukinee.Ddd.SignalR.Client.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 using Ukinee.Users.Common.ValueObjects;
-using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models;
+using Ukinee.Users.Domain.Models.Contracts;
 using Ukinee.Users.Startup;
+using User = Ukinee.Users.Domain.Models.User;
+using UserIdentifier = Ukinee.Users.Domain.Models.UserIdentifier;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Extensions;
 
@@ -54,7 +56,7 @@ public abstract class ClientTestBase : TestBase
     protected async Task EnsureToken(UserContext userContext)
     {
         var tokenFactory = GetService<IUserTokenFactory>();
-        var tokenStore = GetService<IUserTokenStore>();
+        var tokenStore = GetService<IBearerTokenStore>();
 
         var dummy = User.Dummy;
 

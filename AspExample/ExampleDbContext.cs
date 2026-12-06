@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Ukinee.Ddd.Local.EfCore.Context;
-using Ukinee.Ddd.Local.EfCore.Contracts;
+using Ukinee.Ddd.Common.Storage.EfCore.Context;
+using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 
 namespace AspExample;
 

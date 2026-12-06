@@ -6,44 +6,53 @@
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Json/Ukinee.Infrastructure.Json.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Options/Ukinee.Infrastructure.Options.csproj" />
   </Folder>
-  <Folder Name="/Application/Frameworks/Ddd/">
+  <Folder Name="/Application/Frameworks/Ddd/" />
+  <Folder Name="/Application/Frameworks/Ddd/Client/" />
+  <Folder Name="/Application/Frameworks/Ddd/Client/Extensions/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.SignalR/Ukinee.Ddd.Client.SignalR.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.SignalR/Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Storage.EfCore/Ukinee.Ddd.Client.Synchronization.Storage.EfCore.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Storage.InMemory/Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Transport.HttpClient/Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization/Ukinee.Ddd.Client.Synchronization.csproj" />
+  </Folder>
+  <Folder Name="/Application/Frameworks/Ddd/Client/Transport/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Transport.HttpClient.Domain/Ukinee.Ddd.Common.Transport.HttpClient.Domain.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Transport.HttpClient/Ukinee.Ddd.Common.Transport.HttpClient.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Transport/Ukinee.Ddd.Common.Transport.csproj" />
+  </Folder>
+  <Folder Name="/Application/Frameworks/Ddd/Common/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/Core/">
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Identifiers.SourceGenerators/Ukinee.Ddd.Common.Identifiers.SourceGenerators.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Identifiers/Ukinee.Ddd.Common.Identifiers.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common/Ukinee.Ddd.Common.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Replication.External.Api/Ukinee.Ddd.Extensions.Replication.External.Api.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Replication.InMemory/Ukinee.Ddd.Extensions.Replication.InMemory.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient/Ukinee.Ddd.Extensions.Replication.SignalRNotificationClient.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Replication/Ukinee.Ddd.Extensions.Replication.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.Local.AspNetCore/Ukinee.Ddd.Extensions.Versioning.Local.AspNetCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.Local.EfCore/Ukinee.Ddd.Extensions.Versioning.Local.EfCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.Local.InMemory/Ukinee.Ddd.Extensions.Versioning.Local.InMemory.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.Local.Postgres/Ukinee.Ddd.Extensions.Versioning.Local.Postgres.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.Local/Ukinee.Ddd.Extensions.Versioning.Local.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning.SignalR/Ukinee.Ddd.Extensions.Versioning.SignalR.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Extensions.Versioning/Ukinee.Ddd.Extensions.Versioning.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.External.Api.Domain/Ukinee.Ddd.External.Api.Domain.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.External.Api/Ukinee.Ddd.External.Api.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.External/Ukinee.Ddd.External.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.AspNetCore/Ukinee.Ddd.Local.AspNetCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.EfCore/Ukinee.Ddd.Local.EfCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore/Ukinee.Ddd.Local.Extensions.Authorization.AspNetCore.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization.Tests/Ukinee.Ddd.Local.Extensions.Authorization.Tests.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.Extensions.Authorization/Ukinee.Ddd.Local.Extensions.Authorization.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local.InMemory/Ukinee.Ddd.Local.InMemory.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Local/Ukinee.Ddd.Local.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.SignalR.Client/Ukinee.Ddd.SignalR.Client.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.SignalR.Common/Ukinee.Ddd.SignalR.Common.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.SignalR.Server/Ukinee.Ddd.SignalR.Server.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Dsl.Core/Ukinee.Dsl.Core.csproj" />
   </Folder>
-  <Folder Name="/Application/Frameworks/Ddd/Client/" />
-  <Folder Name="/Application/Frameworks/Ddd/Client/Extensions/" />
-  <Folder Name="/Application/Frameworks/Ddd/Common/" />
-  <Folder Name="/Application/Frameworks/Ddd/Common/Extensions/" />
-  <Folder Name="/Application/Frameworks/Ddd/Common/Store/" />
-  <Folder Name="/Application/Frameworks/Ddd/Common/Transport/" />
+  <Folder Name="/Application/Frameworks/Ddd/Common/Extensions/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.SignalR/Ukinee.Ddd.Common.SignalR.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Synchronization/Ukinee.Ddd.Common.Synchronization.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Versioning/Ukinee.Ddd.Common.Versioning.csproj" />
+  </Folder>
+  <Folder Name="/Application/Frameworks/Ddd/Common/Storage/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage.EfCore/Ukinee.Ddd.Common.Storage.EfCore.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage.InMemory/Ukinee.Ddd.Common.Storage.InMemory.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage/Ukinee.Ddd.Common.Storage.csproj" />
+  </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Server/" />
-  <Folder Name="/Application/Frameworks/Ddd/Server/Extensions/" />
+  <Folder Name="/Application/Frameworks/Ddd/Server/Extensions/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.SignalR/Ukinee.Ddd.Server.SignalR.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.ApiServer/Ukinee.Ddd.Server.Storage.Authorization.ApiServer.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.Tests/Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization/Ukinee.Ddd.Server.Storage.Authorization.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.ApiServer/Ukinee.Ddd.Server.Synchronization.ApiServer.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.SignalR/Ukinee.Ddd.Server.Synchronization.SignalR.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.Storage.EfCore/Ukinee.Ddd.Server.Synchronization.Storage.EfCore.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.Storage.Postgres/Ukinee.Ddd.Server.Synchronization.Storage.Postgres.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization/Ukinee.Ddd.Server.Synchronization.csproj" />
+  </Folder>
+  <Folder Name="/Application/Frameworks/Ddd/Server/Storage/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.ApiServer/Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
+  </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Tests/">
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Tests.Common/Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Tests.Domain/Ukinee.Infrastructure.Ddd.Tests.Domain.csproj" />

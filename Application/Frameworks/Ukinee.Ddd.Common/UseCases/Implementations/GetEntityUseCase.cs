@@ -2,7 +2,6 @@
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.Common.Utils.Extensions;
-using Ukinee.Users;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.UseCases;
@@ -12,7 +11,7 @@ public class GetEntityUseCase<TIdentifier, TEntity>(
     IEntityReader<TIdentifier, TEntity> entityReader
 ) : IGetEntityUseCase<TIdentifier, TEntity>, IGetAllEntityUseCase<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     protected readonly IEntityReader<TIdentifier, TEntity> EntityReader = entityReader;
 
@@ -21,14 +20,6 @@ where TIdentifier : struct
 
     public async Task<TEntity> Execute(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken) =>
         await EntityReader.GetByIdAsync(userContext, identifier, cancellationToken);
-
-    public async Task<TEntity?> Execute(UserContext userContext, TIdentifier? identifier, CancellationToken cancellationToken)
-    {
-        if (identifier is null)
-            return null;
-
-        return await Execute(userContext, identifier.Value, cancellationToken);
-    }
 
     public IAsyncEnumerable<TEntity> ExecuteSoft(UserContext userContext, IReadOnlyCollection<TIdentifier> identifiers, CancellationToken cancellationToken) =>
         EntityReader.FindManyByIdAsync(userContext, identifiers, cancellationToken);

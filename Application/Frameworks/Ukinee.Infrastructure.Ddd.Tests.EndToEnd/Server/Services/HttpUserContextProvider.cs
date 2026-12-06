@@ -3,7 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Ukinee.Users.Common.ValueObjects;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 

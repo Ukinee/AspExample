@@ -1,8 +1,8 @@
 ﻿using System.Collections.Immutable;
-using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
 
-namespace Ukinee.Users.Domain;
+namespace Ukinee.Users.Domain.Models;
 
 [Identifier(nameof(UserGuid))]
 public readonly partial record struct UserIdentifier

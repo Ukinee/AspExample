@@ -2,13 +2,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
-using Ukinee.Ddd.Common.EntityFeatures.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
+using Ukinee.Ddd.Common.Storage.Contracts;
+using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.Storage.InMemory.Repositories;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
-using Ukinee.Ddd.Local.Contracts;
-using Ukinee.Ddd.Local.Dsl;
-using Ukinee.Ddd.Local.InMemory.Repositories;
+using Ukinee.Ddd.Common.Utils.Extensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;

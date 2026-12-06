@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Users.Domain.Exceptions;
+﻿namespace Ukinee.Users.Domain.Models.Exceptions;
 
 public class InvalidCredentialsException : InvalidOperationException
 {

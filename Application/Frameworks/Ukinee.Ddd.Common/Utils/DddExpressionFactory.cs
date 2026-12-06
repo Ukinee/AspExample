@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EntityFeatures.Contracts;
+using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Utils;

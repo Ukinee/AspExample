@@ -1,0 +1,48 @@
+﻿using Microsoft.AspNetCore.SignalR;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Utils.Extensions;
+using Ukinee.Ddd.Common.SignalR;
+using Ukinee.Ddd.Server.SignalR.Contracts;
+
+namespace Ukinee.Ddd.Server.SignalR.Services;
+
+public abstract class SignalRSinkBase<TIdentifier, TEntity, THub, TViewModel>(
+    IHubContext<THub> hub,
+    IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
+) : ISignalRSink<TIdentifier, TEntity>
+where TEntity : IEntity<TIdentifier>
+where THub : Hub
+{
+    public virtual async Task NotifyCreation(IReadOnlyCollection<TEntity> entities) =>
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Created<TEntity>());
+
+    public virtual async Task NotifyUpdate(IReadOnlyCollection<TEntity> entities) =>
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Updated<TEntity>());
+
+    public virtual async Task NotifyRemoval(IReadOnlyCollection<TEntity> entities) =>
+        await NotifyGroups(entities, SignalRMethodNamesUtils.Removed<TEntity>());
+
+    private async Task NotifyGroups(IReadOnlyCollection<TEntity> entities, string method)
+    {
+        var groupsMap = entities.ToLookupMany(
+            entityRouteResolver.GetGroupsForEntities,
+            ToViewModel
+        );
+
+        var sendTasks = groupsMap.Select(grouping => hub.Clients.Group(grouping.Key).SendAsync(method, grouping.ToList()));
+        await Task.WhenAll(sendTasks);
+    }
+
+    protected abstract TViewModel ToViewModel(TEntity entity);
+}
+
+public class ImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>(
+    IHubContext<THub> hub,
+    IEntityRouteResolver<TIdentifier, TEntity> entityRouteResolver
+) : SignalRSinkBase<TIdentifier, TEntity, THub, UpdatedEntry<TIdentifier>>(hub, entityRouteResolver)
+where TEntity : IEntity<TIdentifier>
+where THub : Hub
+{
+    protected override UpdatedEntry<TIdentifier> ToViewModel(TEntity entity) =>
+        new UpdatedEntry<TIdentifier>(entity.Identifier);
+}

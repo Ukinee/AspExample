@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient.Domain\Ukinee.Ddd.Common.Transport.HttpClient.Domain.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Server.Storage.ApiServer\Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Server.Storage.Authorization\Ukinee.Ddd.Server.Storage.Authorization.csproj" />
+    </ItemGroup>
+
+</Project>

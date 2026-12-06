@@ -14,12 +14,12 @@
     </ProjectReference>
       <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers\Ukinee.Ddd.Common.Identifiers.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.Extensions.Versioning\Ukinee.Ddd.Extensions.Versioning.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.External.Api.Domain\Ukinee.Ddd.External.Api.Domain.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.External\Ukinee.Ddd.External.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.Local.Extensions.Authorization\Ukinee.Ddd.Local.Extensions.Authorization.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
-      <ProjectReference Include="..\Ukinee.Ddd.SignalR.Server\Ukinee.Ddd.SignalR.Server.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Versioning\Ukinee.Ddd.Common.Versioning.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient.Domain\Ukinee.Ddd.Common.Transport.HttpClient.Domain.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport\Ukinee.Ddd.Common.Transport.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Server.Storage.Authorization\Ukinee.Ddd.Server.Storage.Authorization.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Storage\Ukinee.Ddd.Common.Storage.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Server.SignalR\Ukinee.Ddd.Server.SignalR.csproj" />
     </ItemGroup>
 
 

@@ -1,5 +1,5 @@
 ﻿using Ukinee.Users.Common.ValueObjects;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 

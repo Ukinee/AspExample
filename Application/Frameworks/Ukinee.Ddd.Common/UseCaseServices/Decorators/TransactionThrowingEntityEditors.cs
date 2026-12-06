@@ -37,7 +37,7 @@ public abstract class TransactionThrowingUpdaterDecorator<TIdentifier, TEntity, 
     IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload> inner
 ) : IEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public Task<TEntity> UpdateAsync(UserContext userContext, TIdentifier identifier, TUpdatePayload payload, CancellationToken cancellationToken)
     {
@@ -65,7 +65,7 @@ public abstract class TransactionThrowingEntityRemoverDecorator<TIdentifier, TEn
     IEntityRemover<TIdentifier, TEntity> inner
 ) : IEntityRemover<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public Task RemoveAsync(UserContext userContext, IReadOnlyCollection<TEntity> entities, CancellationToken cancellationToken)
     {
@@ -89,7 +89,7 @@ public abstract class TransactionThrowingEntityEnsureExistsCreatorDecorator<TIde
     IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload> inner
 ) : IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
     {
@@ -101,7 +101,7 @@ where TIdentifier : notnull
 
     public Task<IReadOnlyCollection<TEntity>> GetOrCreateAsync(
         UserContext userContext,
-        IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TCreatePayload>> payloads,
+        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TCreatePayload>> payloads,
         CancellationToken cancellationToken
     )
     {

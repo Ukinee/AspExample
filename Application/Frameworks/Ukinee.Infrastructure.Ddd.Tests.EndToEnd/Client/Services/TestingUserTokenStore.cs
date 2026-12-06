@@ -1,9 +1,9 @@
-﻿using Ukinee.Ddd.External.Contracts;
+﻿using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;
 
-public class TestingUserTokenStore : IUserTokenStore
+public class TestingUserTokenStore : IBearerTokenStore
 {
     private readonly Dictionary<Guid, string> _store = [];
 

@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Ukinee.Users.Domain;
+using Ukinee.Users.Domain.Models;
+using User = Ukinee.Users.Domain.Models.User;
 
 namespace Ukinee.Users.Databases;
 

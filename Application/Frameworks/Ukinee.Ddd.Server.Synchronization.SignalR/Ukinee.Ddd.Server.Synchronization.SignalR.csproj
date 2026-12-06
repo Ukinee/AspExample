@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Versioning\Ukinee.Ddd.Common.Versioning.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Server.SignalR\Ukinee.Ddd.Server.SignalR.csproj" />
+    </ItemGroup>
+
+</Project>

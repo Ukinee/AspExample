@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
-using Ukinee.Users.Domain.ValueObjects;
+using Ukinee.Users.Domain.Models;
+using Ukinee.Users.Domain.Models.Contracts;
+using Ukinee.Users.Domain.Models.ValueObjects;
+using User = Ukinee.Users.Domain.Models.User;
+using UserIdentifier = Ukinee.Users.Domain.Models.UserIdentifier;
 
 namespace Ukinee.Users.Infrastructure.DomainServices;
 

@@ -7,7 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Ukinee.Ddd.Local\Ukinee.Ddd.Local.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Storage\Ukinee.Ddd.Common.Storage.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Domain.Models\Ukinee.Users.Domain.Models.csproj" />
     </ItemGroup>
 

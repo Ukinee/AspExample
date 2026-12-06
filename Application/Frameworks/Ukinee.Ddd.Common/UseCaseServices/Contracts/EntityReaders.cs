@@ -4,7 +4,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Common.UseCaseServices.Contracts;
 
 public interface IEntityReader<TIdentifier, TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public Task<TEntity?> FindByIdAsync(UserContext userContext, TIdentifier identifier, CancellationToken cancellationToken);
@@ -13,7 +13,7 @@ where TEntity : class, IEntity<TIdentifier>
 }
 
 public interface IAllEntityReader<in TIdentifier, out TEntity>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
     public IAsyncEnumerable<TEntity> GetAllAsync(UserContext userContext, CancellationToken cancellationToken);

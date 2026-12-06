@@ -9,10 +9,11 @@ using Ukinee.Infrastructure.Options.Extensions;
 using Ukinee.Users.Common.ValueObjects;
 using Ukinee.Users.Databases;
 using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models.Contracts;
 using Ukinee.Users.Infrastructure.DomainServices;
 using Ukinee.Users.Infrastructure.Services;
-using TokenOptions = Ukinee.Users.Domain.TokenOptions;
+using TokenOptions = Ukinee.Users.Domain.Models.TokenOptions;
+using User = Ukinee.Users.Domain.Models.User;
 
 namespace Ukinee.Users.Startup;
 

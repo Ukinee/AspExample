@@ -30,7 +30,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Ukinee.Ddd.External.Api\Ukinee.Ddd.External.Api.csproj"/>
+        <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient\Ukinee.Ddd.Common.Transport.HttpClient.csproj" />
         <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj"/>
         <ProjectReference Include="..\Ukinee.Infrastructure.Ddd.Tests.Domain\Ukinee.Infrastructure.Ddd.Tests.Domain.csproj"/>
     </ItemGroup>

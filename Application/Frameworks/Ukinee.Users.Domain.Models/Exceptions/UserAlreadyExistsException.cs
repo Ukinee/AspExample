@@ -1,6 +1,4 @@
-﻿using Ukinee.Users.Domain.Contracts;
-
-namespace Ukinee.Users.Domain.Exceptions;
+﻿namespace Ukinee.Users.Domain.Models.Exceptions;
 
 public class UserAlreadyExistsException : InvalidOperationException
 {

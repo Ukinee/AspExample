@@ -1,13 +1,12 @@
 using MediatR;
 using Scalar.AspNetCore;
 using Serilog;
+using Ukinee.Ddd.Client.SignalR.Contracts;
+using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Extensions.Versioning.EfCore.Contracts;
-using Ukinee.Ddd.Local.AspNetCore;
-using Ukinee.Ddd.Local.AspNetCore.ExceptionHandlers;
-using Ukinee.Ddd.Local.EfCore.Contracts;
-using Ukinee.Ddd.Local.Extensions.Authorization.Tests.Extensions;
-using Ukinee.Ddd.SignalR.Client.Contracts;
+using Ukinee.Ddd.Server.Storage.ApiServer;
+using Ukinee.Ddd.Server.Storage.ApiServer.ExceptionHandlers;
+using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 using ServerConfig = Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions.ServerConfig;
 

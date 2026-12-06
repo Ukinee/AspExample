@@ -1,0 +1,40 @@
+﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Client.Synchronization.Dsl;
+using Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl.Helpers;
+using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EntityFeatures;
+using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
+using Ukinee.Ddd.Common.Versioning.Contracts;
+using Ukinee.Ddd.DependencyInjection.Core;
+
+namespace Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl;
+
+public static class SoftDeletionDddBuilderProxyExtensions
+{
+    extension<TTag, TIdentifier, TEntity>(SoftDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> proxy)
+    where TIdentifier : struct, IEquatable<TIdentifier>
+    where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>, IEntityWithSoftDelete<TEntity>
+    {
+        public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
+            Func<IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
+                AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
+            string? methodName = null,
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
+        {
+            methodName ??= nameof(RegisterAsSynchronizationLeaf);
+
+            return SynchronizationLeafRegistererHelper.RegisterAsDatabaseSynchronizationLeaf<
+                SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>,
+                TTag, TIdentifier, TEntity>(
+                proxy.Module,
+                accessBuilder => accessConfigurator?.Invoke(accessBuilder),
+                _ => { },
+                methodName,
+                filePath,
+                lineNumber
+            );
+        }
+    }
+}

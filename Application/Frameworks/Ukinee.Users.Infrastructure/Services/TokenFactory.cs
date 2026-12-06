@@ -4,7 +4,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Ukinee.Users.Domain;
-using Ukinee.Users.Domain.Contracts;
+using Ukinee.Users.Domain.Models;
+using Ukinee.Users.Domain.Models.Contracts;
+using User = Ukinee.Users.Domain.Models.User;
 
 namespace Ukinee.Users.Infrastructure.Services;
 

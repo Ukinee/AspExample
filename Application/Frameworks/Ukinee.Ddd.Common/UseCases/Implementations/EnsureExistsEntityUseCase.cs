@@ -23,7 +23,7 @@ where TEntity : IEntity<TIdentifier>
 
     public async Task<IReadOnlyCollection<TEntity>> Execute(
         UserContext userContext,
-        IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TPayload>> payloads,
+        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads,
         CancellationToken cancellationToken
     )
     {
@@ -51,7 +51,7 @@ where TEntity : IEntity<TIdentifier>
 
     public async Task<IReadOnlyCollection<TEntity>> Execute(
         UserContext userContext,
-        IReadOnlyCollection<GetOrCreateRequest<TIdentifier, TPayload>> payloads,
+        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads,
         CancellationToken cancellationToken
     )
     {

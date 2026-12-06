@@ -9,7 +9,7 @@ namespace Ukinee.Ddd.Common.UseCases;
 public class UpdateEntityUseCase<TIdentifier, TEntity, TPayload>(IEntityPayloadUpdater<TIdentifier, TEntity, TPayload> updater)
     : IUpdateEntityUseCase<TIdentifier, TEntity, TPayload>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async Task<TEntity> Execute(UserContext userContext, TIdentifier identfier, TPayload payload, CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ public class TransactionUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity,
     IUnitOfWorkFactory unitOfWorkFactory
 ) : IUpdateEntityUseCase<TIdentifier, TEntity, TPayload>
 where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : notnull
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async Task<TEntity> Execute(UserContext userContext, TIdentifier identfier, TPayload payload, CancellationToken cancellationToken)
     {

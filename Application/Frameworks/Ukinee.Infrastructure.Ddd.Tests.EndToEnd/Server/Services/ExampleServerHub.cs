@@ -1,6 +1,6 @@
-﻿using Ukinee.Ddd.SignalR.Server.Contracts;
-using Ukinee.Ddd.SignalR.Server.Services;
-using Ukinee.Users.Domain.Contracts;
+﻿using Ukinee.Ddd.Server.SignalR.Contracts;
+using Ukinee.Ddd.Server.SignalR.Services;
+using Ukinee.Users.Domain.Models.Contracts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 

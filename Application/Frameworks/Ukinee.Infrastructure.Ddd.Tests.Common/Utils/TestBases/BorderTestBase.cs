@@ -1,5 +1,5 @@
 ﻿using System.Linq.Expressions;
-using Ukinee.Ddd.Local.Contracts;
+using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
