@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using Microsoft.EntityFrameworkCore;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
@@ -47,21 +48,30 @@ public static class SetupExampleServerExtension
             serviceCollection.SetupCommonServices(mediatrOptions);
             serviceCollection.SetupUsers(configuration, userConfig);
 
+            configuration.AddJsonFile(config.ConnectionStringPath, false);
+
             serviceCollection
                 .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
                 .AddScoped<IUserContextProvider, HttpUserContextProvider>();
 
             serviceCollection.RegisterLocalSignalRServer<THub>();
-            
+
             serviceCollection
                 .RegisterModule<ExampleTag>()
                 .DatabaseDatasource.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
-                    .Configure((sp, builder) => { })
+                    .Configure((sp, builder) =>
+                        {
+                            var connectionString = configuration.GetConnectionString(config.DatabaseName);
+
+                            builder.UseNpgsql(connectionString);
+                        }
+                    )
                 )
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
                     .HardDeletionDatabaseStorageContext(contextConfigurator => contextConfigurator
                         .Ddd.Register(dddConfigurator => dddConfigurator
                             .AllowAllAccess()
+                            .AllowAllTagger()
                             .AsSynchronizationSourceOfTruth()
                             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
@@ -69,7 +79,7 @@ public static class SetupExampleServerExtension
                         .ApiServer.Register(
                             config.ApiBaseRoute,
                             apiServerConfigurator => apiServerConfigurator
-                                .AddSynchronizationSourceForLeaves()
+                                .AddSynchronizationProviderForLeaves()
                                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
                         )
                     )

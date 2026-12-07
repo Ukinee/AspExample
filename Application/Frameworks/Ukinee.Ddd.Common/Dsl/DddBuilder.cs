@@ -83,6 +83,16 @@ public static class DddConstants
         public static string SubscriptionRequestFeature<TPayload>() =>
             $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
     }
+    
+    public class Api
+    {
+        public const string MapService = "Transport.Api.MapService";
+    }
+
+    public class Synchronization
+    {
+        public const string Services = "Synchronization.Services";
+    }
 }
 
 public abstract class DddBuilder<TTag, TIdentifier, TEntity>

@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using System;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 
 namespace Ukinee.Ddd.Common.Transport.Contracts;

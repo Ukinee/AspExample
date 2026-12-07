@@ -1,4 +1,6 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using System;
+using System.Collections.Generic;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 
 // ReSharper disable once CheckNamespace

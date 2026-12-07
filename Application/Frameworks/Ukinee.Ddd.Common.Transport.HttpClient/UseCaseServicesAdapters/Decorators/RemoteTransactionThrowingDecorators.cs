@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using System;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UseCaseServices.Decorators;

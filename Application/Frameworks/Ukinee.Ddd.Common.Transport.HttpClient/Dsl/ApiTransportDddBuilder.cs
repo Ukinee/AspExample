@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
@@ -15,11 +16,6 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.DependencyInjection.Extensions;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
-
-public class ApiDddConstants
-{
-    public const string MapService = "Api.MapService";
-}
 
 public class ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> : DddBuilder<TTag, TIdentifier, TEntity>,
     IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>
@@ -41,7 +37,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         methodName ??= nameof(IMapServiceRegisterer<,,,>.WithMapper);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
-        var feature = FeatureAggregate.GetOrCreate(ApiDddConstants.MapService, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.Api.MapService, declarationPlace);
 
         feature.AddService<TImplementation, IMapService<TResponse, TEntity>>(declarationPlace, ServiceLifetime);
 

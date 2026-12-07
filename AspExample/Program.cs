@@ -121,7 +121,7 @@ public static class Program
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
             .RegisterExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterExampleClient<ExampleServerHub>(builder.Configuration, serverOptions)
+            // .RegisterExampleClient<ExampleServerHub>(builder.Configuration, serverOptions)
             ;
     }
 }

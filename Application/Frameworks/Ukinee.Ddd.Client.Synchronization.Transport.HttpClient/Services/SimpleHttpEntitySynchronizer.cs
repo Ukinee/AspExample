@@ -7,9 +7,9 @@ using Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Infrastructure.Json.Contracts;
 
-namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient;
+namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Services;
 
-public class SyncHttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
+public class SimpleHttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
     IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory

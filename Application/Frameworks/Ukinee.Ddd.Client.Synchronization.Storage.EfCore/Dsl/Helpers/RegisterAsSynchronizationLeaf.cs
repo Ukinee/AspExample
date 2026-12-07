@@ -35,7 +35,7 @@ public static class SynchronizationLeafRegistererHelper
         methodName ??= nameof(RegisterAsDatabaseSynchronizationLeaf);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        SyncConsumerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(module, declarationPlace);
+        SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(module, declarationPlace);
         module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
         return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);

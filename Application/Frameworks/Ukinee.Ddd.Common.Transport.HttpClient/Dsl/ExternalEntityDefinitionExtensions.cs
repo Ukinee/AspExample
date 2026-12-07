@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
@@ -15,6 +16,8 @@ public class ApiTransportDddBuilderProxy<TTag, TIdentifier, TEntity>(ApiTranspor
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
+    public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Module => module;
+
     public ApiTransportEntityModule<TTag, TIdentifier, TEntity> Register<TResponse>(
         Func<IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>, ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>> factory,
         string? methodName = null,

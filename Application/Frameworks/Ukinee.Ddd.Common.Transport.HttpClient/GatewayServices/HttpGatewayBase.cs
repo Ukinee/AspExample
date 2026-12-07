@@ -1,7 +1,11 @@
-﻿using System.Net;
+﻿using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;

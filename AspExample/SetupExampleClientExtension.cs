@@ -1,6 +1,7 @@
 ﻿using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
+using Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
@@ -46,9 +47,10 @@ public static class SetupExampleClientExtension
 
             serviceCollection
                 .RegisterModule<ExampleTag>()
-                // .DatabaseDatasou\rce.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
+                // .DatabaseDatasource.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
                 //     .Configure((sp, builder) => { })
                 // )
+                .ApiDatasource.Register(httpClientBuilder => { })
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
                     .InMemoryStoreContext(contextConfigurator => contextConfigurator
                         .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
@@ -60,6 +62,7 @@ public static class SetupExampleClientExtension
                             .WithMapper<AnnouncementMapService>()
                             .AddCreateFeature<CreateAnnouncementRequest>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
+                            .AddLeafSynchronization()
                         )
                         .SignalRNotificationClient.Register<ExampleTag>(notificationClient => notificationClient
                             .RegisterSynchronizationNotificationSource()

@@ -1,4 +1,5 @@
-﻿using Ukinee.Users.Common.ValueObjects;
+﻿using System.Net.Http;
+using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 

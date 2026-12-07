@@ -19,7 +19,7 @@ public static class DatabaseModuleBuilderExtensions
             string? methodName = null
         )
         {
-            methodName ??= nameof(HardDeletionDatabaseStorageContext);   
+            methodName ??= nameof(HardDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
@@ -32,7 +32,6 @@ public static class DatabaseModuleBuilderExtensions
             entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);
-
 
             return entityDefinition;
         }
@@ -49,14 +48,13 @@ public static class DatabaseModuleBuilderExtensions
             string? methodName = null
         )
         {
-            methodName ??= nameof(SoftDeletionDatabaseStorageContext);   
+            methodName ??= nameof(SoftDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
 
             var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace, entityDefinition);
             entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);
-
 
             return entityDefinition;
         }

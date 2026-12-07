@@ -1,6 +1,6 @@
 ﻿using Ukinee.Ddd.DependencyInjection.Core;
 
-namespace Ukinee.Ddd.Common.Synchronization.Dsl;
+namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 
 public interface IClientSynchronizationStore : IExtensionNode;
 public interface IClientSynchronizationNotificationSource : IExtensionNode;
@@ -16,7 +16,7 @@ public class ClientSynchronizationNotificationSource(DeclarationPlace declaratio
     public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
 }
 
-public class ClientSynchronizationExecutor(DeclarationPlace declarationPlace) : IClientSynchronizationExecutor
+public class ClientSynchronizationCatchUpService(DeclarationPlace declarationPlace) : IClientSynchronizationExecutor
 {
     public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
 }

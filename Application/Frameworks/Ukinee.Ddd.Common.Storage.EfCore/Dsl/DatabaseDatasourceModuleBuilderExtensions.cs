@@ -13,26 +13,23 @@ public class LocalDatabaseDddConstants
     public const string TaggedDatabaseFeature = "Core.TaggedDatabase";
     public const string SyncCursor = "Extensions.Versioning.Database.SyncCursor";
     public const string Versions = "Extensions.Versioning.Database.VersionFeatures";
-    
 }
 
 public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module)
 {
     public ModuleDefinition<TTag> Register<TContext>(
         Action<DatabaseDatasourceDefinition<TTag, TContext>> databaseConfigurator,
-        string? methodName = null, 
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TContext : TaggedDbContext<TTag, TContext>
     {
-        methodName ??= nameof(Register);   
+        methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+
         if (typeof(TContext).IsAbstract)
-        {
             throw new ArgumentException("Cannot register abstract class.", nameof(TContext));
-        }
 
         var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationPlace);
         module.Extensions.Add(definition);
@@ -43,7 +40,6 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
         feature.AddService<TaggedDbContextFactoryWrapper<TContext>, IDbContextFactory<TaggedDbContext<TTag>>>(declarationPlace, ServiceLifetime.Singleton);
 
         databaseConfigurator?.Invoke(definition);
-
 
         return module;
     }

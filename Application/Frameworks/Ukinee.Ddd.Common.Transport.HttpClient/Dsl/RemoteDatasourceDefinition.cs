@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;

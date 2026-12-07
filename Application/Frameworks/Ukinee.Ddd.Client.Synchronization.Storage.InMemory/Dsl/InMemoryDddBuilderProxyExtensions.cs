@@ -32,7 +32,7 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncConsumerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(proxy.Module, declarationPlace);
+            SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(proxy.Module, declarationPlace);
             proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
             return LocalCleanRegisterHelper.RegisterClean<

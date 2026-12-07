@@ -24,6 +24,8 @@
 
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Storage.InMemory\Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
 
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
+
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Storage.Authorization.Tests\Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
 
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />

@@ -11,6 +11,6 @@ public record SimpleAccessTag(string Value) : AccessTag
 {
     public override string ToGroupKey(string prefix)
     {
-        return $"{prefix}{Separator}{Value}";
+        return $"{prefix}{Separator}.AllowAllTagger.{Value}";
     }
 }

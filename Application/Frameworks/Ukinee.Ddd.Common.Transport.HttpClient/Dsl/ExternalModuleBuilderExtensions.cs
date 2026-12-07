@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -12,6 +13,7 @@ public static class ExternalModuleBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>
     {
         public EntityDefinition<TTag, TIdentifier, TEntity> ApiTransportContext(
+            
             Action<ApiTransportEntityModule<TTag, TIdentifier, TEntity>> builder,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,

@@ -10,7 +10,7 @@ using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Infrastructure.Json.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
-namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient;
+namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Services;
 
 public abstract class HttpEntitySynchronizerBase<TTag, TIdentifier, TEntity, TTombstone, TResponse>(
     IMapService<TResponse, TEntity> mapService,

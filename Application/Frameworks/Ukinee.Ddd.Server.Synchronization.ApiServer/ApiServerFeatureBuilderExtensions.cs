@@ -23,7 +23,7 @@ public static class ApiServerFeatureBuilderExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSynchronizationSourceForLeaves(
+        public ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> AddSynchronizationProviderForLeaves(
             int batchSize = 200,
             Action<RouteHandlerBuilder>? routeBuilder = null,
             [CallerFilePath] string filePath = "",

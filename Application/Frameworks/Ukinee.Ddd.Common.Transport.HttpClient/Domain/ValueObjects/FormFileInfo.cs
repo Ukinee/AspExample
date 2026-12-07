@@ -1,4 +1,6 @@
-﻿namespace Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;
+﻿using System.IO;
+
+namespace Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;
 
 public class FormFileInfo
 {
