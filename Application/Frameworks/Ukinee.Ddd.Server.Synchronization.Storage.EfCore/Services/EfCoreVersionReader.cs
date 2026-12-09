@@ -9,6 +9,7 @@ namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Services;
 
 public class EfCoreVersionReader<TTag, TIdentifier, TEntity>(TaggedDbContext<TTag> context)
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async ValueTask<long> GetCurrentVersionAsync(CancellationToken cancellationToken)
     {

@@ -1,3 +1,5 @@
+using AspExample.Examples;
+using AspExample.Examples.Setups;
 using MediatR;
 using Scalar.AspNetCore;
 using Serilog;
@@ -7,8 +9,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.ApiServer.ExceptionHandlers;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
-using ServerConfig = Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions.ServerConfig;
+using Ukinee.Dsl.Core.Core;
 
 namespace AspExample;
 
@@ -23,13 +24,12 @@ public static class Program
         .AllowMultiple<IApiServerDefinition>()
         .AllowMultiple(typeof(IDatabaseFeature<>))
         .AllowMultiple(typeof(INotificationHandler<>))
-        .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>))
-    ;
+        .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));
 
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        
+
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .WriteTo.Console() // Или .WriteTo.TextWriter(yourTextWriter)
@@ -42,7 +42,7 @@ public static class Program
 
         ConfigureApp(app);
 
-        app.Run($"https://localhost:{ServerConfig.Port}");
+        app.Run($"https://localhost:{ExampleConstants.Port}");
     }
 
     private static void ConfigureAppBuilder(WebApplicationBuilder builder)
@@ -108,10 +108,12 @@ public static class Program
     private static void ConfigureAppServices(WebApplicationBuilder builder)
     {
         var serverOptions = new ServerConfig {
-            DatabaseName = "Example.Database",
-            ApiBaseRoute = "api/v1",
-            ConnectionStringPath = "SecretOptions/supersecretoptions.json",
+            DatabaseName = ExampleConstants.DatabaseName,
+            ConnectionStringPath = ExampleConstants.ConnectionStringPath,
+            ApiBaseRoute = ExampleConstants.ApiBaseRoute,
         };
+        
+        var clientOptions = new ClientConfig();
 
         builder.Services.AddExceptionHandler<DddExceptionsHandler>();
         builder.Services.AddControllers();
@@ -121,7 +123,7 @@ public static class Program
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
             .RegisterExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .RegisterExampleClient<ExampleServerHub>(builder.Configuration, serverOptions)
+            // .RegisterExampleClient<ExampleServerHub>(builder.Configuration, clientOptions)
             ;
     }
 }

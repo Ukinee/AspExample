@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
-namespace Ukinee.Ddd.DependencyInjection.Extensions;
+namespace Ukinee.Dsl.Core.Extensions;
 
 public static class AddServiceFeatureDefinitionExtensions
 {

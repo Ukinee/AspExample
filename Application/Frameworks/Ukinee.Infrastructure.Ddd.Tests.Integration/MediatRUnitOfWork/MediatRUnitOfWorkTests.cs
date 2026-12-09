@@ -13,7 +13,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Integration.MediatRUnitOfWork;
 
 public class MediatRUnitOfWorkTests : TestBase
 {
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         var mediatrOptions = new MediatRConfig {
             AssembliesToScanHandlers = [typeof(Program).Assembly]

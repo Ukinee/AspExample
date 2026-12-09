@@ -1,6 +1,7 @@
 ﻿using System;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 

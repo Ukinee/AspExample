@@ -3,6 +3,7 @@ using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 

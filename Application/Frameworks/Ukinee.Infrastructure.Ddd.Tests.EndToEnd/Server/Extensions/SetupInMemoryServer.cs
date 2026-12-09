@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using AspExample;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Storage.Dsl;
@@ -7,30 +8,23 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Ddd.Server.SignalR.Startup;
 using Ukinee.Ddd.Server.Storage.ApiServer;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 using Ukinee.Users.Domain.Models.Contracts;
+using Ukinee.Users.Infrastructure.Services;
 using Ukinee.Users.Startup;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
 
 public class ServerTag;
 
-public class ServerConfig
-{
-    public const string Port = "5002";
-
-    public required string ApiBaseRoute { get; init; }
-
-    public required string DatabaseName { get; init; }
-    public required string ConnectionStringPath { get; init; }
-}
 
 public static class SetupServerServices
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection SetupAllowAllTestingServer<THub>(IConfigurationManager configuration, ServerConfig config)
+        public IServiceCollection SetupAllowAllTestingServer<THub>(IConfigurationManager configuration, ServerConfig serverConfig)
         where THub : HubBase
         {
             var mediatrOptions = new MediatRConfig {
@@ -40,7 +34,7 @@ public static class SetupServerServices
             var serConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
-                DatabaseName = config.DatabaseName,
+                DatabaseName = serverConfig.DatabaseName,
             };
 
             var policy = new RegistrationPolicy()

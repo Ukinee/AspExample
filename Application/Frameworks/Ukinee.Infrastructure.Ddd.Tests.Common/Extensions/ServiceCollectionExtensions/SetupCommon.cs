@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Dsl.Core.DependenciesStartup;
 using Ukinee.Infrastructure.Common.Contracts;
 using Ukinee.Infrastructure.Common.Services;
 using Ukinee.Infrastructure.Json.Extensions.ServiceCollections;
@@ -37,7 +37,7 @@ public static class SetupCommon
 
         serviceCollection.AddSingleton<TimeProvider>(_ => TimeProvider.System);
 
-        serviceCollection.AddJsonProvider<ExternalGatewayTag>(options =>
+        serviceCollection.AddJsonProvider<TransportGatewayTag>(options =>
             {
                 options.PropertyNameCaseInsensitive = true;
             }
@@ -76,7 +76,7 @@ public static class SetupCommon
                     var config = TypeAdapterConfig.GlobalSettings;
 
                     config.Default.RequireDestinationMemberSource(true);
-                    config.Compile(true);
+                    config.Compile();
 
                     return config;
                 }

@@ -17,6 +17,7 @@ public class EntityTombstoneDatabaseFeature<TTag, TIdentifier, TEntity>(
 ) : IEntityVersionSaveChangesInterceptor<TTag>,
     IDatabaseFeature<TTag>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public ValueTask Handle(long nextVersion, DbContext context, DbContextEventData eventData, CancellationToken cancellationToken)
     {
@@ -65,11 +66,16 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
                 b.ToTable(Tombstone<TIdentifier, TEntity>.TableName);
                 b.HasKey(e => e.Identifier);
 
+                b.ComplexProperty(e => e.EntityIdentifier);
+
                 b.OwnsMany(
                     t => t.Tags,
                     tagsBuilder =>
                     {
                         tagsBuilder.ToTable($"{Tombstone<TIdentifier, TEntity>.TableName}.Tags");
+                        
+                        tagsBuilder.Property<Guid>("TombstoneIdentifier").HasColumnName("TombstoneIdentifier");
+                        
                         tagsBuilder.WithOwner().HasForeignKey("TombstoneIdentifier");
                         tagsBuilder.HasKey("TombstoneIdentifier", nameof(TombstoneTag.Kind), nameof(TombstoneTag.TagKey));
                         tagsBuilder.HasIndex(x => x.TagKey);
@@ -85,7 +91,7 @@ public class AccessRevocationEntityTombstoneDatabaseFeature<TTag, TIdentifier, T
     TimeProvider timeProvider
 ) : IEntityVersionSaveChangesInterceptor<TTag>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
-where TIdentifier : struct
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async ValueTask Handle(
         long nextVersion,

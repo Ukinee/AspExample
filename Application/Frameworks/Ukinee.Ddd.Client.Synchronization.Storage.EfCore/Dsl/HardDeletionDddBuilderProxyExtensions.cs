@@ -15,8 +15,8 @@ public static class HardDeletionDddBuilderProxyExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
         public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0

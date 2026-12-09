@@ -6,9 +6,10 @@ using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 

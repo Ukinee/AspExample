@@ -7,18 +7,18 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Ddd.Server.SignalR.Startup;
 using Ukinee.Ddd.Server.Storage.ApiServer;
-using Ukinee.Ddd.Server.Storage.Authorization.Tests.Extensions;
 using Ukinee.Ddd.Server.Synchronization.ApiServer;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
+using Ukinee.Ddd.Server.Synchronization.Storage.Postgres.Versioning;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 using Ukinee.Users.Domain.Models.Contracts;
+using Ukinee.Users.Infrastructure.Services;
 using Ukinee.Users.Startup;
 
-namespace AspExample;
+namespace AspExample.Examples.Setups;
 
 public class ExampleTag;
 
@@ -30,7 +30,7 @@ public static class SetupExampleServerExtension
         where THub : HubBase
         {
             var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupAuthServerServices).Assembly]
+                AssembliesToScanHandlers = [typeof(SetupExampleServerExtension).Assembly]
             };
 
             var userConfig = new UserConfig {
@@ -59,6 +59,7 @@ public static class SetupExampleServerExtension
             serviceCollection
                 .RegisterModule<ExampleTag>()
                 .DatabaseDatasource.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
+                    .RegisterPostgresVersioningSourceOfTruth()
                     .Configure((sp, builder) =>
                         {
                             var connectionString = configuration.GetConnectionString(config.DatabaseName);

@@ -2,8 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Utils;
 using Ukinee.Ddd.Common.Storage.EfCore.Context;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Utils;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 

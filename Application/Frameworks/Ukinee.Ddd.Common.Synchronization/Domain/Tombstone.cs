@@ -15,6 +15,7 @@ where TEntity : IEntityWithVersion<TEntity>, IEntity<TIdentifier>;
 
 public record Tombstone<TIdentifier, TEntity> : ITombstone<TIdentifier, TEntity>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public static string TableName => $"__Tombstones.{typeof(TEntity).Name}";
 

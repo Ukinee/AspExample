@@ -1,6 +1,8 @@
 ﻿using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using Ukinee.Ddd.Common.UseCases.Contracts;
+using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
@@ -21,7 +23,7 @@ public class ClientCreateOperationsTests : ClientTestBase
     private ICreateEntityUseCase<Cookie, CreateCookieRequest> _createCookieUseCase;
     private IGetEntityUseCase<CookieIdentifier, Cookie> _getCookieUseCase;
 
-    public override void ResolveServices()
+    protected override void ResolveServices()
     {
         _createAnnouncementUseCase = GetService<ICreateEntityUseCase<Announcement, CreateAnnouncementRequest>>();
         _getAnnouncementUseCase = GetService<IGetEntityUseCase<AnnouncementIdentifier, Announcement>>();
@@ -31,6 +33,11 @@ public class ClientCreateOperationsTests : ClientTestBase
 
         _createCookieUseCase = GetService<ICreateEntityUseCase<Cookie, CreateCookieRequest>>();
         _getCookieUseCase = GetService<IGetEntityUseCase<CookieIdentifier, Cookie>>();
+    }
+    
+    protected override void Configure(IServiceCollection services)
+    {
+        services.SetupClient<TestingTag>(Configuration, Config, RegistrationPolicy);
     }
 
     [Test]

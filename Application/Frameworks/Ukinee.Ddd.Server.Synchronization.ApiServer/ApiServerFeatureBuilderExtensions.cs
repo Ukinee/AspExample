@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
@@ -13,6 +14,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Dsl;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Users.Domain.Models.Contracts;
 
 namespace Ukinee.Ddd.Server.Synchronization.ApiServer;
@@ -83,7 +85,7 @@ public static class ApiServerFeatureBuilderExtensions
 
             var syncConsumer = new ServerSynchronizationSotConsumer(declarationPlace);
             feature.Extensions.Add(syncConsumer);
-            SyncProviderConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
             
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
@@ -109,11 +111,11 @@ public static class ApiServerFeatureBuilderExtensions
                                 var cursor = new SyncCursor(version, entityCursor ?? SyncCursor.Start, tombstoneCursor ?? SyncCursor.Start);
                                 var userContext = userContextProvider.GetActiveUserContext();
 
-                                throw new NotImplementedException();
+                                var page = await reader.ReadPage(userContext, cursor, batchSize, ct);
+                                
+                                var result = mapper.Map<SyncResponse<TTombstone, TResponse>>(page);
 
-                                // var result = await reader.ReadPage(userContext);
-
-                                // return (IResult)TypedResults.Ok(response);
+                                return (IResult)TypedResults.Ok(result);
                             }
                         )
                         .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}");

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Utils;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Utils;
 
 namespace Ukinee.Ddd.Common.Dsl.Core;
 

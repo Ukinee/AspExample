@@ -15,16 +15,11 @@ public abstract class TestBase
         Services = new ServiceCollection();
         Configuration = new ConfigurationManager();
 
-        ConfigureTestServices(Services);
+        ConfigureServices(Services);
 
         Provider = Services.BuildServiceProvider();
 
         ResolveServices();
-    }
-
-    public virtual void ResolveServices()
-    {
-        
     }
 
     [TearDown]
@@ -34,7 +29,9 @@ public abstract class TestBase
         Provider.Dispose();
     }
 
-    protected abstract void ConfigureTestServices(IServiceCollection services);
+    protected virtual void ResolveServices() { }
+
+    protected abstract void ConfigureServices(IServiceCollection services);
 
     protected T GetService<T>()
     where T : notnull =>

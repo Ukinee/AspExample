@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Dsl.Core.Core;
 
 // ReSharper disable once CheckNamespace
 namespace Ukinee.Ddd.DependencyInjection.Core

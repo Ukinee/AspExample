@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
-namespace Ukinee.Ddd.DependencyInjection.Utils;
+namespace Ukinee.Dsl.Core.Utils;
 
 public static class PayloadHelper
 {

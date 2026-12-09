@@ -14,7 +14,8 @@ using Ukinee.Ddd.Common.Storage.UseCaseServices;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl.Helpers;
 
@@ -22,7 +23,7 @@ public static class SynchronizationLeafRegistererHelper
 {
     public static TModule RegisterAsDatabaseSynchronizationLeaf<TModule, TTag, TIdentifier, TEntity>(
         TModule module,
-        Action<AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>> accessConfiguratorBuilder,
+        Action<SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>> accessConfiguratorBuilder,
         Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>> internalBuilder,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -35,7 +36,7 @@ public static class SynchronizationLeafRegistererHelper
         methodName ??= nameof(RegisterAsDatabaseSynchronizationLeaf);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(module, declarationPlace);
+        SyncSotHelper.AddIfNotExists<TEntity>(module.Parent, declarationPlace);
         module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
         return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
@@ -62,7 +63,7 @@ public static class SynchronizationLeafRegistererHelper
                 ServiceLifetime.Scoped
             );
 
-            var accessOnlyBuilder = new AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>(builder);
+            var accessOnlyBuilder = new SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>(builder);
 
             internalBuilder?.Invoke(builder);
 

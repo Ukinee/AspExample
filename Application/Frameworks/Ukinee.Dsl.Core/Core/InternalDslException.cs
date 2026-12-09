@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Ddd.DependencyInjection.Core;
+﻿namespace Ukinee.Dsl.Core.Core;
 
 public class InternalDslException : InvalidOperationException
 {

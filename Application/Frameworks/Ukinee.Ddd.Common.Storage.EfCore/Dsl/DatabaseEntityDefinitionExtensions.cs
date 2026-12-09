@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.Dsl.Helpers;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
@@ -10,6 +9,8 @@ using Ukinee.Ddd.Common.Storage.EfCore.Features;
 using Ukinee.Ddd.Common.Storage.EfCore.Repositories;
 using Ukinee.Ddd.Common.Storage.UseCases;
 using Ukinee.Ddd.Common.Storage.UseCaseServices;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 

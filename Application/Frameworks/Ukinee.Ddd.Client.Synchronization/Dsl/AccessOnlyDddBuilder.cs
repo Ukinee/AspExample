@@ -5,22 +5,23 @@ using Ukinee.Ddd.Common.Storage.Authorization;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 
-public class AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> innerBuilder)
-    : IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
+public class SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> innerBuilder)
+    : ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 {
-    AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.AllowAllAccess() =>
-        (this as IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>).SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>();
+    SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.AllowAllAccess() =>
+        (this as ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>).SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>();
 
-    AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.DenyAllAccess() =>
-        (this as IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>).SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>();
+    SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.DenyAllAccess() =>
+        (this as ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>).SetAccessExpressionProvider<DenyAllEntityAccessExpressionProvider<TIdentifier, TEntity>>();
 
-    AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.SetAccessExpressionProvider<TImplementation>(
+    SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.SetAccessExpressionProvider<TImplementation>(
         ServiceLifetime? lifetime,
         Action<ServiceFeatureDefinition>? extensions,
         string? methodName,
@@ -39,7 +40,7 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
         return this;
     }
 
-    public AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetEntityTagger<TImplementation>(
+    public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetEntityTagger<TImplementation>(
         ServiceLifetime? lifetime = null,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -53,15 +54,15 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
     }
 }
 
-public interface IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
+public interface ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 {
-    public AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AllowAllAccess();
-    public AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> DenyAllAccess();
+    public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AllowAllAccess();
+    public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> DenyAllAccess();
 
-    public AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(
+    public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessExpressionProvider<TImplementation>(
         ServiceLifetime? lifetime = null,
         Action<ServiceFeatureDefinition>? extensions = null,
         string? methodName = null,

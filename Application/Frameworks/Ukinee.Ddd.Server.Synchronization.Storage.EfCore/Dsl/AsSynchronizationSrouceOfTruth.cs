@@ -7,11 +7,12 @@ using Ukinee.Ddd.Common.Synchronization.Domain;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
 using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Implementations;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Services;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 
@@ -33,7 +34,7 @@ public static class AsSynchronizationSourceOfTruthExtension
 
             var feature = builder.FeatureAggregate;
             feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationPlace));
-            SyncProviderConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
             
             var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
             var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationPlace);

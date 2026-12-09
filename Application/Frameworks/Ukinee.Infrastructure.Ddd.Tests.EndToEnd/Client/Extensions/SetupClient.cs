@@ -1,21 +1,18 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using AspExample;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Services;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Cookies;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Extensions;
-
-public class ClientConfig
-{
-    public required string ServerBaseAddress { get; init; }
-}
 
 public static class SetupClientExtensions
 {

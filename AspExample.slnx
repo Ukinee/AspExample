@@ -13,6 +13,7 @@
     <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.SignalR/Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Storage.EfCore/Ukinee.Ddd.Client.Synchronization.Storage.EfCore.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Storage.InMemory/Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Tests/Ukinee.Ddd.Client.Synchronization.Tests.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization.Transport.HttpClient/Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Client.Synchronization/Ukinee.Ddd.Client.Synchronization.csproj" />
   </Folder>

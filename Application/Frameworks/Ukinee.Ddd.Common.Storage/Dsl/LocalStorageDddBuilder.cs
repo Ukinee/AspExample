@@ -13,7 +13,8 @@ using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.Dsl;
 

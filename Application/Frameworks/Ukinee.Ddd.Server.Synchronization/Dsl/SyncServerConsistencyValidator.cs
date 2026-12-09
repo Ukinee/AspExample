@@ -1,33 +1,33 @@
 ﻿using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
-using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Server.Synchronization.Dsl;
 
-public static class SyncProviderConsistencyValidatorHelper
+public static class SyncServerConsistencyValidatorHelper
 {
     public static void AddIfNotExists<TTag, TIdentifier, TEntity>(IEntityModuleNode moduleNode, DeclarationPlace declarationPlace)
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
     {
-        if (moduleNode.CrossFeatureValidators.OfType<SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
+        if (moduleNode.CrossFeatureValidators.OfType<SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
             return;
 
-        var validator = new SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationPlace);
+        var validator = new SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationPlace);
 
         moduleNode.CrossFeatureValidators.Add(validator);
     }
 }
 
-public sealed class SyncProviderConsistencyValidator<TTag, TIdentifier, TEntity> : IValidatorNode
+public sealed class SyncServerConsistencyValidator<TTag, TIdentifier, TEntity> : IValidatorNode
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
     private readonly IEntityModuleNode _storageModule;
     public DeclarationPlace DeclarationPlace { get; }
 
-    public SyncProviderConsistencyValidator(IEntityModuleNode storageModule, DeclarationPlace place)
+    public SyncServerConsistencyValidator(IEntityModuleNode storageModule, DeclarationPlace place)
     {
         _storageModule = storageModule;
         DeclarationPlace = place;

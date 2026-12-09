@@ -12,7 +12,8 @@ using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
 
@@ -23,7 +24,7 @@ public static class ApiTransportDddBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TResponse : class
     {
-        public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddLeafSynchronization(
+        public ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> AddLeafSynchronizationExecutor(
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
@@ -31,9 +32,9 @@ public static class ApiTransportDddBuilderExtensions
         {
             var module = builder.FeatureAggregate;
 
-            methodName ??= nameof(AddLeafSynchronization);
+            methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(module.Parent, declarationPlace);
+            SyncSotHelper.AddIfNotExists<TEntity>(module.Parent.Parent, declarationPlace);
             module.Extensions.Add(new ClientSynchronizationCatchUpService(declarationPlace));
 
             var feature = module.GetOrCreate(DddConstants.Synchronization.Services, declarationPlace);

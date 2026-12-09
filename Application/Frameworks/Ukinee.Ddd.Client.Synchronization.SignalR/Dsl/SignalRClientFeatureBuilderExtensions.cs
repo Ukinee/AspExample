@@ -8,7 +8,8 @@ using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 
@@ -26,7 +27,7 @@ public static class SignalRClientFeatureBuilderExtensions
         {
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(builder.FeatureAggregate.Parent, declarationPlace);
+            SyncSotHelper.AddIfNotExists<TEntity>(builder.FeatureAggregate.Parent.Parent, declarationPlace);
             builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationPlace));
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(

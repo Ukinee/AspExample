@@ -9,7 +9,7 @@ namespace Ukinee.Ddd.Server.Storage.Authorization.Tests;
 
 public class GuestAuthorizationPolicyDefinitionTests : AuthorizationPolicyDefinitionTestBase
 {
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         var announcementPolicy = AuthorizationPolicyDefinition.GuestReadAndOwnerEdit<AnnouncementIdentifier, Announcement>(identifier => identifier.UserGuid);
         var borderPolicy = AuthorizationPolicyDefinition.GuestReadAndAdministratorEdit<BorderIdentifier, Border>();

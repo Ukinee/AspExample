@@ -1,3 +1,3 @@
 ﻿namespace Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;
 
-public class ExternalGatewayTag;
+public class TransportGatewayTag;

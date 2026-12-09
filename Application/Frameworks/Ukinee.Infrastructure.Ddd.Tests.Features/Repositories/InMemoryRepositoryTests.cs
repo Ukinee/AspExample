@@ -18,7 +18,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Features.Repositories;
 
 public class InMemoryRepositoryTests : AnnouncementTestBase
 {
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         var config = new MediatRConfig {
             AssembliesToScanHandlers = [typeof(Program).Assembly],

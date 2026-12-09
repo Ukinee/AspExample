@@ -16,8 +16,8 @@ public static class SoftDeletionDddBuilderProxyExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>, IEntityWithSoftDelete<TEntity>
     {
         public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<IAccessOnlyAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                AccessOnlyLocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0

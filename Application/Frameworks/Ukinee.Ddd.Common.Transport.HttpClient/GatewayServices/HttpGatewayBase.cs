@@ -16,7 +16,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Common.Transport.HttpClient.GatewayServices;
 
 public abstract class HttpGatewayBase<TTag, TIdentifier, TEntity>(
-    IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
+    IJsonOptionsProvider<TransportGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
 )
 where TIdentifier : IRouteParams

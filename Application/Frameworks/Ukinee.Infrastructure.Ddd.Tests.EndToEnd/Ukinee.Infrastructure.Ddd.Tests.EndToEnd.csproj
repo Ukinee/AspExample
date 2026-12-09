@@ -25,6 +25,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\..\AspExample\AspExample.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Client.Synchronization.SignalR\Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Server.Storage.ApiServer\Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
         <ProjectReference Include="..\Ukinee.Ddd.Common.Storage.InMemory\Ukinee.Ddd.Common.Storage.InMemory.csproj" />

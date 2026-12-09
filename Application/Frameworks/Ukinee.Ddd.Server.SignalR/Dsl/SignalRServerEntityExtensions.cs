@@ -5,6 +5,7 @@ using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Dsl;
 using Ukinee.Ddd.Server.SignalR.Services;
+using Ukinee.Dsl.Core.Core;
 
 // ReSharper disable once CheckNamespace
 namespace Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;

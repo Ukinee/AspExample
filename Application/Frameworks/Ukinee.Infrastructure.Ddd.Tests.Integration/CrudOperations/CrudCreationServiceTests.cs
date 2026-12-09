@@ -10,7 +10,8 @@ using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.DependenciesStartup;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
@@ -24,7 +25,7 @@ public class CrudCreationServiceTests : TestBase
 {
     private CancellationToken CancellationToken => CancellationToken.None;
 
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         var mediatrOptions = new MediatRConfig {
             AssembliesToScanHandlers = [typeof(Program).Assembly]

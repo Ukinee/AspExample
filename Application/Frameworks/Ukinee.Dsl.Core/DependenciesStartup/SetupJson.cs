@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using Ukinee.Infrastructure.Json.Models;
 using Ukinee.Infrastructure.Json.Utils;
 
-namespace Ukinee.Ddd.DependencyInjection.DependenciesStartup;
+namespace Ukinee.Dsl.Core.DependenciesStartup;
 
 public class ConfigureAllApplicationJsonOptions(IEnumerable<PolymorphicMapping> mappings) :
     IConfigureOptions<JsonOptions>,

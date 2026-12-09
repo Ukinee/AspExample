@@ -14,7 +14,7 @@ namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Services;
 
 public abstract class HttpEntitySynchronizerBase<TTag, TIdentifier, TEntity, TTombstone, TResponse>(
     IMapService<TResponse, TEntity> mapService,
-    IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
+    IJsonOptionsProvider<TransportGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
 ) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IEntityResyncService<TIdentifier, TEntity, TTombstone>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>

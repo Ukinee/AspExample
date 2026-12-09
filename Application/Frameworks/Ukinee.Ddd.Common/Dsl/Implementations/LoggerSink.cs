@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 

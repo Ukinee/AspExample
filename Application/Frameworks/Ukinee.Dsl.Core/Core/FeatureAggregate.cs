@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Ddd.DependencyInjection.Core;
+﻿namespace Ukinee.Dsl.Core.Core;
 
 public interface IFeature<out T>
 where T : IFeature<T>

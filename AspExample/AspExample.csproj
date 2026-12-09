@@ -21,23 +21,22 @@
     </ItemGroup>
 
     <ItemGroup>
-
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.SignalR\Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Storage.InMemory\Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
-
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
-
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Storage.Authorization.Tests\Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
-
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />
-
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.ApiServer\Ukinee.Ddd.Server.Synchronization.ApiServer.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.Storage.EfCore\Ukinee.Ddd.Server.Synchronization.Storage.EfCore.csproj" />
-
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.Storage.Postgres\Ukinee.Ddd.Server.Synchronization.Storage.Postgres.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
 
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Storage.ApiServer\Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.Common\Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />
-      <ProjectReference Include="..\Application\Frameworks\Ukinee.Infrastructure.Ddd.Tests.EndToEnd\Ukinee.Infrastructure.Ddd.Tests.EndToEnd.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Users.Startup\Ukinee.Users.Startup.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="ClientConfigs\CachingConfigs.json" />
     </ItemGroup>
 
 </Project>

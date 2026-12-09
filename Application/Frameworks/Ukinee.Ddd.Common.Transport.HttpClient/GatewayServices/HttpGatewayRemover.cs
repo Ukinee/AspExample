@@ -14,7 +14,7 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Common.Transport.HttpClient.GatewayServices;
 
 public class HttpGatewayRemover<TTag, TIdentifier, TEntity>(
-    IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
+    IJsonOptionsProvider<TransportGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
 ) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayRemover<TIdentifier>
 where TIdentifier : struct, IRouteParams, IEquatable<TIdentifier>

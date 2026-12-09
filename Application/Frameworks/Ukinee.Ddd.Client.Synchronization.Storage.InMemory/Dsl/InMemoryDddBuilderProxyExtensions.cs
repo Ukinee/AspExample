@@ -11,7 +11,8 @@ using Ukinee.Ddd.Common.Storage.UseCaseServices;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 
@@ -22,8 +23,8 @@ public static class InMemoryDddBuilderProxyExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
         public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfiguratorBuilder,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
@@ -32,7 +33,7 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncClientConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(proxy.Module, declarationPlace);
+            SyncSotHelper.AddIfNotExists<TEntity>(proxy.Module.Parent, declarationPlace);
             proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
 
             return LocalCleanRegisterHelper.RegisterClean<
@@ -62,7 +63,9 @@ public static class InMemoryDddBuilderProxyExtensions
 
                 builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
-                dddConfigurator.Invoke(builder);
+                var accessOnlyBuilder = new SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(builder);
+
+                accessConfiguratorBuilder?.Invoke(accessOnlyBuilder);
             }
         }
     }

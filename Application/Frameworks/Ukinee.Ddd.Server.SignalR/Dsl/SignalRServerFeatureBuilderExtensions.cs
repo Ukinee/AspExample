@@ -3,6 +3,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Services;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Server.SignalR.Dsl;
 

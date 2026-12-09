@@ -11,7 +11,7 @@ namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Services;
 
 public class SimpleHttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>(
     IMapService<TResponse, TEntity> mapService,
-    IJsonOptionsProvider<ExternalGatewayTag> jsonOptionsProvider,
+    IJsonOptionsProvider<TransportGatewayTag> jsonOptionsProvider,
     IHttpClientFactory httpClientFactory
 ) : HttpEntitySynchronizerBase<TTag, TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>, TResponse>(mapService, jsonOptionsProvider, httpClientFactory)
 where TIdentifier : struct, IRouteParams

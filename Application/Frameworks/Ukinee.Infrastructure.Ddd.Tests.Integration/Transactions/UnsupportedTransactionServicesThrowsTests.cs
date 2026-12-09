@@ -10,6 +10,7 @@ using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
@@ -21,7 +22,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Integration.Transactions;
 
 public class UnsupportedTransactionServicesThrowsTests : TestBase
 {
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         var mediatrOptions = new MediatRConfig {
             AssembliesToScanHandlers = [typeof(Program).Assembly]

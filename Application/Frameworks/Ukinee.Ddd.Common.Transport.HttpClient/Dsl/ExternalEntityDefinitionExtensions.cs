@@ -8,7 +8,8 @@ using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Transport.HttpClient.GatewayServices;
 using Ukinee.Ddd.Common.Transport.HttpClient.UseCaseServicesAdapters;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.DependencyInjection.Extensions;
+using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Ukinee.Ddd.DependencyInjection.Core;
+namespace Ukinee.Dsl.Core.Core;
 
 public class ServiceFeatureDefinition : IFeature<ServiceFeatureDefinition>
 {

@@ -11,7 +11,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Features.Repositories.Specifications;
 
 public class ExpressionsTests : BorderTestBase
 {
-    protected override void ConfigureTestServices(IServiceCollection services)
+    protected override void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<UnitOfWorkFactoryMock>();
         services.AddSingleton<IUnitOfWorkProvider>(sp => sp.GetRequiredService<UnitOfWorkFactoryMock>());

@@ -5,7 +5,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Ukinee.Users.Common.ValueObjects;
 using Ukinee.Users.Domain.Models.Contracts;
 
-namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
+namespace Ukinee.Users.Infrastructure.Services;
 
 //todo: refactor
 public sealed class HttpUserContextProvider : IUserContextProvider

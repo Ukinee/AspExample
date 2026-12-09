@@ -1,4 +1,5 @@
 ﻿using Ukinee.Ddd.Client.SignalR.Dsl;
+using Ukinee.Ddd.Client.Synchronization.SignalR.Contracts;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
@@ -7,50 +8,40 @@ using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
-using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Server.Storage.Authorization.Tests.Extensions;
+using Ukinee.Dsl.Core.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Extensions;
-using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
-using Ukinee.Users.Domain.Models.Contracts;
-using Ukinee.Users.Startup;
 
-namespace AspExample;
+namespace AspExample.Examples.Setups;
 
 public static class SetupExampleClientExtension
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection RegisterExampleClient<THub>(IConfigurationManager configuration, ServerConfig config)
+        public IServiceCollection RegisterExampleClient<THub>(IConfigurationManager configuration, ClientConfig config)
         {
             var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupAuthServerServices).Assembly]
-            };
-
-            var userConfig = new UserConfig {
-                TokenOptionsSectionName = UserOptionsConfig.SectionName,
-                TokenOptionsFilePath = UserOptionsConfig.SecretPath,
-                DatabaseName = config.DatabaseName,
+                AssembliesToScanHandlers = [typeof(SetupExampleClientExtension).Assembly]
             };
 
             var policy = new RegistrationPolicy()
-                .Ignore<IDisposable>()
-                .AllowMultiple(typeof(IDatabaseFeature<>));
+                    .Ignore<IDisposable>()
+                    .AllowMultiple(typeof(IDatabaseFeature<>))
+                ;
 
             serviceCollection.SetupCommonServices(mediatrOptions);
-            serviceCollection.SetupUsers(configuration, userConfig);
-
-            serviceCollection
-                .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
-                .AddScoped<IUserContextProvider, HttpUserContextProvider>();
 
             serviceCollection
                 .RegisterModule<ExampleTag>()
-                // .DatabaseDatasource.Register<ExampleDbContext>(dbConfigurator => dbConfigurator
-                //     .Configure((sp, builder) => { })
-                // )
-                .ApiDatasource.Register(httpClientBuilder => { })
+                .ApiDatasource.Register(httpClientBuilder =>
+                    {
+                        httpClientBuilder.ConfigureHttpClient(client =>
+                            {
+                                client.BaseAddress = new Uri($"{config.ServerBaseAddress}/");
+                            }
+                        );
+                    }
+                )
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
                     .InMemoryStoreContext(contextConfigurator => contextConfigurator
                         .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
@@ -62,7 +53,7 @@ public static class SetupExampleClientExtension
                             .WithMapper<AnnouncementMapService>()
                             .AddCreateFeature<CreateAnnouncementRequest>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest>()
-                            .AddLeafSynchronization()
+                            .AddLeafSynchronizationExecutor()
                         )
                         .SignalRNotificationClient.Register<ExampleTag>(notificationClient => notificationClient
                             .RegisterSynchronizationNotificationSource()
