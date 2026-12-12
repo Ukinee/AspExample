@@ -29,6 +29,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
         RegisterClear<TResponse>(
             dddBuilder =>
@@ -40,7 +41,7 @@ where TEntity : class, IEntity<TIdentifier>
                         definition.AddService<
                             HttpGatewayReader<TTag, TIdentifier, TEntity, TResponse>,
                             IExternalGatewayReader<TIdentifier, TResponse>
-                        >(declarationPlace, ServiceLifetime.Scoped);
+                        >(declarationContext, ServiceLifetime.Scoped);
                     },
                     methodName,
                     filePath,
@@ -71,9 +72,10 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(RegisterClear);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace, module);
-        module.Features.Add(feature);
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationContext, module);
+        module.FeatureNodes.Add(feature);
 
         var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(module, feature, serviceLifeTime);
 
@@ -100,8 +102,9 @@ public static class ExternalEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var node = new ActionRegistererNode(declarationPlace, action);
+            var node = new ActionRegistererNode(declarationContext, action);
 
             module.Extensions.Add(node);
 

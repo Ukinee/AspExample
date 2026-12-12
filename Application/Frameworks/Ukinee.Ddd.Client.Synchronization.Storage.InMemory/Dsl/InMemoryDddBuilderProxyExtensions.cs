@@ -22,9 +22,9 @@ public static class InMemoryDddBuilderProxyExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfiguratorBuilder,
+        public InMemoryEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>> accessConfiguratorBuilder,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
@@ -33,26 +33,27 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncSotHelper.AddIfNotExists<TEntity>(proxy.Module.Parent, declarationPlace);
-            proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
+var declarationContext = new DeclarationContext(declarationPlace, null);
+            SyncSotHelper.AddIfNotExists<TEntity>(proxy.Module.Parent, declarationContext);
+            proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationContext));
 
             return LocalCleanRegisterHelper.RegisterClean<
-                InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>,
+                InMemoryEntityModule<TTag, TIdentifier, TEntity>,
                 TTag, TIdentifier, TEntity>(proxy.Module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 
-            void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+            void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> builder)
             {
                 builder.SetReadonlyRepository<VersionedInMemoryReader<TIdentifier, TEntity>>(
                     ServiceLifetime.Singleton,
                     def =>
                     {
                         def.AddService<VersionedInMemoryState<TIdentifier, TEntity>>(
-                            declarationPlace,
+                            declarationContext,
                             ServiceLifetime.Singleton
                         );
 
                         def.AddService<VersionedInMemoryCursorStore<TIdentifier, TEntity>, ICursorStore<TEntity>>(
-                            declarationPlace,
+                            declarationContext,
                             ServiceLifetime.Singleton
                         );
                     },
@@ -63,7 +64,7 @@ public static class InMemoryDddBuilderProxyExtensions
 
                 builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
-                var accessOnlyBuilder = new SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>(builder);
+                var accessOnlyBuilder = new SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>(builder);
 
                 accessConfiguratorBuilder?.Invoke(accessOnlyBuilder);
             }

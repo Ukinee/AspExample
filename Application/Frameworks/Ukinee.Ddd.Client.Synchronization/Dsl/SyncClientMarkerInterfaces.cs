@@ -7,17 +7,32 @@ public interface IClientSynchronizationStore : IExtensionNode;
 public interface IClientSynchronizationNotificationSource : IExtensionNode;
 public interface IClientSynchronizationExecutor : IExtensionNode;
 
-public class ClientSynchronizationStore(DeclarationPlace declarationPlace) : IClientSynchronizationStore
+public class ClientSynchronizationStore(DeclarationContext declarationContext) : IClientSynchronizationStore
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
+
+    public string ToStructuredString(TraversalContext context)
+    {
+        return $"{context.Indentation}Marker class for {nameof(IClientSynchronizationStore)}";
+    }
 }
 
-public class ClientSynchronizationNotificationSource(DeclarationPlace declarationPlace) : IClientSynchronizationNotificationSource
+public class ClientSynchronizationNotificationSource(DeclarationContext declarationContext) : IClientSynchronizationNotificationSource
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
+
+    public string ToStructuredString(TraversalContext context)
+    {
+        return $"{context.Indentation}Marker class for {nameof(IClientSynchronizationNotificationSource)}";
+    }
 }
 
-public class ClientSynchronizationCatchUpService(DeclarationPlace declarationPlace) : IClientSynchronizationExecutor
+public class ClientSynchronizationCatchUpService(DeclarationContext declarationContext) : IClientSynchronizationExecutor
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
+
+    public string ToStructuredString(TraversalContext context)
+    {
+        return $"{context.Indentation}Marker class for {nameof(IClientSynchronizationExecutor)}";
+    }
 }

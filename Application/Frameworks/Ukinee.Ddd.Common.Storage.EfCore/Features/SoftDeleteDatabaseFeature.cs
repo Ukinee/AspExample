@@ -11,11 +11,6 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 {
     public void Register(ModelBuilder modelBuilder)
     {
-        throw new NotImplementedException();
-    }
-
-    public ValueTask Handle(long nextVersion, DbContext context, DbContextEventData eventData, CancellationToken cancellationToken)
-    {
-        throw new NotImplementedException();
+        modelBuilder.Entity<TEntity>().HasQueryFilter(e => !e.IsDeleted);
     }
 }

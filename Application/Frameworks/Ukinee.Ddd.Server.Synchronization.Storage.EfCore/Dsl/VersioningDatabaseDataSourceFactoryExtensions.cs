@@ -25,12 +25,13 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
         {
             methodName ??= nameof(SetVersioningSourceOfTruth);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var feature = definition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationPlace);
+            var feature = definition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
 
-            feature.AddService<T, IDatabaseVersionStrategy<TTag>>(declarationPlace, ServiceLifetime.Singleton);
-            feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationPlace, ServiceLifetime.Singleton);
-            feature.AddService<VersioningDatabaseFeature<TTag>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+            feature.AddService<T, IDatabaseVersionStrategy<TTag>>(declarationContext, ServiceLifetime.Singleton);
+            feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationContext, ServiceLifetime.Singleton);
+            feature.AddService<VersioningDatabaseFeature<TTag>, IDatabaseFeature<TTag>>(declarationContext, ServiceLifetime.Singleton);
 
             return definition;
         }

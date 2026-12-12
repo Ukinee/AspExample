@@ -11,7 +11,7 @@ public class VersionedSignalRSyncSource<THubTag, TIdentifier, TEntity>(
     IUserContextProvider userContextProvider,
     ICatchUpService<TIdentifier, TEntity> resyncService
 ) : IVersionedSignalRMethodsHandler<THubTag, TIdentifier, TEntity>
-where TIdentifier : IRouteParams
+where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
 {
     public async Task HandleUpsert(IReadOnlyCollection<UpdatedVersionedEntry<TIdentifier>> entries) =>

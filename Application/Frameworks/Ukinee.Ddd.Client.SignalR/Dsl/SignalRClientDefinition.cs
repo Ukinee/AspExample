@@ -4,4 +4,4 @@ using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Client.SignalR.Dsl;
 
-public class SignalRClientDefinition(DeclarationPlace declarationPlace, IEntityModuleNode parent) : ServiceFeatureAggregateNode(declarationPlace, parent);
+public class SignalRClientDefinition(DeclarationContext declarationContext, IEntityModuleNode parent) : ServiceFeatureAggregateNode(declarationContext, parent);

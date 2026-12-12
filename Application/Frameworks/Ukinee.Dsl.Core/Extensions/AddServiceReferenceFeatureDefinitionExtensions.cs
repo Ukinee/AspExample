@@ -7,14 +7,14 @@ public static class AddServiceReferenceFeatureDefinitionExtensions
 {
     extension(ServiceFeatureDefinition serviceFeature)
     {
-        public ServiceFeatureDefinition AddServiceReference<TSource, TTarget>(DeclarationPlace declarationPlace, ServiceLifetime serviceLifetime)
+        public ServiceFeatureDefinition AddServiceReference<TSource, TTarget>(DeclarationContext declarationContext, ServiceLifetime serviceLifetime)
         where TTarget : class
         where TSource : class, TTarget
         {
             var source = new ReferenceServiceSource<TSource, TTarget>(serviceLifetime);
 
             var definition = new ServiceDefinition(
-                declarationPlace,
+                declarationContext,
                 source,
                 []
             );

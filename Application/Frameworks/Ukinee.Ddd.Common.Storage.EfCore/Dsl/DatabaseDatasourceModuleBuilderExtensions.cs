@@ -28,17 +28,18 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
         if (typeof(TContext).IsAbstract)
             throw new ArgumentException("Cannot register abstract class.", nameof(TContext));
 
-        var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationPlace);
+        var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationContext);
         module.Extensions.Add(definition);
 
-        var feature = definition.GetOrCreate(LocalDatabaseDddConstants.TaggedDatabaseFeature, declarationPlace);
+        var feature = definition.GetOrCreate(LocalDatabaseDddConstants.TaggedDatabaseFeature, declarationContext);
 
-        feature.AddService<TContext, TaggedDbContext<TTag>>(declarationPlace, ServiceLifetime.Scoped);
-        feature.AddService<TaggedDbContextFactoryWrapper<TContext>, IDbContextFactory<TaggedDbContext<TTag>>>(declarationPlace, ServiceLifetime.Singleton);
+        feature.AddService<TContext, TaggedDbContext<TTag>>(declarationContext, ServiceLifetime.Scoped);
+        feature.AddService<TaggedDbContextFactoryWrapper<TContext>, IDbContextFactory<TaggedDbContext<TTag>>>(declarationContext, ServiceLifetime.Singleton);
 
         databaseConfigurator?.Invoke(definition);
 

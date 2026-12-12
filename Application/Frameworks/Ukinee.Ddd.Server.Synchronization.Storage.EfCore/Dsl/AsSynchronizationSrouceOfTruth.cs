@@ -21,7 +21,7 @@ public static class AsSynchronizationSourceOfTruthExtension
     extension<TTag, TIdentifier, TEntity, TModule>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>  AsSynchronizationSourceOfTruth(
             string? methodName = null,
@@ -31,37 +31,38 @@ public static class AsSynchronizationSourceOfTruthExtension
         {
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = builder.FeatureAggregate;
-            feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationPlace));
-            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationContext));
+            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationContext);
             
             var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
-            var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationPlace);
+            var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationContext);
 
             var simpleTombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, SimpleTombstone<TIdentifier, TEntity>>();
-            var simpleDef = feature.GetOrCreate(simpleTombstoneKey, declarationPlace);
+            var simpleDef = feature.GetOrCreate(simpleTombstoneKey, declarationContext);
 
             var repositoryKey = DddConstants.Repository;
-            var repositoryDef = feature.GetOrCreate(repositoryKey, declarationPlace);
+            var repositoryDef = feature.GetOrCreate(repositoryKey, declarationContext);
 
             tombstoneDef.AddService<TombstoneSyncDataReader<TIdentifier, TEntity>, ISyncDataReader<TIdentifier, TEntity, Tombstone<TIdentifier, TEntity>>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 
             simpleDef.AddService<SimpleTombstoneSyncDataReader<TIdentifier, TEntity>, ISyncDataReader<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 
             repositoryDef.AddService<TombstoneReader<TTag, TIdentifier, TEntity>, ITombstoneReader<TIdentifier, TEntity>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 
             repositoryDef.AddService<DatabaseTombstoneRepository<TTag, TIdentifier, TEntity>, ITombstoneRepository<TIdentifier, TEntity>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 

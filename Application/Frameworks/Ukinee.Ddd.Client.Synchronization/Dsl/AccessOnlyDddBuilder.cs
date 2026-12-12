@@ -13,7 +13,7 @@ public class SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, T
     : ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
-where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 {
     SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>.AllowAllAccess() =>
         (this as ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>).SetAccessExpressionProvider<AllowAllEntityAccessExpressionProvider<TIdentifier, TEntity>>();
@@ -57,7 +57,7 @@ where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
 public interface ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, TDefinition>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
-where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 {
     public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AllowAllAccess();
     public SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> DenyAllAccess();

@@ -37,10 +37,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(IMapServiceRegisterer<,,,>.WithMapper);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.Api.MapService, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.Api.MapService, declarationContext);
 
-        feature.AddService<TImplementation, IMapService<TResponse, TEntity>>(declarationPlace, ServiceLifetime);
+        feature.AddService<TImplementation, IMapService<TResponse, TEntity>>(declarationContext, ServiceLifetime);
 
         return this;
     }
@@ -53,6 +54,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddEntityCreateFeature<
             ITransportEntityCreator<TEntity, TCreatePayload>,
@@ -64,12 +66,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                 definition.Decorate<
                     TransportTransactionThrowingEntityCreatorDecorator<TEntity, TCreatePayload>,
                     ITransportEntityCreator<TEntity, TCreatePayload>
-                >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+                >(declarationContext, DddConstants.TransactionDecoratorsOrderByWeight);
 
                 definition.AddService<
                     HttpGatewayCreator<TTag, TIdentifier, TCreatePayload, TEntity, TResponse>,
                     IExternalGatewayCreator<TIdentifier, TCreatePayload, TResponse>
-                >(declarationPlace, ServiceLifetime);
+                >(declarationContext, ServiceLifetime);
             },
             methodName,
             filePath,
@@ -87,6 +89,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddPayloadEntityUpdateFeature<
             ITransportEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
@@ -98,12 +101,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                 definition.Decorate<
                     TransportTransactionThrowingPayloadUpdaterDecorator<TIdentifier, TEntity, TUpdatePayload>,
                     ITransportEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
-                >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+                >(declarationContext, DddConstants.TransactionDecoratorsOrderByWeight);
 
                 definition.AddService<
                     HttpGatewayUpdater<TTag, TIdentifier, TUpdatePayload, TEntity, TResponse>,
                     IExternalGatewayUpdater<TIdentifier, TUpdatePayload, TResponse>
-                >(declarationPlace, ServiceLifetime);
+                >(declarationContext, ServiceLifetime);
             },
             methodName,
             filePath,
@@ -121,6 +124,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddEnsureExistsFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddEnsureExistsFeature<
             ITransportEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
@@ -132,12 +136,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                 definition.Decorate<
                     TransportTransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>,
                     ITransportEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
-                >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+                >(declarationContext, DddConstants.TransactionDecoratorsOrderByWeight);
 
                 definition.AddService<
                     HttpGatewayCreator<TTag, TIdentifier, TCreatePayload, TEntity, TResponse>,
                     IExternalGatewayEnsureExistsCreator<TIdentifier, TCreatePayload, TResponse>
-                >(declarationPlace, ServiceLifetime);
+                >(declarationContext, ServiceLifetime);
             },
             methodName,
             filePath,
@@ -159,8 +163,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         methodName ??= nameof(SetRemoteReader);
         var key = DddConstants.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
         lifetime ??= ServiceLifetime;
 
@@ -169,21 +174,25 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
             ITransportEntityReader<TIdentifier, TEntity>,
             ITransportAllEntityReader<TIdentifier, TEntity>,
             ITransportReader<TIdentifier, TEntity>
-        >(declarationPlace, lifetime.Value);
+        >(declarationContext, lifetime.Value);
 
-        var sotDefinition = ModuleNode.ReadAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.ReadServiceFeatureAggregate.GetOrCreate(key, declarationContext);
 
-        sotDefinition.AddService<
-            TImplementation,
-            IEntityReader<TIdentifier, TEntity>,
+        sotDefinition.AddServiceReference<
+            ITransportEntityReader<TIdentifier, TEntity>,
+            IEntityReader<TIdentifier, TEntity>
+        >(declarationContext, lifetime.Value);
+
+        sotDefinition.AddServiceReference<
+            ITransportAllEntityReader<TIdentifier, TEntity>,
             IAllEntityReader<TIdentifier, TEntity>
-        >(declarationPlace, lifetime.Value);
+        >(declarationContext, lifetime.Value);
 
         sotDefinition.AddService<
             GetEntityUseCase<TIdentifier, TEntity>,
             IGetEntityUseCase<TIdentifier, TEntity>,
             IGetAllEntityUseCase<TIdentifier, TEntity>
-        >(declarationPlace, lifetime.Value);
+        >(declarationContext, lifetime.Value);
 
         extension?.Invoke(definition);
 
@@ -199,6 +208,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(SetRemover);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         OverwriteEntityRemover<
             ITransportEntityRemover<TIdentifier, TEntity>,
@@ -209,12 +219,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
                 definition.Decorate<
                     TransportTransactionThrowingEntityRemoverDecorator<TIdentifier, TEntity>,
                     ITransportEntityRemover<TIdentifier, TEntity>
-                >(declarationPlace, DddConstants.TransactionDecoratorsOrderByWeight);
+                >(declarationContext, DddConstants.TransactionDecoratorsOrderByWeight);
 
                 definition.AddService<
                     HttpGatewayRemover<TTag, TIdentifier, TEntity>,
                     IExternalGatewayRemover<TIdentifier>
-                >(declarationPlace, ServiceLifetime);
+                >(declarationContext, ServiceLifetime);
             },
             methodName,
             filePath,

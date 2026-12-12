@@ -129,28 +129,27 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddEntityCreateFeature);
         var key = DddConstants.CreatorFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
-        definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
+        definition.AddService<TImplementation, TInterface>(declarationContext, ServiceLifetime);
 
-        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditServiceFeatureAggregate.GetOrCreate(key, declarationContext);
 
         sotDefinition.AddServiceReference<TInterface, IEntityCreator<TEntity, TPayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
-        // ServiceDescriptor.Singleton<IEntityCreator<TEntity, TPayload>, TInterface>();
-
         sotDefinition.AddService<CreateEntityUseCase<TEntity, TPayload>, ICreateEntityUseCase<TEntity, TPayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         if (!ThrowOnTransaction)
             sotDefinition.Decorate<TransactionCreateEntityUseCaseDecorator<TTag, TEntity, TPayload>, ICreateEntityUseCase<TEntity, TPayload>>(
-                declarationPlace,
+                declarationContext,
                 DddConstants.TransactionDecoratorsOrderByWeight
             );
 
@@ -169,26 +168,27 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddPayloadEntityUpdateFeature);
         var key = DddConstants.PayloadUpdateFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
-        definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
+        definition.AddService<TImplementation, TInterface>(declarationContext, ServiceLifetime);
 
-        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditServiceFeatureAggregate.GetOrCreate(key, declarationContext);
 
         sotDefinition.AddServiceReference<TInterface, IEntityPayloadUpdater<TIdentifier, TEntity, TPayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         sotDefinition.AddService<UpdateEntityUseCase<TIdentifier, TEntity, TPayload>, IUpdateEntityUseCase<TIdentifier, TEntity, TPayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         if (!ThrowOnTransaction)
             sotDefinition.Decorate<TransactionUpdateEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TPayload>, IUpdateEntityUseCase<TIdentifier, TEntity, TPayload>>(
-                declarationPlace,
+                declarationContext,
                 DddConstants.TransactionDecoratorsOrderByWeight
             );
 
@@ -207,26 +207,27 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(OverwriteEntityRemover);
         var key = DddConstants.EntityRemover;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
-        definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
+        definition.AddService<TImplementation, TInterface>(declarationContext, ServiceLifetime);
 
-        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditServiceFeatureAggregate.GetOrCreate(key, declarationContext);
 
         sotDefinition.AddServiceReference<TInterface, IEntityRemover<TIdentifier, TEntity>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         sotDefinition.AddService<RemoveEntityUseCase<TIdentifier, TEntity>, IRemoveEntityUseCase<TIdentifier, TEntity>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         if (!ThrowOnTransaction)
             sotDefinition.Decorate<TransactionRemoveEntityUseCaseDecorator<TTag, TIdentifier, TEntity>, IRemoveEntityUseCase<TIdentifier, TEntity>>(
-                declarationPlace,
+                declarationContext,
                 DddConstants.TransactionDecoratorsOrderByWeight
             );
 
@@ -245,20 +246,21 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddEnsureExistsFeature);
         var key = DddConstants.EnsureExistsFeature<TCreatePayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = FeatureAggregate.GetOrCreate(key, declarationPlace);
+        var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
-        definition.AddService<TImplementation, TInterface>(declarationPlace, ServiceLifetime);
+        definition.AddService<TImplementation, TInterface>(declarationContext, ServiceLifetime);
 
-        var sotDefinition = ModuleNode.EditAggregate.GetOrCreate(key, declarationPlace);
+        var sotDefinition = ModuleNode.EditServiceFeatureAggregate.GetOrCreate(key, declarationContext);
 
         sotDefinition.AddServiceReference<TImplementation, IEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
         sotDefinition.AddService<EnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload>, IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload>>(
-            declarationPlace,
+            declarationContext,
             ServiceLifetime
         );
 
@@ -266,7 +268,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             sotDefinition
                 .Decorate<TransactionEnsureExistsEntityUseCaseDecorator<TTag, TIdentifier, TEntity, TCreatePayload>,
                     IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload>>(
-                    declarationPlace,
+                    declarationContext,
                     DddConstants.TransactionDecoratorsOrderByWeight
                 );
 

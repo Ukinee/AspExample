@@ -14,9 +14,9 @@ public static class HardDeletionDddBuilderProxyExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     {
-        public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
+        public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
@@ -25,7 +25,7 @@ public static class HardDeletionDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             return SynchronizationLeafRegistererHelper.RegisterAsDatabaseSynchronizationLeaf<
-                HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>,
+                HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>,
                 TTag, TIdentifier, TEntity>(
                 proxy.Module,
                 accessBuilder => accessConfigurator?.Invoke(accessBuilder),

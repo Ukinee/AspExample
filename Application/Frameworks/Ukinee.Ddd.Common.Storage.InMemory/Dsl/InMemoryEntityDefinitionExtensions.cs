@@ -12,15 +12,15 @@ using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 
-public class InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
+public class InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> Module => module;
+    public InMemoryEntityModule<TTag, TIdentifier, TEntity> Module => module;
 
-    public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> Register(
-        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>,
-            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+    public InMemoryEntityModule<TTag, TIdentifier, TEntity> Register(
+        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>,
+            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -29,10 +29,10 @@ where TEntity : class, IEntity<TIdentifier>
         methodName ??= nameof(Register);
 
         return LocalCleanRegisterHelper.RegisterClean<
-            InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>,
+            InMemoryEntityModule<TTag, TIdentifier, TEntity>,
             TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 
-        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> builder)
         {
             builder.SetRepository<InMemoryRepository<TIdentifier, TEntity>>(ServiceLifetime.Singleton, null, methodName, filePath, lineNumber);
 
@@ -53,13 +53,13 @@ where TEntity : class, IEntity<TIdentifier>
 
 public static class InMemoryEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(InMemoryEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
         public InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new InMemoryDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public InMemoryStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(
+        public InMemoryEntityModule<TTag, TIdentifier, TEntity> WithServices(
             Action<IServiceCollection> action,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
@@ -68,8 +68,9 @@ public static class InMemoryEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var node = new ActionRegistererNode(declarationPlace, action);
+            var node = new ActionRegistererNode(declarationContext, action);
 
             module.Extensions.Add(node);
 

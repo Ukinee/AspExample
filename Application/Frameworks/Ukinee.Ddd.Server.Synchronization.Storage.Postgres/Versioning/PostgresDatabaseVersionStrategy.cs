@@ -19,10 +19,10 @@ public class PostgresDatabaseVersionStrategy<TTag> : IDatabaseVersionStrategy<TT
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
 
         command.CommandText = $"""
-                                           UPDATE "{ChangeSequenceEntryUtils<TTag>.TableName}" 
-                                           SET {nameof(ChangeSequenceEntry.Value)} = {nameof(ChangeSequenceEntry.Value)} + 1 
-                                           WHERE {nameof(ChangeSequenceEntry.Tag)} = @tag 
-                                           RETURNING {nameof(ChangeSequenceEntry.Value)};
+                                   UPDATE "{ChangeSequenceEntryUtils<TTag>.TableName}"
+                                   SET "{nameof(ChangeSequenceEntry.Value)}" = "{nameof(ChangeSequenceEntry.Value)}" + 1
+                                   WHERE "{nameof(ChangeSequenceEntry.Tag)}" = @tag
+                                   RETURNING "{nameof(ChangeSequenceEntry.Value)}";
                                """;
 
         var param = command.CreateParameter();

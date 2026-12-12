@@ -22,9 +22,9 @@ public class ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
     string? dependencyRegistrationHint,
     EndpointType endpointType,
     string pattern,
-    DeclarationPlace declarationPlace,
+    DeclarationContext declarationContext,
     Func<IEndpointRouteBuilder, RouteHandlerBuilder> endpoint
-)
+) : INode
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
@@ -32,9 +32,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public string? DependencyRegistrationHint { get; } = dependencyRegistrationHint;
     public EndpointType EndpointType { get; } = endpointType;
     public string Pattern { get; } = pattern;
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
-
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
     public Func<IEndpointRouteBuilder, RouteHandlerBuilder> Endpoint { get; } = endpoint;
     public List<Action<RouteHandlerBuilder>> Configurations { get; } = [];
+
+    public string ToStructuredString(TraversalContext context)
+    {
+        return $"{context.Indentation} - {EndpointType} {Key} {Pattern}";
+    }
 }
 

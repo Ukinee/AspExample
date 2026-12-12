@@ -8,62 +8,27 @@ public enum DiagnosticSeverity
     Error = 3,
 }
 
-public interface IDiagnosticSink
+public interface IStructuredSink
 {
-    void Report(IDiagnostic diagnostic);
+    void Report(string indentation, IDiagnostic diagnostic);
+    void Show(string indentation, IStructuredView view);
+    void Flush();
 }
 
-public interface IDiagnostic
+public interface IDiagnostic : IStructuredView
 {
     public DiagnosticSeverity Severity { get; }
-
-    public object Source { get; }
-
-    public string Format(IndentationHelper helper);
+    public INode Source { get; }
+    public string Code { get; }
 }
 
-public class GeneralDiagnostic : IDiagnostic
+public interface IStructuredView
 {
-    private readonly string _message;
-
-    public GeneralDiagnostic(DiagnosticSeverity severity, object source, string message)
-    {
-        _message = message;
-        Severity = severity;
-        Source = source;
-    }
-
-    public DiagnosticSeverity Severity { get; }
-    public object Source { get; }
-
-    public string Format(IndentationHelper helper)
-    {
-        return _message;
-    }
+    public string Format(string indentation);
 }
 
-public class IndentationHelper
+public class FuncStructuredView(Func<string, string> factory) : IStructuredView
 {
-    public string Indentation { get; init; } = "  ";
-    public int Count { get; private set; }
-
-    public string Increase()
-    {
-        Count++;
-
-        return GetIndentation();
-    }
-
-    public string Decrease()
-    {
-        if (Count == 0)
-            throw new InvalidOperationException("Indentation underflow.");
-
-        Count--;
-
-        return GetIndentation();
-    }
-
-    public string GetIndentation() =>
-        string.Concat(Enumerable.Repeat(Indentation, Count));
+    public string Format(string indentation) =>
+        factory(indentation);
 }

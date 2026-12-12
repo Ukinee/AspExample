@@ -14,7 +14,7 @@ public static class DatabaseModuleBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>
     {
         public EntityDefinition<TTag, TIdentifier, TEntity> HardDeletionDatabaseStorageContext(
-            Action<HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
+            Action<HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
             string? methodName = null
@@ -22,14 +22,15 @@ public static class DatabaseModuleBuilderExtensions
         {
             methodName ??= nameof(HardDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
             if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
                 throw new DslException(
-                    declarationPlace,
+                    declarationContext,
                     $"Cannot add {nameof(HardDeletionDatabaseStorageContext)} to {typeof(TEntity).Name} because it's implementing {nameof(IEntityWithSoftDelete<>)}. Use {nameof(SoftDeletionDatabaseStorageContext)} instead."
                 );
 
-            var definition = new HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace, entityDefinition);
+            var definition = new HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>(declarationContext, entityDefinition);
             entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);
@@ -43,7 +44,7 @@ public static class DatabaseModuleBuilderExtensions
     where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
         public EntityDefinition<TTag, TIdentifier, TEntity> SoftDeletionDatabaseStorageContext(
-            Action<SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
+            Action<SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> contextConfigurator,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
             string? methodName = null
@@ -51,8 +52,9 @@ public static class DatabaseModuleBuilderExtensions
         {
             methodName ??= nameof(SoftDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var definition = new SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>(declarationPlace, entityDefinition);
+            var definition = new SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>(declarationContext, entityDefinition);
             entityDefinition.Modules.Add(definition);
 
             contextConfigurator.Invoke(definition);

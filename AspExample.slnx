@@ -42,9 +42,6 @@
   <Folder Name="/Application/Frameworks/Ddd/Server/" />
   <Folder Name="/Application/Frameworks/Ddd/Server/Extensions/">
     <Project Path="Application/Frameworks/Ukinee.Ddd.Server.SignalR/Ukinee.Ddd.Server.SignalR.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.ApiServer/Ukinee.Ddd.Server.Storage.Authorization.ApiServer.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.Tests/Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
-    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization/Ukinee.Ddd.Server.Storage.Authorization.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.ApiServer/Ukinee.Ddd.Server.Synchronization.ApiServer.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.SignalR/Ukinee.Ddd.Server.Synchronization.SignalR.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Synchronization.Storage.EfCore/Ukinee.Ddd.Server.Synchronization.Storage.EfCore.csproj" />
@@ -53,6 +50,9 @@
   </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Server/Storage/">
     <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.ApiServer/Ukinee.Ddd.Server.Storage.ApiServer.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.ApiServer/Ukinee.Ddd.Server.Storage.Authorization.ApiServer.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization.Tests/Ukinee.Ddd.Server.Storage.Authorization.Tests.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Server.Storage.Authorization/Ukinee.Ddd.Server.Storage.Authorization.csproj" />
   </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Tests/">
     <Project Path="Application/Frameworks/Ukinee.Infrastructure.Ddd.Tests.Common/Ukinee.Infrastructure.Ddd.Tests.Common.csproj" />

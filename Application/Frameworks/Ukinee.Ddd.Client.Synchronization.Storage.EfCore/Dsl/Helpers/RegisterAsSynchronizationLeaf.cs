@@ -31,13 +31,14 @@ public static class SynchronizationLeafRegistererHelper
     )
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
     {
         methodName ??= nameof(RegisterAsDatabaseSynchronizationLeaf);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        SyncSotHelper.AddIfNotExists<TEntity>(module.Parent, declarationPlace);
-        module.Extensions.Add(new ClientSynchronizationStore(declarationPlace));
+var declarationContext = new DeclarationContext(declarationPlace, null);
+        SyncSotHelper.AddIfNotExists<TEntity>(module.Parent, declarationContext);
+        module.Extensions.Add(new ClientSynchronizationStore(declarationContext));
 
         return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 
@@ -46,20 +47,20 @@ public static class SynchronizationLeafRegistererHelper
             builder.SetReadonlyRepository<DbService<TTag, TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
             builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
-            var syncDefinition = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.SyncCursor, declarationPlace);
+            var syncDefinition = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.SyncCursor, declarationContext);
 
             syncDefinition.AddService<EntityCursorFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Singleton
             );
 
             syncDefinition.AddServiceIfImplementationNotExists<CursorStoreFeature<TTag>, IDatabaseFeature<TTag>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Singleton
             );
 
             syncDefinition.AddService<DatabaseCursorStore<TTag, TIdentifier, TEntity>, ICursorStore<TEntity>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 

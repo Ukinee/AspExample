@@ -19,13 +19,14 @@ public static class LocalCleanRegisterHelper
     )
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         methodName ??= nameof(RegisterClean);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = new DddDefinition<TIdentifier, TEntity>(declarationPlace, module);
-        module.Features.Add(feature);
+        var feature = new DddDefinition<TIdentifier, TEntity>(declarationContext, module);
+        module.FeatureNodes.Add(feature);
 
         var builder = new LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>(
             module,

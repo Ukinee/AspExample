@@ -127,6 +127,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithGetAll);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindAll<TEntity>();
 
         var hint = DddHints.ApiToDdd.Read();
@@ -136,7 +137,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Read,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -179,6 +180,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithFindMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindMany<TEntity>();
 
         var hint = DddHints.ApiToDdd.Read();
@@ -188,7 +190,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Read,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -232,8 +234,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithGet);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate);
-        
+
         var hint = DddHints.ApiToDdd.Read();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -241,7 +244,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Read,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -285,7 +288,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(AddUpdate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        
+var declarationContext = new DeclarationContext(declarationPlace, null);
+
         var routePattern = RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate);
         var missingFeatureHint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
         var featureKey = DddConstants.PayloadUpdateFeature<TUpdatePayload>();
@@ -295,7 +299,7 @@ where TEntity : class, IEntity<TIdentifier>
             missingFeatureHint,
             EndpointType.Update,
             routePattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -341,8 +345,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(AddUpdateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>();
-        
+
         var hint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -350,7 +355,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Update,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -395,8 +400,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Create<TEntity, TCreatePayload>();
-        
+
         var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -404,7 +410,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Create,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -449,8 +455,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.CreateMany<TEntity, TCreatePayload>();
-        
+
         var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -458,7 +465,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Create,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -503,8 +510,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithEnsureExistsCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
-        
+
         var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -512,7 +520,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Create,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -559,8 +567,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithEnsureExistsCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
-        
+
         var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -568,7 +577,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Create,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -613,16 +622,17 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithDelete);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DddHints.ApiToDdd.Delete();
-        
+
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             DddConstants.EntityRemover,
             hint,
             EndpointType.Delete,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group
@@ -665,8 +675,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithDeleteRange);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.DeleteMany<TEntity>();
-        
+
         var hint = DddHints.ApiToDdd.Delete();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
@@ -674,7 +685,7 @@ where TEntity : class, IEntity<TIdentifier>
             hint,
             EndpointType.Delete,
             pattern,
-            declarationPlace,
+            declarationContext,
             group =>
             {
                 var endpoint = group

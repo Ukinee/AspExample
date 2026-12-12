@@ -5,6 +5,6 @@ using Ukinee.Dsl.Core.Core;
 namespace Ukinee.Ddd.Server.SignalR.Dsl;
 
 public class SignalRNotificationServerDefinition<THub>(
-    DeclarationPlace declarationPlace,
+    DeclarationContext declarationContext,
     IEntityModuleNode entityModuleNode
-) : ServiceFeatureAggregateNode(declarationPlace, entityModuleNode);
+) : ServiceFeatureAggregateNode(declarationContext, entityModuleNode);

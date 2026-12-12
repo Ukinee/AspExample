@@ -3,7 +3,6 @@ using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
-using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Ddd.Server.SignalR.Startup;
 using Ukinee.Ddd.Server.Storage.ApiServer;
@@ -20,17 +19,15 @@ using Ukinee.Users.Startup;
 
 namespace AspExample.Examples.Setups;
 
-public class ExampleTag;
-
-public static class SetupExampleServerExtension
+public static class RegisterSynchronizationExampleServerExtension
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection RegisterExampleServer<THub>(IConfigurationManager configuration, ServerConfig config)
+        public IServiceCollection RegisterSynchronizationExampleServer<THub>(IConfigurationManager configuration, ServerConfig config)
         where THub : HubBase
         {
             var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupExampleServerExtension).Assembly]
+                AssembliesToScanHandlers = [typeof(RegisterSynchronizationExampleServerExtension).Assembly]
             };
 
             var userConfig = new UserConfig {
@@ -40,7 +37,6 @@ public static class SetupExampleServerExtension
             };
 
             var policy = new RegistrationPolicy()
-                .Ignore<IDisposable>()
                 .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>))
                 .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));
@@ -77,7 +73,7 @@ public static class SetupExampleServerExtension
                             .AddCreateFeature<CreateAnnouncementRequest, CreateAnnouncementRequestValidator, AnnouncementFactory>()
                             .AddUpdateFeature<UpdateAnnouncementContentsRequest, UpdateAnnouncementContentsRequestValidator, AnnouncementFactory>()
                         )
-                        .ApiServer.Register(
+                        .ApiServer.Register<AnnouncementResponse>(
                             config.ApiBaseRoute,
                             apiServerConfigurator => apiServerConfigurator
                                 .AddSynchronizationProviderForLeaves()

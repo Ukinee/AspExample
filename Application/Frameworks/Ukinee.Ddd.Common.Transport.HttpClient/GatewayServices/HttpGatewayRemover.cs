@@ -27,7 +27,7 @@ where TEntity : class, IEntity<TIdentifier>
     )
     {
         var requestUri = RelationalPathUtils.DeleteMany<TEntity>();
-        using var request = CreateJsonRequest(userContext, HttpMethod.Delete, requestUri, identifiers);
+        using var request = CreateJsonRequest(userContext, HttpMethod.Post, requestUri, identifiers);
 
         await SendNoResponseAsync(request, cancellationToken);
     }

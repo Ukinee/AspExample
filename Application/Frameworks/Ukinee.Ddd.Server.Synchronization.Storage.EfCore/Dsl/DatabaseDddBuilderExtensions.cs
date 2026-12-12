@@ -18,7 +18,7 @@ public static class DatabaseDddBuilderExtensions
     extension<TTag, TIdentifier, TEntity, TModule>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TIdentifier : struct, IEquatable<TIdentifier>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> WithVersioningFeature(
             string? methodName = null,
@@ -28,22 +28,23 @@ public static class DatabaseDddBuilderExtensions
         {
             methodName ??= nameof(WithVersioningFeature);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
             var serviceLifetime = ServiceLifetime.Singleton;
 
-            var feature = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationPlace);
+            var feature = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
 
             feature.AddService<EntityVersionDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>, IEntityVersionSaveChangesInterceptor<TTag>>(
-                declarationPlace,
+                declarationContext,
                 serviceLifetime
             );
 
             feature.AddService<EntityTombstoneDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>, IEntityVersionSaveChangesInterceptor<TTag>>(
-                declarationPlace,
+                declarationContext,
                 serviceLifetime
             );
 
             feature.AddService<AccessRevocationEntityTombstoneDatabaseFeature<TTag, TIdentifier, TEntity>, IEntityVersionSaveChangesInterceptor<TTag>>(
-                declarationPlace,
+                declarationContext,
                 serviceLifetime
             );
 

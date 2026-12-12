@@ -35,6 +35,8 @@ public class AnnouncementMapService : IMapService<AnnouncementResponse, Announce
                 Identifier = externalEntity.Identifier,
                 IsAvailableForPublicRead = externalEntity.IsAvailableForPublicRead,
                 Contents = externalEntity.Contents,
+                GlobalVersion = externalEntity.GlobalVersion,
+                Cursor = externalEntity.Cursor,
             }
         );
     }

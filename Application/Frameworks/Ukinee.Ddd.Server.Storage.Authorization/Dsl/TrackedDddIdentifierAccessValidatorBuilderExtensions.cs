@@ -15,7 +15,7 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
     extension<TTag, TIdentifier, TEntity, TDefinition>(ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition> validatorBuilder)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
-    where TDefinition : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+    where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> SetAccessProvidersAndTaggerFromPolicy(
             AuthorizationPolicyDefinition<TIdentifier, TEntity> policyDefinition,
@@ -26,14 +26,15 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
         {
             methodName ??= nameof(SetAccessProvidersAndTaggerFromPolicy);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
             var policy = AuthorizationPolicy.Compile(policyDefinition);
 
             var builder = validatorBuilder.SetAccessExpressionProvider<PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>(
                 ServiceLifetime.Singleton,
                 definition =>
                 {
-                    definition.AddService(policyDefinition, declarationPlace);
-                    definition.AddService(policy, declarationPlace);
+                    definition.AddService(policyDefinition, declarationContext);
+                    definition.AddService(policy, declarationContext);
                 },
                 methodName,
                 filePath,

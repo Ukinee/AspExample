@@ -24,6 +24,9 @@ public class AnnouncementResponse
     public required bool IsAvailableForPublicRead { get; init; }
 
     public required string Contents { get; init; }
+
+    public long GlobalVersion { get; init; }
+    public int Cursor { get; init; }
 }
 
 public record AnnouncementSignalRRequest(Guid Identifier) : ISignalRSubscribeRequest;
@@ -50,8 +53,8 @@ public partial record Announcement : IEntity<AnnouncementIdentifier>, IEntityWit
     public required partial AnnouncementIdentifier Identifier { get; init; }
     public required bool IsAvailableForPublicRead { get; init; }
 
-    public long GlobalVersion { get; }
-    public int Cursor { get; }
+    public long GlobalVersion { get; init; }
+    public int Cursor { get; init; }
 
     public required string Contents { get; init; }
 

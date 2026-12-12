@@ -15,9 +15,9 @@ public static class SoftDeletionDddBuilderProxyExtensions
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>, IEntityWithSoftDelete<TEntity>
     {
-        public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
-            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
+        public SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> RegisterAsSynchronizationLeaf(
+            Func<ISynchronizationAccessExpressionProviderRegisterer<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>,
+                SynchronizationLocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>> accessConfigurator,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
@@ -26,7 +26,7 @@ public static class SoftDeletionDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             return SynchronizationLeafRegistererHelper.RegisterAsDatabaseSynchronizationLeaf<
-                SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>,
+                SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>,
                 TTag, TIdentifier, TEntity>(
                 proxy.Module,
                 accessBuilder => accessConfigurator?.Invoke(accessBuilder),

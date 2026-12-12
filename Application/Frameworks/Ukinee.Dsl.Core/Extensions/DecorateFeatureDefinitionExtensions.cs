@@ -6,11 +6,11 @@ public static class DecorateFeatureDefinitionExtensions
 {
     extension(ServiceFeatureDefinition serviceFeature)
     {
-        public ServiceFeatureDefinition Decorate<TImplementation, TInterface>(DeclarationPlace declPlace, int orderBy)
+        public ServiceFeatureDefinition Decorate<TImplementation, TInterface>(DeclarationContext declContext, int orderBy)
         where TImplementation : class, TInterface
         where TInterface : class
         {
-            var decorator = DecoratorDefinition.Create<TImplementation, TInterface>(declPlace, orderBy);
+            var decorator = DecoratorDefinition.Create<TImplementation, TInterface>(declContext, orderBy);
 
             serviceFeature.Decorators.Add(decorator);
 

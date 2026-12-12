@@ -27,14 +27,15 @@ public static class SignalRClientFeatureBuilderExtensions
         {
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncSotHelper.AddIfNotExists<TEntity>(builder.FeatureAggregate.Parent.Parent, declarationPlace);
-            builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationPlace));
+var declarationContext = new DeclarationContext(declarationPlace, null);
+            SyncSotHelper.AddIfNotExists<TEntity>(builder.FeatureAggregate.Parent.Parent, declarationContext);
+            builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationContext));
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(
                 feature =>
                 {
                     feature.AddService<VersionedSignalRSyncSource<THubTag, TIdentifier, TEntity>, IVersionedSignalRMethodsHandler<THubTag, TIdentifier, TEntity>>(
-                        declarationPlace,
+                        declarationContext,
                         builder.ServiceLifetime
                     );
                 },

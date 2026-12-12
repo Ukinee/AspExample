@@ -734,6 +734,7 @@ IUOWFactory IUOWProvider
   вернется как удаленная.
 - Томбстоуны нужно удалять исключительно в порядке от старых к новым.
 - IEntitySyncTarget обязан персистить данные транзакционно
+- IEntityAccessExpressionProvider обязан учитывать SoftDeleted.
 
 ## TODO
 
@@ -745,15 +746,11 @@ Observability
 
 Уточнить, что SoftDeleted сущности все еще эмитят события.
 
-При обновлении нужно узнать от пользователя ожидаемую версию.
-
-Теги в томбстоуны, статический метод в фабрику для бросания ошибки о несовпадении версии.
-
 Добавить поддержку SoftDeleted томбстоунам
 
----
+EnsureExists idempotency key from payload service key factory 
 
-Переписать DSL на чистый домен
+Service is registered more than once фикс через политику регистрации
 
 ---
 

@@ -9,7 +9,7 @@ namespace Ukinee.Ddd.Client.Synchronization.Implementations;
 
 public class CatchUpService<TIdentifier, TEntity, TTombstone>(IServiceScopeFactory serviceProvider) : ICatchUpService<TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
-where TIdentifier : struct
+where TIdentifier : struct, IEquatable<TIdentifier>
 where TTombstone : ITombstone<TIdentifier, TEntity>
 {
     public Task CatchUp(UserContext? userContext, CancellationToken cancellationToken)
@@ -26,7 +26,7 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
 
         var cursor = await syncTarget.GetLastKnownCursor(cancellationToken);
 
-        if (cursor.GlobalVersion > globalVersion)
+        if (globalVersion < cursor.GlobalVersion)
             return;
 
         await resyncService.CatchUp(userContext, syncTarget, cancellationToken);

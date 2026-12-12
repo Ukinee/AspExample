@@ -1,4 +1,5 @@
-﻿using Ardalis.Specification;
+﻿using System.Diagnostics;
+using Ardalis.Specification;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Synchronization.Domain;
@@ -58,7 +59,8 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
             ? AdvanceCursor(mergedResult.Items[^1])
             : cursor;
 
-        throw new NotImplementedException("Если есть доступные сущности, а прочитать мы их не можем - будет бесконечный цикл запросов");
+        if (mergedResult.HasMore)
+            Debug.Assert(next != cursor, "next != cursor. Cursor must move when we have more entities to give");
 
         return new SyncResponse<TTombstone, TEntity> {
             Upsert = mergedResult.Items.OfType<EntityItem>().Select(x => x.Entity).ToList(),
@@ -93,6 +95,9 @@ where TTombstone : ITombstone<TIdentifier, TEntity>
         int maxEntries
     )
     {
+        if (entities.Count == 0 && tombstones.Count == 0)
+            return new MergeResult([], false);
+
         var items = new List<MergeItem>(Math.Min(maxEntries, entities.Count + tombstones.Count));
         var entityIndex = 0;
         var tombstoneIndex = 0;

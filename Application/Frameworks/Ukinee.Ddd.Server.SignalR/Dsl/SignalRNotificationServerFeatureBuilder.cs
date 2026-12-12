@@ -39,10 +39,11 @@ where THub : HubBase
     {
         methodName ??= nameof(IGroupRoutingResolverRegisterer<,,,>.SetGroupResolver);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.GroupResolver, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.GroupResolver, declarationContext);
 
-        feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
+        feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
 
         return this;
     }
@@ -56,10 +57,11 @@ where THub : HubBase
     {
         methodName ??= nameof(ISinkRegisterer<,,,>.SetSignalRSink);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.Sink, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.Sink, declarationContext);
 
-        feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationPlace, ServiceLifetime);
+        feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
 
         return this;
     }
@@ -77,15 +79,16 @@ where THub : HubBase
     {
         methodName ??= nameof(AddHandler);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var adaptersFeature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.DomainEventToSinkAdapters, declarationPlace);
+        var adaptersFeature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.DomainEventToSinkAdapters, declarationContext);
 
         adaptersFeature.AddService<
             TImplementation,
             INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
             INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
             INotificationHandler<DeletedDomainEvent<TIdentifier, TEntity>>
-        >(declarationPlace, ServiceLifetime);
+        >(declarationContext, ServiceLifetime);
 
         return this;
     }
@@ -102,12 +105,13 @@ where THub : HubBase
     {
         methodName ??= nameof(AddSubscriptionRequest);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.SubscriptionRequestFeature<TRequest>(), declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.SubscriptionRequestFeature<TRequest>(), declarationContext);
 
-        feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationPlace, ServiceLifetime);
-        feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationPlace, ServiceLifetime);
-        feature.AddService<TRouteHandler, IRequestRouteResolver<TIdentifier, TEntity, TRequest>>(declarationPlace, ServiceLifetime);
+        feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
+        feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationContext, ServiceLifetime);
+        feature.AddService<TRouteHandler, IRequestRouteResolver<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
 
         return this;
     }

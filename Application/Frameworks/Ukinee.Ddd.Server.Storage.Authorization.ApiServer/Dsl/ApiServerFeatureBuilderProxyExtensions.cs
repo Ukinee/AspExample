@@ -24,16 +24,17 @@ public static class ApiServerFeatureBuilderProxyExtensions
         {
             methodName ??= nameof(SetPolicyAuth);   
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
 
             var policyNode = new ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
-                declarationPlace,
+                declarationContext,
                 originalBuilder.Feature,
                 policyDefinition
             );
 
             originalBuilder.Feature.Configurators.Add(policyNode);
-            originalBuilder.Feature.Validators.Add(policyNode);
+            originalBuilder.Feature.Extensions.Add(policyNode);
 
             return originalBuilder;
         }

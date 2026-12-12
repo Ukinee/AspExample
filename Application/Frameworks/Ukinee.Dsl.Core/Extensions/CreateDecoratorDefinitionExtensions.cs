@@ -6,11 +6,11 @@ public static class CreateDecoratorDefinitionExtensions
 {
     extension(DecoratorDefinition)
     {
-        public static DecoratorDefinition Create<TImplementation, TInterface>(DeclarationPlace declPlace, int orderBy)
+        public static DecoratorDefinition Create<TImplementation, TInterface>(DeclarationContext declContext, int orderBy)
         where TImplementation : class, TInterface
         where TInterface : class
         {
-            return new DecoratorDefinition(declPlace, orderBy, typeof(TInterface), typeof(TImplementation));
+            return new DecoratorDefinition(declContext, orderBy, typeof(TInterface), typeof(TImplementation));
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Implementations;
 using Ukinee.Ddd.Common.Entities;
@@ -16,15 +17,16 @@ public static class ModuleDefinitionExtensions
     )
     {
         methodName ??= nameof(RegisterModule);
-        var declaration = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        return new ModuleDefinition<TTag>(serviceCollection, declaration);
+        return new ModuleDefinition<TTag>(serviceCollection, declarationContext);
     }
 }
 
-public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationPlace declarationPlace) : IModuleDefinitionNode
+public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationContext declarationContext) : IModuleDefinitionNode
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
 
     public List<IExtensionNode> Extensions { get; } = [];
     public List<IEntityDefinitionNode> Entities { get; } = [];
@@ -40,9 +42,10 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     {
         methodName ??= nameof(Entity);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var buildable = new EntityDefinition<TTag, TIdentifier, TEntity>(this, declarationPlace);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var buildable = new EntityDefinition<TTag, TIdentifier, TEntity>(this, declarationContext);
 
-        var registerer = new SingleSourceOfTruthRegisterer(buildable, declarationPlace);
+        var registerer = new SingleSourceOfTruthRegisterer(buildable, declarationContext);
         buildable.Extensions.Add(registerer);
 
         Entities.Add(buildable);
@@ -52,31 +55,46 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
         return this;
     }
 
-    public void Build(RegistrationPolicy policy, IDiagnosticSink? sink = null)
+    public void Build(RegistrationPolicy policy, StructuredViewOptions viewOptions = StructuredViewOptions.Diagnostics, IStructuredSink? sink = null)
     {
-        sink ??= new ConsoleSink(new IndentationHelper());
+        sink ??= new ConsoleSink();
 
-        Validate(sink, policy);
+        Validate(sink, policy, viewOptions);
 
         foreach (var node in Traverse().OfType<IRegistererNode>())
             node.Register(serviceCollection, policy);
     }
 
-    public void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
+    private void Validate(IStructuredSink sink, RegistrationPolicy policy, StructuredViewOptions viewOptions)
     {
-        foreach (var node in Traverse().OfType<IValidatorNode>())
-            node.Validate(sink, policy);
+        var context = new TraversalContext(sink, viewOptions, policy, "  ");
+
+        var structuredString = ToStructuredString(context);
+
+        sink.Show("", new FuncStructuredView(_ => structuredString));
+
+        sink.Flush();
+    }
+
+    public string ToStructuredString(TraversalContext context)
+    {
+        using (context.ContextScope(DeclarationContext))
+        {
+            var builder = new StringBuilder();
+
+            context.AddHeader(this, builder);
+            context.AddEnumeration("Entities", Entities, builder, false);
+            context.AddEnumeration("Extensions", Extensions, builder, false);
+
+            return builder.ToString();
+        }
     }
 
     public IEnumerable<INode> Traverse()
     {
         foreach (var entity in Entities)
-        {
-            yield return entity;
-
-            foreach (var node in entity.Traverse())
-                yield return node;
-        }
+        foreach (var node in entity.Traverse())
+            yield return node;
 
         foreach (var extensionNode in Extensions)
             yield return extensionNode;

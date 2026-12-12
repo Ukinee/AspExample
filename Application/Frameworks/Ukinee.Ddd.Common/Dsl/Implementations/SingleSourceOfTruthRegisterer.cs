@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Text;
+using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Dsl.Diagnostics;
 using Ukinee.Dsl.Core.Core;
@@ -7,25 +8,42 @@ namespace Ukinee.Ddd.Common.Dsl.Implementations;
 
 public class SingleSourceOfTruthRegisterer(
     IEntityDefinitionNode definitionNode,
-    DeclarationPlace declarationPlace
-) : IExtensionNode, ISourceOfTruthRegistererNode, IValidatorNode, IOverridableNode
+    DeclarationContext declarationContext
+) : IExtensionNode, ISourceOfTruthRegistererNode, IOverridableNode
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         var sourceOfTruth = definitionNode.Modules.Single();
 
-        sourceOfTruth.EditAggregate.Register(serviceCollection, policy);
-        sourceOfTruth.ReadAggregate.Register(serviceCollection, policy);
+        sourceOfTruth.EditServiceFeatureAggregate.Register(serviceCollection, policy);
+        sourceOfTruth.ReadServiceFeatureAggregate.Register(serviceCollection, policy);
     }
 
-    public void Validate(IDiagnosticSink sink, RegistrationPolicy registrationPolicy)
+    public string ToStructuredString(TraversalContext context)
     {
-        switch (definitionNode.Modules.Count)
+        using (context.ContextScope(DeclarationContext))
         {
-            case 0: sink.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
-            case > 1: sink.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
+            var builder = new StringBuilder();
+            var indentation = context.Indentation;
+
+            context.AddHeader(this, builder);
+
+            switch (definitionNode.Modules.Count)
+            {
+                case 0: context.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
+                case > 1: context.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
+
+                case 1:
+                    builder.Append(indentation);
+                    builder.Append(context.SingleIndentation);
+                    builder.Append($"Using node {definitionNode.Modules.Single().GetType().Name} as source of truth");
+
+                    break;
+            }
+
+            return builder.ToString();
         }
     }
 }

@@ -23,7 +23,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public async Task<TEntity?> FindByIdAsync(TIdentifier identifier, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken)
     {
-        return await context.Set<TEntity>().AsNoTracking().Where(filter).WhereIdEquals(identifier).SingleOrDefaultAsync(cancellationToken);
+        return await context
+            .Set<TEntity>()
+            .AsNoTracking()
+            .Where(filter)
+            .WhereIdEquals(identifier)
+            .SingleOrDefaultAsync(cancellationToken);
     }
 
     public async IAsyncEnumerable<TEntity> FindManyByIdAsync(
@@ -32,7 +37,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var enumerable = context.Set<TEntity>().AsNoTracking().Where(filter).WhereIdIn(identifiers).AsAsyncEnumerable().WithCancellation(cancellationToken);
+        var enumerable = context
+            .Set<TEntity>()
+            .AsNoTracking()
+            .Where(filter)
+            .WhereIdIn(identifiers)
+            .AsAsyncEnumerable()
+            .WithCancellation(cancellationToken);
 
         await foreach (var entity in enumerable)
         {
@@ -46,7 +57,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         [EnumeratorCancellation] CancellationToken cancellationToken
     )
     {
-        var enumerable = context.Set<TEntity>().AsNoTracking().Where(filter).WithSpecification(specification).AsAsyncEnumerable().WithCancellation(cancellationToken);
+        var enumerable = context
+            .Set<TEntity>()
+            .AsNoTracking()
+            .Where(filter)
+            .WithSpecification(specification)
+            .AsAsyncEnumerable()
+            .WithCancellation(cancellationToken);
 
         await foreach (var entity in enumerable)
         {
@@ -56,7 +73,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public async Task<TEntity?> FindAsync(Specification<TEntity> specification, Expression<Func<TEntity, bool>> filter, CancellationToken cancellationToken)
     {
-        return await context.Set<TEntity>().AsNoTracking().Where(filter).WithSpecification(specification).FirstOrDefaultAsync(cancellationToken);
+        return await context
+            .Set<TEntity>()
+            .AsNoTracking()
+            .Where(filter)
+            .WithSpecification(specification)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task AddRange(IReadOnlyCollection<TEntity> entities, CancellationToken cancellationToken)
@@ -82,7 +104,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         var newEntity = updateFactory(entity);
 
-        context.Entry(entity).CurrentValues.SetValues(newEntity);
+        var entry = context.Entry(entity);
+        entry.CurrentValues.SetValues(newEntity);
+        entry.State = EntityState.Modified;
 
         return new UpdateResult<TEntity>(entity, newEntity);
     }
@@ -108,7 +132,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         {
             var updatedEntity = update(entity.Identifier, entity);
 
-            context.Entry(entity).CurrentValues.SetValues(updatedEntity);
+            var entry = context.Entry(entity);
+            entry.CurrentValues.SetValues(updatedEntity);
+            entry.State = EntityState.Modified;
 
             var updateResult = new UpdateResult<TEntity>(updatedEntity, entity);
             result.Add(updateResult);
@@ -125,7 +151,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         await EnsureUnitOfWork(cancellationToken);
 
-        var deletedEntities = await context.Set<TEntity>().AsNoTracking().Where(filter).WhereIdIn(identifiers).ToListAsync(); // todo to execute delete? 
+        var deletedEntities = await context
+            .Set<TEntity>()
+            .AsNoTracking()
+            .Where(filter)
+            .WhereIdIn(identifiers)
+            .ToListAsync(cancellationToken: cancellationToken); // todo to execute delete? 
 
         if (deletedEntities.Count == 0)
             return [];

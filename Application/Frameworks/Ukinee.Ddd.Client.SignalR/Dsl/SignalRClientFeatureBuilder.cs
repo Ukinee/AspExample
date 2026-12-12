@@ -37,10 +37,11 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(AddRegisterer);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationClientConstants.Registerers, declarationPlace);
+        var feature = FeatureAggregate.GetOrCreate(SignalRNotificationClientConstants.Registerers, declarationContext);
 
-        feature.AddService<TRegisterer, IHubConnectionRegisterer<THubTag>>(declarationPlace, ServiceLifetime);
+        feature.AddService<TRegisterer, IHubConnectionRegisterer<THubTag>>(declarationContext, ServiceLifetime);
 
         extensions?.Invoke(feature);
 

@@ -7,7 +7,7 @@ namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 
 public static class SyncSotHelper
 {
-    public static void AddIfNotExists<TEntity>(IEntityDefinitionNode entityDefinitionNode, DeclarationPlace declarationPlace)
+    public static void AddIfNotExists<TEntity>(IEntityDefinitionNode entityDefinitionNode, DeclarationContext declarationContext)
     {
         if (entityDefinitionNode.Extensions.OfType<SynchronizationSotRegisterer<TEntity>>().Any())
             return;
@@ -20,11 +20,14 @@ public static class SyncSotHelper
             .FirstOrDefault();
 
         if (overridableNode == null)
-            throw new DslException(declarationPlace, $"Overridable {nameof(ISourceOfTruthRegistererNode)} don't exist in {nameof(entityDefinitionNode)}");
+            throw new DslException(
+                declarationContext,
+                $"Overridable {nameof(ISourceOfTruthRegistererNode)} don't exist in {nameof(entityDefinitionNode)}. Make sure it is not overridden by other extensions"
+            );
 
         entityDefinitionNode.Extensions.Remove(overridableNode);
 
-        var registerer = new SynchronizationSotRegisterer<TEntity>(entityDefinitionNode, declarationPlace);
+        var registerer = new SynchronizationSotRegisterer<TEntity>(entityDefinitionNode, declarationContext);
         entityDefinitionNode.Extensions.Add(registerer);
     }
 }

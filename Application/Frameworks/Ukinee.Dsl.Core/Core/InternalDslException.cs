@@ -2,21 +2,21 @@
 
 public class InternalDslException : InvalidOperationException
 {
-    public InternalDslException(DeclarationPlace declarationPlace, string message)  : base($"[{declarationPlace}] {message}")
+    public InternalDslException(DeclarationContext declarationContext, string message)  : base($"[{declarationContext}] {message}")
     {
-        DeclarationPlace = declarationPlace;
+        DeclarationContext = declarationContext;
     }
 
-    public DeclarationPlace DeclarationPlace { get; }
+    public DeclarationContext DeclarationContext { get; }
 }
 
 
 public class DslException : InvalidOperationException
 {
-    public DslException(DeclarationPlace declarationPlace, string message)  : base($"[{declarationPlace}] {message}")
+    public DslException(DeclarationContext declarationContext, string message)  : base($"[{declarationContext}] {message}")
     {
-        DeclarationPlace = declarationPlace;
+        DeclarationContext = declarationContext;
     }
 
-    public DeclarationPlace DeclarationPlace { get; }
+    public DeclarationContext DeclarationContext { get; }
 }

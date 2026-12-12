@@ -15,9 +15,10 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> EndpointsWithMissingDddFeatures { get; } = endpointsWithMissingDddFeatures;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public object Source => apiServerDefinition;
+    public INode Source => apiServerDefinition;
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }

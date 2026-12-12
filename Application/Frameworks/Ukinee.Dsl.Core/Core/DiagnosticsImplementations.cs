@@ -1,5 +1,30 @@
 ﻿namespace Ukinee.Dsl.Core.Core;
 
+
+public class ServiceFeatureAggregate
+{
+    private readonly List<ServiceFeatureDefinition> _features = [];
+    public IReadOnlyCollection<ServiceFeatureDefinition> Features => _features;
+
+    public ServiceFeatureDefinition GetOrCreate(string key, DeclarationContext declarationContext)
+    {
+        var existing = _features.FirstOrDefault(s => s.Key == key);
+
+        if (existing is not null)
+            return existing;
+
+        var newDefinition = ServiceFeatureDefinition.Create(key, declarationContext);
+
+        _features.Add(newDefinition);
+
+        return newDefinition;
+    }
+
+    public ServiceFeatureDefinition? Get(string key) =>
+        _features.FirstOrDefault(s => s.Key == key);
+}
+
+
 public class HangingDecoratorDiagnostic : IDiagnostic
 {
     private readonly ServiceFeatureDefinition _serviceFeatureDefinition;
@@ -10,9 +35,10 @@ public class HangingDecoratorDiagnostic : IDiagnostic
     }
 
     public DiagnosticSeverity Severity { get; }
-    public object Source => _serviceFeatureDefinition;
+    public INode Source => _serviceFeatureDefinition;
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }
@@ -26,9 +52,10 @@ public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
     }
 
     public DiagnosticSeverity Severity { get; }
-    public object Source { get; }
+    public INode Source { get; }
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }
@@ -42,9 +69,10 @@ public class DuplicateDecoratorsDiagnostic : IDiagnostic
     }
 
     public DiagnosticSeverity Severity { get; }
-    public object Source { get; }
+    public INode Source { get; }
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }
@@ -58,22 +86,10 @@ public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
     }
 
     public DiagnosticSeverity Severity { get; }
-    public object Source { get; }
+    public INode Source { get; }
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
-    {
-        throw new NotImplementedException();
-    }
-}
-
-public class DuplicateFeatureKeys<TFeature>(FeatureAggregate<TFeature> featureAggregate, IEnumerable<TFeature> duplicatingFeatures)
-    : IDiagnostic
-where TFeature : IFeature<TFeature>
-{
-    public object Source { get; } = featureAggregate;
-    public DiagnosticSeverity Severity { get; }
-
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }
@@ -91,9 +107,10 @@ public class DuplicateServices : IDiagnostic
     }
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public object Source => _serviceDslNode;
+    public INode Source => _serviceDslNode;
+    public string Code { get; }
 
-    public string Format(IndentationHelper helper)
+    public string Format(string indentation)
     {
         throw new NotImplementedException();
     }

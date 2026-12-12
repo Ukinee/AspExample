@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Text;
+using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
+using Ukinee.Ddd.Client.Synchronization.Dsl.Dicagnostics;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Core;
@@ -7,44 +10,58 @@ namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 
 public class SynchronizationSotRegisterer<TEntity>(
     IEntityDefinitionNode definitionNode,
-    DeclarationPlace declarationPlace
+    DeclarationContext declarationContext
 ) : IExtensionNode,
-    ISourceOfTruthRegistererNode,
-    IValidatorNode
+    ISourceOfTruthRegistererNode
 {
-    public DeclarationPlace DeclarationPlace { get; } = declarationPlace;
+    public DeclarationContext DeclarationContext { get; } = declarationContext;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         var editSourceOfTruth = definitionNode.Modules.OfType<ITransportModuleNode>().Single();
         var readSourceOfTruth = definitionNode.Modules.OfType<IStorageModuleNode>().Single();
 
-        editSourceOfTruth.EditAggregate.Register(serviceCollection, policy);
-        readSourceOfTruth.ReadAggregate.Register(serviceCollection, policy);
+        editSourceOfTruth.EditServiceFeatureAggregate.Register(serviceCollection, policy);
+        readSourceOfTruth.ReadServiceFeatureAggregate.Register(serviceCollection, policy);
     }
 
-    public void Validate(IDiagnosticSink sink, RegistrationPolicy policy)
+    public string ToStructuredString(TraversalContext context)
     {
-        var transport = definitionNode.Modules.OfType<ITransportModuleNode>();
-        var storage = definitionNode.Modules.OfType<IStorageModuleNode>();
+        using (context.ContextScope(DeclarationContext))
+        {
+            var builder = new StringBuilder();
 
-        if (transport.Count() != 1 || storage.Count() != 1)
-            throw new NotImplementedException();
+            var transport = definitionNode.Modules.OfType<ITransportModuleNode>().ToList();
+            var storage = definitionNode.Modules.OfType<IStorageModuleNode>().ToList();
 
-        var store = definitionNode.Traverse().OfType<IClientSynchronizationStore>().FirstOrDefault();
-        var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
-        var executor = definitionNode.Traverse().OfType<IClientSynchronizationExecutor>().FirstOrDefault();
+            if (transport.Count != 1 || storage.Count != 1)
+                context.Report(new SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic(definitionNode, storage, transport));
 
-        if (store == null && notificationSource == null && executor == null)
-            throw new NotImplementedException(1.ToString());
+            var store = definitionNode.Traverse().OfType<IClientSynchronizationStore>().FirstOrDefault();
+            var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
+            var executor = definitionNode.Traverse().OfType<IClientSynchronizationExecutor>().FirstOrDefault();
 
-        if (store != null && notificationSource == null && executor != null)
-            throw new NotImplementedException(2.ToString());
+            if (store == null && notificationSource == null && executor == null)
+            {
+                context.Report(new SynchronizationDeclaredWithoutItsModulesDiagnostic(DeclarationContext, definitionNode));
 
-        if (executor == null)
-            throw new NotImplementedException(3.ToString());
+                return builder.ToString();
+            }
 
-        if (store == null)
-            throw new NotImplementedException(4.ToString());
+            if (store != null && notificationSource == null && executor != null)
+            {
+                context.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode, store, executor));
+
+                return builder.ToString();
+            }
+
+            if (executor == null)
+                context.Report(new SynchronizationDeclaredWithoutExecutorDiagnostic(DeclarationContext, definitionNode));
+
+            if (store == null)
+                context.Report(new SynchronizationDeclaredWithoutStoreDiagnostic(DeclarationContext, definitionNode));
+
+            return builder.ToString();
+        }
     }
 }

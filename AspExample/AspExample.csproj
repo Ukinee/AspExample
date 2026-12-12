@@ -39,4 +39,10 @@
       <_ContentIncludedByDefault Remove="ClientConfigs\CachingConfigs.json" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Content Include="..\Readme.md">
+        <Link>Readme.md</Link>
+      </Content>
+    </ItemGroup>
+
 </Project>

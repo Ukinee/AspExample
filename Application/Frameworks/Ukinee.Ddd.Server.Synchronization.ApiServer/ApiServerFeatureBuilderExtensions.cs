@@ -78,21 +78,22 @@ public static class ApiServerFeatureBuilderExtensions
         where TTombstone : ITombstone<TIdentifier, TEntity>
         {
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = builder.Feature;
 
             var hint = DddHints.Replication.MissingReplicationSource();
 
-            var syncConsumer = new ServerSynchronizationSotConsumer(declarationPlace);
+            var syncConsumer = new ServerSynchronizationSotConsumer(declarationContext);
             feature.Extensions.Add(syncConsumer);
-            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationPlace);
+            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationContext);
             
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
                 hint,
                 EndpointType.CustomRequireDddFeature,
                 pattern,
-                declarationPlace,
+                declarationContext,
                 group =>
                 {
                     var endpoint = group

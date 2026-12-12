@@ -12,12 +12,15 @@ public readonly record struct DeclarationPlace(string Method, string FilePath, i
     }
 }
 
+public readonly record struct FeatureInformation(string Key);
+public readonly record struct DeclarationContext(DeclarationPlace declarationContext, FeatureInformation? Feature);
+
 public interface IDeclaredService
 {
     public void Register(IServiceCollection services);
 }
 
-public record DeclaredService(DeclarationPlace DeclarationPlace, ServiceDescriptor ServiceDescriptor) : IDeclaredService
+public record DeclaredService(DeclarationContext DeclarationContext, ServiceDescriptor ServiceDescriptor) : IDeclaredService
 {
     public void Register(IServiceCollection services)
     {

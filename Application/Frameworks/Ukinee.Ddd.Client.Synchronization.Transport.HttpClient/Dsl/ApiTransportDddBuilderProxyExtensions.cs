@@ -34,19 +34,20 @@ public static class ApiTransportDddBuilderExtensions
 
             methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            SyncSotHelper.AddIfNotExists<TEntity>(module.Parent.Parent, declarationPlace);
-            module.Extensions.Add(new ClientSynchronizationCatchUpService(declarationPlace));
+var declarationContext = new DeclarationContext(declarationPlace, null);
+            SyncSotHelper.AddIfNotExists<TEntity>(module.Parent.Parent, declarationContext);
+            module.Extensions.Add(new ClientSynchronizationCatchUpService(declarationContext));
 
-            var feature = module.GetOrCreate(DddConstants.Synchronization.Services, declarationPlace);
+            var feature = module.GetOrCreate(DddConstants.Synchronization.Services, declarationContext);
 
             feature.AddService<CatchUpService<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>, ICatchUpService<TIdentifier, TEntity>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Singleton
             );
 
             feature.AddService<SimpleHttpEntitySynchronizer<TTag, TIdentifier, TEntity, TResponse>,
                 IEntityResyncService<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
-                declarationPlace,
+                declarationContext,
                 ServiceLifetime.Scoped
             );
 

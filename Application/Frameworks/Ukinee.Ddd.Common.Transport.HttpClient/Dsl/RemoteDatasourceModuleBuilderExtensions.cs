@@ -18,6 +18,7 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = new RemoteDatasourceDefinition(
             serviceCollection =>
@@ -26,7 +27,7 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
 
                 httpClientBuilder.Invoke(builder);
             },
-            declarationPlace
+            declarationContext
         );
 
         module.Extensions.Add(definition);

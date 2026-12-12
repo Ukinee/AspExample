@@ -9,7 +9,7 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
 
-public class TrackedEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>(
+public class LocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>(
     IEntityReader<TIdentifier, TEntity> reader,
     IEntityCreator<TEntity, TCreatePayload> creator
 ) : ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
@@ -47,7 +47,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     }
 }
 
-public abstract class TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(
+public abstract class LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
@@ -87,13 +87,13 @@ where TEntity : class, IEntity<TIdentifier>
     protected abstract ValueTask<TEntity> CreateInternal(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken);
 }
 
-public class FactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePayload>(
+public class FactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>(
     ICreateEntityFactory<TCreatePayload, TEntity> factory,
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
-) : TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
+) : LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
@@ -103,13 +103,13 @@ where TEntity : class, IEntity<TIdentifier>
     }
 }
 
-public class AsyncFactoryTrackedEntityCreator<TIdentifier, TEntity, TCreatePayload>(
+public class AsyncFactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>(
     IEntityAsyncCreateFactory<TCreatePayload, TEntity> factory,
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
     IPublisher publisher
-) : TrackedEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
+) : LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {

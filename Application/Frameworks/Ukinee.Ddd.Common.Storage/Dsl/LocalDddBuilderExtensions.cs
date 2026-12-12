@@ -11,7 +11,7 @@ public static class LocalDddBuilderExtensions
     extension<TTag, TIdentifier, TEntity, TModule>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> AllowAllTagger(
             string? methodName = null,
@@ -53,7 +53,7 @@ public static class LocalDddBuilderExtensions
     extension<TTag, TIdentifier, TEntity, TModule>(ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>
-    where TModule : LocalStorageEntityModule<TTag, TIdentifier, TEntity>
+    where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> AllowAllAccess(
             string? methodName = null,

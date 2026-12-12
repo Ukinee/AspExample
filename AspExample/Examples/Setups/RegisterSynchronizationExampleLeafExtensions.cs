@@ -14,22 +14,20 @@ using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 
 namespace AspExample.Examples.Setups;
 
-public static class SetupExampleClientExtension
+public static class RegisterSynchronizationExampleLeafExtensions
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection RegisterExampleClient<THub>(IConfigurationManager configuration, ClientConfig config)
+        public IServiceCollection RegisterSynchronizationExampleLeaf<THub>(IConfigurationManager configuration, ClientConfig config)
         {
             var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupExampleClientExtension).Assembly]
+                AssembliesToScanHandlers = [typeof(RegisterSynchronizationExampleLeafExtensions).Assembly]
             };
 
             var policy = new RegistrationPolicy()
                     .Ignore<IDisposable>()
                     .AllowMultiple(typeof(IDatabaseFeature<>))
                 ;
-
-            serviceCollection.SetupCommonServices(mediatrOptions);
 
             serviceCollection
                 .RegisterModule<ExampleTag>()
@@ -43,11 +41,6 @@ public static class SetupExampleClientExtension
                     }
                 )
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
-                    .InMemoryStoreContext(contextConfigurator => contextConfigurator
-                        .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
-                            .AllowAllAccess()
-                        )
-                    )
                     .ApiTransportContext(contextConfigurator => contextConfigurator
                         .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
                             .WithMapper<AnnouncementMapService>()
@@ -59,8 +52,15 @@ public static class SetupExampleClientExtension
                             .RegisterSynchronizationNotificationSource()
                         )
                     )
+                    .InMemoryStoreContext(contextConfigurator => contextConfigurator
+                        .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
+                            .AllowAllAccess()
+                        )
+                    )
                 )
                 .Build(policy);
+
+            serviceCollection.SetupCommonServices(mediatrOptions);
 
             return serviceCollection;
         }

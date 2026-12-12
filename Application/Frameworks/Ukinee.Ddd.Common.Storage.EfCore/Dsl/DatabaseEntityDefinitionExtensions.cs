@@ -14,14 +14,14 @@ using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 
-public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
+public class HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Module { get; } = module;
+    public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Module { get; } = module;
 
-    public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Register(
-        Action<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>>
+    public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Register(
+        Action<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>>
             dddConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -30,8 +30,9 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        return LocalCleanRegisterHelper.RegisterClean<HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
+        return LocalCleanRegisterHelper.RegisterClean<HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
             Module,
             ServiceLifetime.Scoped,
             Configure,
@@ -40,13 +41,13 @@ where TEntity : class, IEntity<TIdentifier>
             lineNumber
         );
 
-        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
         {
             builder.SetRepository<DbService<TTag, TIdentifier, TEntity>>(
                 null,
                 extensions =>
                 {
-                    extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+                    extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationContext, ServiceLifetime.Singleton);
                 },
                 methodName,
                 filePath,
@@ -70,13 +71,13 @@ where TEntity : class, IEntity<TIdentifier>
 
 public static class DatabaseEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
     {
         public HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new HardDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public HardDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(
+        public HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> WithServices(
             Action<IServiceCollection> action,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
@@ -85,8 +86,9 @@ public static class DatabaseEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var node = new ActionRegistererNode(declarationPlace, action);
+            var node = new ActionRegistererNode(declarationContext, action);
 
             module.Extensions.Add(node);
 

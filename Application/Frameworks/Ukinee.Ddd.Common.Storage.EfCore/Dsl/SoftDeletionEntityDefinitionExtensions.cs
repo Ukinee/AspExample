@@ -15,15 +15,15 @@ using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 
-public class SoftDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
+public class SoftDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 {
-    public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Module { get; } = module;
+    public SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Module { get; } = module;
 
-    public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> Register(
-        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>,
-            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
+    public SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> Register(
+        Func<ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>,
+            LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>>> dddConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -31,8 +31,9 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        return LocalCleanRegisterHelper.RegisterClean<SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
+        return LocalCleanRegisterHelper.RegisterClean<SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
             module,
             ServiceLifetime.Scoped,
             Configure,
@@ -41,14 +42,14 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
             lineNumber
         );
 
-        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity>> builder)
+        void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
         {
             builder.SetRepository<DbService<TTag, TIdentifier, TEntity>>(
                 null,
                 extensions =>
                 {
-                    extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
-                    extensions.AddService<SoftDeleteDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationPlace, ServiceLifetime.Singleton);
+                    extensions.AddService<EntityDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationContext, ServiceLifetime.Singleton);
+                    extensions.AddService<SoftDeleteDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(declarationContext, ServiceLifetime.Singleton);
                 },
                 methodName,
                 filePath,
@@ -72,13 +73,13 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
 
 public static class SoftDeletionEntityDefinitionExtensions
 {
-    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> module)
+    extension<TTag, TIdentifier, TEntity>(SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> module)
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
         public SoftDeletionDddBuilderProxy<TTag, TIdentifier, TEntity> Ddd => new SoftDeletionDddBuilderProxy<TTag, TIdentifier, TEntity>(module);
 
-        public SoftDeletionDatabaseStorageEntityModule<TTag, TIdentifier, TEntity> WithServices(
+        public SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity> WithServices(
             Action<IServiceCollection> action,
             string? methodName = null,
             [CallerFilePath] string filePath = "",
@@ -87,8 +88,9 @@ public static class SoftDeletionEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var node = new ActionRegistererNode(declarationPlace, action);
+            var node = new ActionRegistererNode(declarationContext, action);
 
             module.Extensions.Add(node);
 
