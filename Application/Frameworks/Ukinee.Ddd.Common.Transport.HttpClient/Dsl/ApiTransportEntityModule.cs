@@ -25,6 +25,7 @@ namespace Ukinee.Ddd.DependencyInjection.Core
 
         public DeclarationContext DeclarationContext { get; }
         public IEntityDefinitionNode Parent { get; }
+        public NodeTypes NodeType => NodeTypes.EntityModule;
 
         public List<IExtensionNode> Extensions { get; } = [];
         public List<IFeatureNode> FeatureNodes { get; } = [];
@@ -32,26 +33,27 @@ namespace Ukinee.Ddd.DependencyInjection.Core
         public ServiceFeatureAggregateNode ReadServiceFeatureAggregate { get; }
         public ServiceFeatureAggregateNode EditServiceFeatureAggregate { get; }
 
-        public string ToStructuredString(TraversalContext context)
+        public void Accept(DslDiagnosticVisitor visitor)
         {
-            using (context.ContextScope(DeclarationContext))
+            visitor.Visit(FeatureNodes);
+            visitor.Visit(Extensions);
+        }
+
+        public void Accept(DslDebugViewVisitor visitor)
+        {
+            visitor.AddHeader(this);
+
+            using (visitor.IndentationScope())
             {
-                var builder = new StringBuilder();
-
-                context.AddHeader(this, builder);
-
-                using (context.IndentationScope())
-                {
-                    context.AddEnumeration("Features", FeatureNodes, builder, false);
-                    context.AddEnumeration("Extensions", Extensions, builder, false);
-                }
-
-                return builder.ToString();
+                visitor.AddEnumeration("Features", FeatureNodes, false);
+                visitor.AddEnumeration("Extensions", Extensions, false);
             }
         }
 
         public IEnumerable<INode> Traverse()
         {
+            yield return this;
+
             foreach (var featureNode in FeatureNodes)
             foreach (var node in featureNode.Traverse())
                 yield return node;

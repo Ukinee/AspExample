@@ -12,7 +12,7 @@ where T :IExtensionNode
     public string Code { get; }
 
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -27,7 +27,7 @@ where T :IExtensionNode
     public string Code { get; }
 
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }

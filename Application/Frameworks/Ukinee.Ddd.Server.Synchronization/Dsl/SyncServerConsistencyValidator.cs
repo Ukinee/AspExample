@@ -27,6 +27,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 {
     private readonly IEntityModuleNode _storageModule;
     public DeclarationContext DeclarationContext { get; }
+    public NodeTypes NodeType => NodeTypes.Extension;
 
     public SyncServerConsistencyValidator(IEntityModuleNode storageModule, DeclarationContext context)
     {
@@ -34,41 +35,39 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         DeclarationContext = context;
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
         var hasSot = _storageModule.Traverse().OfType<IServerAsSynchronizationSot>().Any();
         var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
         var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
-        using (context.ContextScope(DeclarationContext))
-        {
-            var builder = new StringBuilder();
+        if (hasConsumers && !hasSot)
+            visitor.Report(new SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
 
-            context.AddHeader(this, builder);
+        if (!hasClientNotification)
+            visitor.Report(new NoClientSyncNotificationSource<TTag, TIdentifier, TEntity>(_storageModule));
 
-            using (context.IndentationScope())
-            {
-                var indentation = context.Indentation;
-
-                builder.AppendLine($"{indentation}{nameof(hasSot)}: {hasSot}");
-                builder.AppendLine($"{indentation}{nameof(hasConsumers)}: {hasConsumers}");
-                builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
-
-                if (hasConsumers && !hasSot)
-                    context.Report(new SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
-
-                if (!hasClientNotification)
-                    context.Report(new NoClientSyncNotificationSource<TTag, TIdentifier, TEntity>(_storageModule));
-
-                if (hasSot && !hasConsumers)
-                    context.Report(new SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
-
-                return builder.ToString();
-            }
-        }
+        if (hasSot && !hasConsumers)
+            visitor.Report(new SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
     }
 
-    public void Accept(TraversalContext context) { }
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        var hasSot = _storageModule.Traverse().OfType<IServerAsSynchronizationSot>().Any();
+        var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
+        var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
+
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
+        {
+            var indentation = visitor.Indentation;
+
+            visitor.Builder.AppendLine($"{indentation}{nameof(hasSot)}: {hasSot}");
+            visitor.Builder.AppendLine($"{indentation}{nameof(hasConsumers)}: {hasConsumers}");
+            visitor.Builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
+        }
+    }
 }
 
 public class SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity> : IDiagnostic
@@ -84,7 +83,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -103,7 +102,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -122,7 +121,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }

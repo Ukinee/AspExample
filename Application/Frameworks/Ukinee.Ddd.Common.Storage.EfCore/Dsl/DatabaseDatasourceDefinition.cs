@@ -16,25 +16,22 @@ public class DatabaseDatasourceDefinition<TTag, TContext>(DeclarationContext dec
 where TContext : TaggedDbContext<TTag, TContext>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Registerer | NodeTypes.Extension;
 
     public List<Action<IServiceProvider, DbContextOptionsBuilder>> Configurations { get; } = [];
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor) { }
+
+    public void Accept(DslDebugViewVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
         {
-            var builder = new StringBuilder();
-            context.AddHeader(this, builder);
+            visitor.Builder.Append(visitor.Indentation);
+            visitor.Builder.AppendLine($"Source for {nameof(IDbContextFactory<>)}<{typeof(TContext).Name}> and it's configurations");
 
-            using (context.IndentationScope())
-            {
-                builder.Append(context.Indentation);
-                builder.AppendLine($"Source for {nameof(IDbContextFactory<>)}<{typeof(TContext).Name}> and it's configurations");
-
-                context.AddEnumeration(nameof(Features), Features, builder, true);
-            }
-
-            return builder.ToString();
+            visitor.AddEnumeration(nameof(Features), Features, true);
         }
     }
 

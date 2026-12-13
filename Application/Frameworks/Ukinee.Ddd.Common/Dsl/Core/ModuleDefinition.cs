@@ -1,5 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
-using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Implementations;
 using Ukinee.Ddd.Common.Entities;
@@ -27,6 +26,7 @@ public static class ModuleDefinitionExtensions
 public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationContext declarationContext) : IModuleDefinitionNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Module;
 
     public List<IExtensionNode> Extensions { get; } = [];
     public List<IEntityDefinitionNode> Entities { get; } = [];
@@ -55,47 +55,61 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
         return this;
     }
 
-    public void Build(RegistrationPolicy policy, StructuredViewOptions viewOptions = StructuredViewOptions.Diagnostics, IStructuredSink? sink = null)
+    public void Build(RegistrationPolicy policy, NodeTypes nodeTypes = NodeTypes.Module | NodeTypes.EntityDefinition, IDiagnosticSink? sink = null)
     {
         sink ??= new ConsoleSink();
 
-        Validate(sink, policy, viewOptions);
+        Validate(sink, policy, nodeTypes);
 
         foreach (var node in Traverse().OfType<IRegistererNode>())
             node.Register(serviceCollection, policy);
     }
 
-    private void Validate(IStructuredSink sink, RegistrationPolicy policy, StructuredViewOptions viewOptions)
+    private void Validate(IDiagnosticSink sink, RegistrationPolicy policy, NodeTypes nodeTypes)
     {
-        var context = new TraversalContext(sink, viewOptions, policy, "  ");
+        var visitor = new DslDiagnosticVisitor(sink, policy, nodeTypes);
 
-        var structuredString = ToStructuredString(context);
-
-        sink.Show("", new FuncStructuredView(_ => structuredString));
+        visitor.Visit(this);
 
         sink.Flush();
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public ModuleDefinition<TTag> ShowDebugString(
+        string singleIndentation = "    ",
+        VisitorViewOptions visitorViewOptions = VisitorViewOptions.FeaturesDescriptions,
+        NodeTypes visitableNodeTypes = NodeTypes.Module | NodeTypes.EntityDefinition | NodeTypes.EntityModule
+    )
     {
-        using (context.ContextScope(DeclarationContext))
+        var visitor = new DslDebugViewVisitor(singleIndentation, visitorViewOptions, visitableNodeTypes);
+
+        visitor.Visit(this);
+
+        Console.WriteLine(visitor.Builder.ToString());
+
+        return this;
+    }
+
+    public void Accept(DslDiagnosticVisitor visitor)
+    {
+        visitor.Visit(Entities);
+        visitor.Visit(Extensions);
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
         {
-            var builder = new StringBuilder();
-
-            context.AddHeader(this, builder);
-
-            using (context.IndentationScope())
-            {
-                context.AddEnumeration("Entities", Entities, builder, false);
-                context.AddEnumeration("Extensions", Extensions, builder, false);
-            }
-
-            return builder.ToString();
+            visitor.AddEnumeration("Entities", Entities, false);
+            visitor.AddEnumeration("Extensions", Extensions, false);
         }
     }
 
     public IEnumerable<INode> Traverse()
     {
+        yield return this;
+
         foreach (var entity in Entities)
         foreach (var node in entity.Traverse())
             yield return node;

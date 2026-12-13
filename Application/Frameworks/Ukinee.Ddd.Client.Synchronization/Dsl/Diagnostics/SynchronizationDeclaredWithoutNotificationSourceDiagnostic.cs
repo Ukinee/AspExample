@@ -15,7 +15,7 @@ public class SynchronizationDeclaredWithoutNotificationSourceDiagnostic(
     public string Code { get; }
 
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }

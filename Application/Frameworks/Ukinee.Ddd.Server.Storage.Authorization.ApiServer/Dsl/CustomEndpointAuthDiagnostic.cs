@@ -11,6 +11,6 @@ public class CustomEndpointAuthDiagnostic(string key, EndpointType endpointType)
 
     public string Code { get; }
 
-    public string Format(string indentation) =>
+    public string Format() =>
         $"'{key}' has {endpointType} {nameof(ApiServerEndpointDefinition<,,>.EndpointType)} and auth cannot be configured because of it. This is fine, but make sure to configure AspNet auth yourself.";
 }

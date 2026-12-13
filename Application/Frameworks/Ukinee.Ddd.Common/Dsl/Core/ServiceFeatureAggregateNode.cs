@@ -5,7 +5,9 @@ using Ukinee.Dsl.Core.Utils;
 
 namespace Ukinee.Ddd.Common.Dsl.Core;
 
-public class ServiceFeatureAggregateNode : ServiceFeatureAggregate, IFeatureNode, IRegistererNode
+public class ServiceFeatureAggregateNode : ServiceFeatureAggregate,
+    IFeatureNode,
+    IRegistererNode
 {
     public ServiceFeatureAggregateNode(DeclarationContext declarationContext, IEntityModuleNode parent)
     {
@@ -15,6 +17,8 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate, IFeatureNode
 
     public IEntityModuleNode Parent { get; }
     public DeclarationContext DeclarationContext { get; }
+    public NodeTypes NodeType => NodeTypes.EntityModuleFeature | NodeTypes.Registerer;
+
     public List<IExtensionNode> Extensions { get; } = [];
 
     public IEnumerable<INode> Traverse()
@@ -25,21 +29,20 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate, IFeatureNode
             yield return extensionNode;
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        visitor.Visit(Features);
+        visitor.Visit(Extensions);
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
         {
-            var builder = new StringBuilder();
-
-            context.AddHeader(this, builder);
-
-            using (context.IndentationScope())
-            {
-                context.AddEnumeration("Services Groups", Features, builder, true);
-                context.AddEnumeration("Extensions", Extensions, builder, true);
-            }
-
-            return builder.ToString();
+            visitor.AddEnumeration("Services Groups", Features, false);
+            visitor.AddEnumeration("Extensions", Extensions, false);
         }
     }
 

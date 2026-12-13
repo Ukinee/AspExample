@@ -12,6 +12,7 @@ public class SingleSourceOfTruthRegisterer(
 ) : IExtensionNode, ISourceOfTruthRegistererNode, IOverridableNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
@@ -21,29 +22,27 @@ public class SingleSourceOfTruthRegisterer(
         sourceOfTruth.ReadServiceFeatureAggregate.Register(serviceCollection, policy);
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        switch (definitionNode.Modules.Count)
         {
-            var builder = new StringBuilder();
-            var indentation = context.Indentation;
-
-            context.AddHeader(this, builder);
-
-            switch (definitionNode.Modules.Count)
-            {
-                case 0: context.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
-                case > 1: context.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
-
-                case 1:
-                    builder.Append(indentation);
-                    builder.Append(context.SingleIndentation);
-                    builder.Append($"Using node {definitionNode.Modules.Single().GetType().Name} as source of truth");
-
-                    break;
-            }
-
-            return builder.ToString();
+            case 0: visitor.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
+            case > 1: visitor.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
         }
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        // switch (definitionNode.Modules.Count)
+        // {
+        //     case 1:
+        //         builder.Append(indentation);
+        //         builder.Append(visitor.SingleIndentation);
+        //         builder.Append($"Using node {definitionNode.Modules.Single().GetType().Name} as source of truth");
+        //
+        //         break;
+        // }
     }
 }

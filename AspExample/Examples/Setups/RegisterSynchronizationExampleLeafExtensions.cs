@@ -58,6 +58,7 @@ public static class RegisterSynchronizationExampleLeafExtensions
                         )
                     )
                 )
+                .ShowDebugString(singleIndentation: " ", visitableNodeTypes : NodeTypes.All)
                 .Build(policy);
 
             serviceCollection.SetupCommonServices(mediatrOptions);

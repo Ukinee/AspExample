@@ -1,5 +1,4 @@
-﻿using System.Text;
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Ukinee.Ddd.Common.Entities;
@@ -20,26 +19,23 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Extension;
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        foreach (var endpointDefinition in definition.Endpoints.Where(d =>
+                     d.EndpointType is not (EndpointType.Create or EndpointType.Delete or EndpointType.Update or EndpointType.Read)
+                 ))
         {
-            var builder = new StringBuilder();
+            var diagnostic = new CustomEndpointAuthDiagnostic(endpointDefinition.Key, endpointDefinition.EndpointType);
 
-            context.AddHeader(this, builder);
-
-            foreach (var endpointDefinition in definition.Endpoints.Where(d =>
-                         d.EndpointType is not (EndpointType.Create or EndpointType.Delete or EndpointType.Update or EndpointType.Read)
-                     ))
-            {
-                var diagnostic = new CustomEndpointAuthDiagnostic(endpointDefinition.Key, endpointDefinition.EndpointType);
-
-                context.Report(diagnostic);
-            }
-
-            return builder.ToString();
+            visitor.Report(diagnostic);
         }
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
     }
 
     public void ConfigureGroup(ILogger logger, RouteGroupBuilder groupBuilder) { }

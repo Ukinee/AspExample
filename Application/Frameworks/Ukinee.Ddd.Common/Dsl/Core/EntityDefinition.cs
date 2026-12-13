@@ -10,6 +10,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public IModuleDefinitionNode Parent { get; } = moduleDefinition;
+    public NodeTypes NodeType => NodeTypes.EntityDefinition;
 
     public List<IExtensionNode> Extensions { get; } = [];
     public List<IEntityModuleNode> Modules { get; } = [];
@@ -26,21 +27,20 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             yield return extensionNode;
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        visitor.Visit(Modules);
+        visitor.Visit(Extensions);
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
         {
-            var builder = new StringBuilder();
-
-            context.AddHeader(this, builder);
-
-            using (context.IndentationScope())
-            {
-                context.AddEnumeration("Modules", Modules, builder, false);
-                context.AddEnumeration("Extensions", Extensions, builder, false);
-            }
-
-            return builder.ToString();
+            visitor.AddEnumeration("Modules", Modules, false);
+            visitor.AddEnumeration("Extensions", Extensions, false);
         }
     }
 }

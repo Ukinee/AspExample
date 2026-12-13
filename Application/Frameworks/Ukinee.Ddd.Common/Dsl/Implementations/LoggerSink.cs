@@ -3,7 +3,7 @@ using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 
-public sealed class LoggerSink : IStructuredSink
+public sealed class LoggerSink : IDiagnosticSink
 {
     private readonly ILogger _logger;
     private readonly DiagnosticSeverity _minLevel;
@@ -14,7 +14,7 @@ public sealed class LoggerSink : IStructuredSink
         _minLevel = minLevel;
     }
 
-    public void Report(string indentation, IDiagnostic diagnostic)
+    public void Report(IDiagnostic diagnostic)
     {
         if (diagnostic.Severity < _minLevel)
             return;
@@ -27,16 +27,9 @@ public sealed class LoggerSink : IStructuredSink
             _ => throw new ArgumentOutOfRangeException(),
         };
 
-        var text = diagnostic.Format(indentation);
+        var text = diagnostic.Format();
 
         _logger.Log(logLevel, text);
-    }
-
-    public void Show(string indentation, IStructuredView view)
-    {
-        var text = view.Format(indentation);
-
-        _logger.Log(LogLevel.Information, text);
     }
 
     public void Flush() { }

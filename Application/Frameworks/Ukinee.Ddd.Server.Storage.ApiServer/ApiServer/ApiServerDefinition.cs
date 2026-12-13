@@ -29,15 +29,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public string BaseRoute { get; } = baseRoute;
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-
-    public List<IExtensionNode> Extensions { get; } = [];
+    public NodeTypes NodeType => NodeTypes.EntityModuleFeature;
 
     public IEntityModuleNode Parent { get; } = parent;
 
-    public IEnumerable<string> RegisteredKeys => Endpoints.Select(e => e.Key);
-
+    public List<IExtensionNode> Extensions { get; } = [];
     public List<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints { get; } = [];
-
     public List<IApiServerConfigurator<TTag, TIdentifier, TEntity>> Configurators { get; } = [];
 
     public void ConfigureGroup(Action<RouteGroupBuilder> config)
@@ -72,62 +69,60 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         serviceCollection.AddSingleton<IApiServerDefinition>(this);
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        var duplicateEndpoints = Endpoints
+            .ToLookup(e => (e.Key, e.Pattern))
+            .Where(g => g.Count() > 1)
+            .SelectMany(g => g)
+            .ToList();
+
+        if (duplicateEndpoints.Count > 0)
         {
-            var builder = new StringBuilder();
+            var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
 
-            context.AddHeader(this, builder);
-
-            using (context.IndentationScope())
-            {
-                context.AddEnumeration("Endpoints", Endpoints.OrderBy(e => e.EndpointType).ToList(), builder, false);
-                context.AddEnumeration("Extensions", Extensions, builder, false);
-
-                var duplicateEndpoints = Endpoints
-                    .ToLookup(e => (e.Key, e.Pattern))
-                    .Where(g => g.Count() > 1)
-                    .SelectMany(g => g)
-                    .ToList();
-
-                if (duplicateEndpoints.Count > 0)
-                {
-                    var diagnostic = new DuplicateEndpointsDiagnostic<TTag, TIdentifier, TEntity>(this, duplicateEndpoints);
-
-                    context.Report(diagnostic);
-                }
-
-                var dddDefinition = Parent.FeatureNodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
-
-                if (dddDefinition == null)
-                {
-                    var diagnostic = new MissingDddDefinitionSiblingForApiServer<TTag, TIdentifier, TEntity>(this);
-
-                    context.Report(diagnostic);
-
-                    return builder.ToString();
-                }
-
-                var dddFeatures = dddDefinition.Features.ToDictionary(c => c.Key);
-
-                var endpointsWithMissingDddFeatures = Endpoints
-                    .Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key))
-                    .Where(endpoint => endpoint.EndpointType != EndpointType.CustomIgnoreDddFeature)
-                    .ToList();
-
-                if (endpointsWithMissingDddFeatures.Count > 0)
-                {
-                    context.Report(new EndpointsWithMissingDddFeaturesDiagnostic<TTag, TIdentifier, TEntity>(dddDefinition, this, endpointsWithMissingDddFeatures));
-                }
-            }
-
-            return builder.ToString();
+            visitor.Report(diagnostic);
         }
+
+        var dddDefinition = Parent.FeatureNodes.OfType<DddDefinition<TIdentifier, TEntity>>().FirstOrDefault();
+
+        if (dddDefinition == null)
+        {
+            var diagnostic = new MissingDddDefinitionSiblingForApiServer<TTag, TIdentifier, TEntity>(this);
+
+            visitor.Report(diagnostic);
+
+            return;
+        }
+
+        var dddFeatures = dddDefinition.Features.ToDictionary(c => c.Key);
+
+        var endpointsWithMissingDddFeatures = Endpoints
+            .Where(endpoint => !dddFeatures.ContainsKey(endpoint.Key))
+            .Where(endpoint => endpoint.EndpointType != EndpointType.CustomIgnoreDddFeature)
+            .ToList();
+
+        if (endpointsWithMissingDddFeatures.Count > 0)
+        {
+            visitor.Report(new EndpointsWithMissingDddFeaturesDiagnostic<TTag, TIdentifier, TEntity>(dddDefinition, this, endpointsWithMissingDddFeatures));
+        }
+
+        visitor.Visit(Endpoints);
+        visitor.Visit(Extensions);
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        visitor.AddEnumeration("Endpoints", Endpoints.OrderBy(e => e.EndpointType).ToList(), false);
+        visitor.AddEnumeration("Extensions", Extensions, false);
     }
 
     public IEnumerable<INode> Traverse()
     {
+        yield return this;
+
         foreach (var extension in Extensions)
             yield return extension;
     }

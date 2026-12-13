@@ -2,14 +2,14 @@
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 
-public class ConsoleSink(DiagnosticSeverity minLevel = DiagnosticSeverity.Information) : IStructuredSink
+public class ConsoleSink(DiagnosticSeverity minLevel = DiagnosticSeverity.Information) : IDiagnosticSink
 {
-    public void Report(string indentation, IDiagnostic diagnostic)
+    public void Report(IDiagnostic diagnostic)
     {
         if (diagnostic.Severity < minLevel)
             return;
 
-        var text = diagnostic.Format(indentation);
+        var text = diagnostic.Format();
 
         var oldColor = Console.ForegroundColor;
 
@@ -21,19 +21,12 @@ public class ConsoleSink(DiagnosticSeverity minLevel = DiagnosticSeverity.Inform
             _ => throw new ArgumentOutOfRangeException(),
         };
 
-        var codePrefix = $"{indentation} - [{diagnostic.Severity.ToString()[..4]}] Diagnostic : {diagnostic.Code}";
+        var codePrefix = $" - [{diagnostic.Severity.ToString()[..4]}] Diagnostic : {diagnostic.Code}";
 
         Console.ForegroundColor = color;
         Console.Write(codePrefix);
         Console.ForegroundColor = oldColor;
 
-        Console.WriteLine(text);
-    }
-
-    public void Show(string indentation, IStructuredView view)
-    {
-        var text = view.Format(indentation);
-        
         Console.WriteLine(text);
     }
 

@@ -38,7 +38,7 @@ public class HangingDecoratorDiagnostic : IDiagnostic
     public INode Source => _serviceFeatureDefinition;
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -55,7 +55,7 @@ public class DuplicateOrderByDecoratorsDiagnostic : IDiagnostic
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -72,7 +72,7 @@ public class DuplicateDecoratorsDiagnostic : IDiagnostic
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -89,7 +89,7 @@ public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
     public INode Source { get; }
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -110,7 +110,7 @@ public class DuplicateServices : IDiagnostic
     public INode Source => _serviceDslNode;
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }

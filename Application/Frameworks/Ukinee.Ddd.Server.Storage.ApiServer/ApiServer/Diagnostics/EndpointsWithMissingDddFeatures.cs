@@ -18,7 +18,7 @@ where TEntity : class, IEntity<TIdentifier>
     public INode Source => apiServerDefinition;
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }

@@ -1,28 +1,27 @@
-﻿using System.Text;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 
-public class RemoteDatasourceDefinition(Action<IServiceCollection> action, DeclarationContext declarationContext) : IExtensionNode, IRegistererNode
+public class RemoteDatasourceDefinition(Action<IServiceCollection> action, DeclarationContext declarationContext) :
+    IExtensionNode,
+    IRegistererNode
 {
     public Action<IServiceCollection> Action { get; } = action;
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         Action?.Invoke(serviceCollection);
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
-        {
-            var builder = new StringBuilder();
+    }
 
-            context.AddHeader(this, builder);
-
-            return builder.ToString();
-        }
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
     }
 }

@@ -15,6 +15,7 @@ public class SynchronizationSotRegisterer<TEntity>(
     ISourceOfTruthRegistererNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
@@ -25,43 +26,41 @@ public class SynchronizationSotRegisterer<TEntity>(
         readSourceOfTruth.ReadServiceFeatureAggregate.Register(serviceCollection, policy);
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
+        var transport = definitionNode.Modules.OfType<ITransportModuleNode>().ToList();
+        var storage = definitionNode.Modules.OfType<IStorageModuleNode>().ToList();
+
+        if (transport.Count != 1 || storage.Count != 1)
+            visitor.Report(new SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic(definitionNode, storage, transport));
+
+        var store = definitionNode.Traverse().OfType<IClientSynchronizationStore>().FirstOrDefault();
+        var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
+        var executor = definitionNode.Traverse().OfType<IClientSynchronizationExecutor>().FirstOrDefault();
+
+        if (store == null && notificationSource == null && executor == null)
         {
-            var builder = new StringBuilder();
+            visitor.Report(new SynchronizationDeclaredWithoutItsModulesDiagnostic(DeclarationContext, definitionNode));
 
-            var transport = definitionNode.Modules.OfType<ITransportModuleNode>().ToList();
-            var storage = definitionNode.Modules.OfType<IStorageModuleNode>().ToList();
-
-            if (transport.Count != 1 || storage.Count != 1)
-                context.Report(new SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic(definitionNode, storage, transport));
-
-            var store = definitionNode.Traverse().OfType<IClientSynchronizationStore>().FirstOrDefault();
-            var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
-            var executor = definitionNode.Traverse().OfType<IClientSynchronizationExecutor>().FirstOrDefault();
-
-            if (store == null && notificationSource == null && executor == null)
-            {
-                context.Report(new SynchronizationDeclaredWithoutItsModulesDiagnostic(DeclarationContext, definitionNode));
-
-                return builder.ToString();
-            }
-
-            if (store != null && notificationSource == null && executor != null)
-            {
-                context.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode, store, executor));
-
-                return builder.ToString();
-            }
-
-            if (executor == null)
-                context.Report(new SynchronizationDeclaredWithoutExecutorDiagnostic(DeclarationContext, definitionNode));
-
-            if (store == null)
-                context.Report(new SynchronizationDeclaredWithoutStoreDiagnostic(DeclarationContext, definitionNode));
-
-            return builder.ToString();
+            return;
         }
+
+        if (store != null && notificationSource == null && executor != null)
+        {
+            visitor.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode, store, executor));
+
+            return;
+        }
+
+        if (executor == null)
+            visitor.Report(new SynchronizationDeclaredWithoutExecutorDiagnostic(DeclarationContext, definitionNode));
+
+        if (store == null)
+            visitor.Report(new SynchronizationDeclaredWithoutStoreDiagnostic(DeclarationContext, definitionNode));
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
     }
 }

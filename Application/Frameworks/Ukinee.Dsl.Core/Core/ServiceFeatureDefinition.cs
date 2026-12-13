@@ -13,6 +13,7 @@ public class ServiceFeatureDefinition : INode
 
     public string Key { get; }
     public DeclarationContext DeclarationContext { get; }
+    public NodeTypes NodeType => NodeTypes.EntityModuleFeatureServices;
 
     public static ServiceFeatureDefinition Create(string key, DeclarationContext declarationContext)
     {
@@ -82,70 +83,7 @@ public class ServiceFeatureDefinition : INode
         );
     }
 
-    public string ToStructuredString(TraversalContext context)
-    {
-        var builder = new StringBuilder();
-
-        builder.Append($"{context.Indentation}{Key}");
-
-        if (!context.StructuredViewOptions.HasFlagFast(StructuredViewOptions.StructuredServices))
-        {
-            return builder.ToString();
-        }
-
-        builder.AppendLine(" :");
-
-        foreach (var serviceDefinition in Services)
-            builder.Append(DescribeService(context, serviceDefinition));
-
-        return builder.ToString();
-    }
-
-    private string DescribeService(TraversalContext context, ServiceDefinition service)
-    {
-        var indentation = context.Indentation;
-
-        var matching = Decorators
-            .Where(d => d.WrappingType == service.ImplementationType || service.Interfaces.Any(i => i.InterfaceType == d.WrappingType))
-            .ToList();
-
-        if (matching.Count == 0)
-            return $"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}{Environment.NewLine}";
-
-        var lookup = matching.ToLookup(x => x.WrappingType);
-
-        var builder = new StringBuilder();
-        var nextIndentation = $"{indentation}{context.SingleIndentation}";
-
-        builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}");
-
-        foreach (var grouping in lookup)
-        {
-            var initial = $"{grouping.Key.Name}";
-
-            string decoratorDescription = grouping
-                .OrderBy(d => d.OrderBy)
-                .Aggregate(initial, (current, decorator) => $"({current}) {decorator.ImplementationType.Name}");
-
-            builder.AppendLine($"{nextIndentation} + ({decoratorDescription})");
-        }
-
-        return builder.ToString();
-    }
-
-    private static string ServiceWithInterfaces(ServiceDefinition service)
-    {
-        var initial = $"{service.ImplementationType.Name}";
-
-        if (service.Interfaces.Count == 0)
-            return initial;
-
-        initial += " : ";
-
-        return initial + string.Join(", ", service.Interfaces.Select(i => i.InterfaceType.Name));
-    }
-
-    private void Report(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor)
     {
         var servicesTypes = Services
             .SelectMany(s => s.Interfaces.Select(i => i.InterfaceType).Prepend(s.ImplementationType))
@@ -156,7 +94,7 @@ public class ServiceFeatureDefinition : INode
             .ToList();
 
         if (hangingDecorators.Count > 0)
-            context.Report(new HangingDecoratorDiagnostic(this, hangingDecorators));
+            visitor.Report(new HangingDecoratorDiagnostic(this, hangingDecorators));
 
         var duplicatingOrderByDecorators = Decorators
             .GroupBy(d => (d.WrappingType, d.OrderBy))
@@ -165,7 +103,7 @@ public class ServiceFeatureDefinition : INode
             .ToList();
 
         if (duplicatingOrderByDecorators.Count > 0)
-            context.Report(new DuplicateOrderByDecoratorsDiagnostic(this, duplicatingOrderByDecorators));
+            visitor.Report(new DuplicateOrderByDecoratorsDiagnostic(this, duplicatingOrderByDecorators));
 
         var duplicatingDecorators = Decorators
             .GroupBy(d => (d.ImplementationType, d.WrappingType))
@@ -174,18 +112,18 @@ public class ServiceFeatureDefinition : INode
             .ToList();
 
         if (duplicatingDecorators.Count > 0)
-            context.Report(new DuplicateDecoratorsDiagnostic(this, duplicatingDecorators));
+            visitor.Report(new DuplicateDecoratorsDiagnostic(this, duplicatingDecorators));
 
         var registeredIgnoredTypes = Services
             .Where(service => service
                 .Interfaces
                 .Select(i => i.InterfaceType)
-                .Any(context.Policy.IsIgnored)
+                .Any(visitor.Policy.IsIgnored)
             )
             .ToList();
 
         foreach (var ignoredDefinition in registeredIgnoredTypes)
-            context.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
+            visitor.Report(new IgnoredInterfacesRegisteredDiagnostic(this, ignoredDefinition));
 
         var interfaceEqualityComparer = EqualityComparer<IInterfaceDefinition>
             .Create(
@@ -198,13 +136,80 @@ public class ServiceFeatureDefinition : INode
                 s => s.Interfaces,
                 (item, key) => (Key: key, Element: item)
             )
-            .Where(pair => !context.Policy.AllowsMultiple(pair.Key.InterfaceType))
+            .Where(pair => !visitor.Policy.AllowsMultiple(pair.Key.InterfaceType))
             .ToLookup(x => x.Key, x => x.Element, interfaceEqualityComparer)
             .Where(e => e.Count() > 1)
             .ToList();
 
         if (duplicatingServices.Count > 0)
-            context.Report(new DuplicateServices(this, duplicatingServices));
+            visitor.Report(new DuplicateServices(this, duplicatingServices));
+    }
+
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        var builder = visitor.Builder;
+
+        builder.Append($"{visitor.Indentation}{Key}");
+
+        if (!visitor.VisitableNodeTypes.HasFlagFast(NodeTypes.EntityModuleFeatureServices))
+        {
+            builder.AppendLine();
+
+            return;
+        }
+
+        builder.AppendLine();
+
+        foreach (var serviceDefinition in Services)
+            DescribeService(visitor, serviceDefinition);
+
+        builder.AppendLine();
+    }
+
+    private void DescribeService(DslDebugViewVisitor visitor, ServiceDefinition service)
+    {
+        var indentation = visitor.Indentation;
+
+        var matching = Decorators
+            .Where(d => d.WrappingType == service.ImplementationType || service.Interfaces.Any(i => i.InterfaceType == d.WrappingType))
+            .ToList();
+
+        if (matching.Count == 0)
+        {
+            visitor.Builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}");
+
+            return;
+        }
+
+        var lookup = matching.ToLookup(x => x.WrappingType);
+
+        var builder = visitor.Builder;
+        var nextIndentation = $"{indentation}{visitor.SingleIndentation}";
+
+        builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}");
+
+        foreach (var grouping in lookup)
+        {
+            var initial = $"{grouping.Key.Name}";
+
+            var decoratorDescription = grouping
+                .OrderBy(d => d.OrderBy)
+                .Aggregate(initial, (current, decorator) => $"({current}) {decorator.ImplementationType.Name}");
+
+            builder.AppendLine($"{nextIndentation} + ({decoratorDescription})");
+        }
+    }
+
+    private static string ServiceWithInterfaces(ServiceDefinition service)
+    {
+        var initial = $"{service.ImplementationType.Name}";
+
+        if (service.Interfaces.Count == 0)
+            return initial;
+
+        initial += " : ";
+
+        return initial + string.Join(", ", service.Interfaces.Select(i => i.InterfaceType.Name));
     }
 }
 

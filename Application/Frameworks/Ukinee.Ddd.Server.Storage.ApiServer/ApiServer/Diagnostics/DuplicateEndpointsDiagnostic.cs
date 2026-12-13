@@ -17,7 +17,7 @@ where TEntity : class, IEntity<TIdentifier>
     public INode Source => definition;
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
         throw new NotImplementedException();
     }
@@ -31,8 +31,8 @@ where TEntity : class, IEntity<TIdentifier>
     public INode Source => definition;
     public string Code { get; }
 
-    public string Format(string indentation)
+    public string Format()
     {
-        return $"{indentation}ApiServer node requires {nameof(DddDefinition<,>)} as a sibling. Use .Ddd to register it";
+        return $"ApiServer node requires {nameof(DddDefinition<,>)} as a sibling. Use .Ddd to register it";
     }
 }

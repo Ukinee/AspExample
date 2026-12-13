@@ -5,8 +5,10 @@ namespace Ukinee.Dsl.Core.Core;
 public interface INode
 {
     public DeclarationContext DeclarationContext { get; }
+    public NodeTypes NodeType { get; }
 
-    public string ToStructuredString(TraversalContext context);
+    public void Accept(DslDiagnosticVisitor visitor);
+    public void Accept(DslDebugViewVisitor visitor);
 }
 
 public interface IOverridableNode : INode;
@@ -26,17 +28,17 @@ public interface IExtensibleNode : INode
 public class ActionRegistererNode(DeclarationContext declarationContext, Action<IServiceCollection> action) : IExtensionNode, IRegistererNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         action.Invoke(serviceCollection);
     }
 
-    public string ToStructuredString(TraversalContext context)
+    public void Accept(DslDiagnosticVisitor visitor) { }
+
+    public void Accept(DslDebugViewVisitor visitor)
     {
-        using (context.ContextScope(DeclarationContext))
-        {
-            return $"{context.Indentation} Action Registerer Node";
-        }
+        visitor.Builder.AppendLine($"{visitor.Indentation} Action Registerer Node");
     }
 }
