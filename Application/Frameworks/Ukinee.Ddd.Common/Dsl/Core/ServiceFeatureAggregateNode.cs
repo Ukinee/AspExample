@@ -35,8 +35,8 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate, IFeatureNode
 
             using (context.IndentationScope())
             {
-                context.AddEnumeration(nameof(Features), Features, builder, true);
-                context.AddEnumeration(nameof(Extensions), Extensions, builder, true);
+                context.AddEnumeration("Services Groups", Features, builder, true);
+                context.AddEnumeration("Extensions", Extensions, builder, true);
             }
 
             return builder.ToString();

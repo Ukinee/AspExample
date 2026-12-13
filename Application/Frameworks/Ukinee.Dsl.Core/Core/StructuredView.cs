@@ -7,14 +7,21 @@ public enum StructuredViewOptions
 {
     Structure = 1 << 0, // Tree
     StructuredServices = 1 << 1, // Services + Endpoints
-    StructureExtensions = 1 << 2,
 
-    Diagnostics = 1 << 3, // Diagnostics
-    FeaturesDescriptions = 1 << 4, // Search for IDeclarationDescriptor
-    Metadata = 1 << 5, // DeclarationContext
+    Diagnostics = 1 << 2, // Diagnostics
+    FeaturesDescriptions = 1 << 3, // Search for IDeclarationDescriptor
+    Metadata = 1 << 4, // DeclarationContext
 
     Summary = Structure | Diagnostics | FeaturesDescriptions,
     All = Structure | StructuredServices | Diagnostics | FeaturesDescriptions | Metadata,
+}
+
+public static class StructuredViewOptionsExtensions
+{
+    public static bool HasFlagFast(this StructuredViewOptions value, StructuredViewOptions flag)
+    {
+        return (value & flag) != 0;
+    }
 }
 
 public interface ITraversableNode

@@ -83,8 +83,12 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
             var builder = new StringBuilder();
 
             context.AddHeader(this, builder);
-            context.AddEnumeration("Entities", Entities, builder, false);
-            context.AddEnumeration("Extensions", Extensions, builder, false);
+
+            using (context.IndentationScope())
+            {
+                context.AddEnumeration("Entities", Entities, builder, false);
+                context.AddEnumeration("Extensions", Extensions, builder, false);
+            }
 
             return builder.ToString();
         }

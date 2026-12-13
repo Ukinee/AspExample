@@ -86,7 +86,14 @@ public class ServiceFeatureDefinition : INode
     {
         var builder = new StringBuilder();
 
-        builder.AppendLine($"{context.Indentation}{Key} :");
+        builder.Append($"{context.Indentation}{Key}");
+
+        if (!context.StructuredViewOptions.HasFlagFast(StructuredViewOptions.StructuredServices))
+        {
+            return builder.ToString();
+        }
+
+        builder.AppendLine(" :");
 
         foreach (var serviceDefinition in Services)
             builder.Append(DescribeService(context, serviceDefinition));

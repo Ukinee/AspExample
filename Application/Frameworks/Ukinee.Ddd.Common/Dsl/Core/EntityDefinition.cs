@@ -33,8 +33,12 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             var builder = new StringBuilder();
 
             context.AddHeader(this, builder);
-            context.AddEnumeration("Modules", Modules, builder, false);
-            context.AddEnumeration("Extensions", Extensions, builder, false);
+
+            using (context.IndentationScope())
+            {
+                context.AddEnumeration("Modules", Modules, builder, false);
+                context.AddEnumeration("Extensions", Extensions, builder, false);
+            }
 
             return builder.ToString();
         }
