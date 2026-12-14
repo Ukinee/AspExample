@@ -55,7 +55,7 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
         return this;
     }
 
-    public void Build(RegistrationPolicy policy, NodeTypes nodeTypes = NodeTypes.Module | NodeTypes.EntityDefinition, IDiagnosticSink? sink = null)
+    public void Build(RegistrationPolicy policy, NodeTypes nodeTypes = NodeTypes.All, IDiagnosticSink? sink = null)
     {
         sink ??= new ConsoleSink();
 
@@ -76,7 +76,7 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
 
     public ModuleDefinition<TTag> ShowDebugString(
         string singleIndentation = "    ",
-        VisitorViewOptions visitorViewOptions = VisitorViewOptions.FeaturesDescriptions,
+        VisitorViewOptions visitorViewOptions = VisitorViewOptions.NodeFeatureDescriptions,
         NodeTypes visitableNodeTypes = NodeTypes.Module | NodeTypes.EntityDefinition | NodeTypes.EntityModule
     )
     {

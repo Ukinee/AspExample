@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
@@ -56,7 +57,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(ILocalDddIdentifierAccessValidatorBuilder<,,,>.SetAccessExpressionProvider);
         var key = LocalDddConstants.AccessValidator;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -88,7 +89,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(SetRepository);
         var key = DddConstants.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -117,7 +118,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(SetReadonlyRepository);
         var key = DddConstants.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -141,9 +142,11 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
     {
+        Debug.Assert(DddHints.ApiToDdd.AddCreateFeature == nameof(AddCreateFeature));
+
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, FactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
             definition =>
@@ -196,9 +199,11 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
     {
+        Debug.Assert(DddHints.ApiToDdd.AddCreateFeature == nameof(AddCreateFeature));
+
         methodName ??= nameof(AddAsyncCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, AsyncFactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
             definition =>
@@ -229,9 +234,11 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     where TValidator : class, IValidator<IEnumerable<TUpdatePayload>>
     where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
     {
+        Debug.Assert(DddHints.ApiToDdd.AddUpdateFeature == nameof(AddUpdateFeature));
+
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddPayloadEntityUpdateFeature<
             ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
@@ -276,8 +283,11 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         [CallerLineNumber] int lineNumber = 0
     )
     {
+        Debug.Assert(DddHints.ApiToDdd.AddEnsureExistsFeature == nameof(AddEnsureExistsFeature));
+        methodName ??= nameof(AddEnsureExistsFeature);
+
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         AddEnsureExistsFeature<
             ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
@@ -312,7 +322,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(SetDeltaUpdater);
         var key = LocalDddConstants.DeltaEntityUpdater;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -349,7 +359,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(SetLocalReader);
         var key = DddConstants.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -389,7 +399,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(SetRemover);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         OverwriteEntityRemover<
             ILocalEntityRemover<TIdentifier, TEntity>,
@@ -422,7 +432,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(SetEntityTagger);
         var key = LocalDddConstants.EntityTagger;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 

@@ -1,13 +1,11 @@
 ﻿using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Dsl.Core.Core;
 
-namespace Ukinee.Ddd.Client.Synchronization.Dsl.Dicagnostics;
+namespace Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
 
 public class SynchronizationDeclaredWithoutNotificationSourceDiagnostic(
     DeclarationContext declarationContext,
-    IEntityDefinitionNode definitionNode,
-    IClientSynchronizationStore store,
-    IClientSynchronizationExecutor executor
+    IEntityDefinitionNode definitionNode
 ) : IDiagnostic
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;

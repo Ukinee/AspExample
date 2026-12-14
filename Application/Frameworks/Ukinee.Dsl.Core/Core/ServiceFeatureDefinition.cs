@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Dsl.Core.Utils;
 
 namespace Ukinee.Dsl.Core.Core;
 
@@ -160,13 +161,17 @@ public class ServiceFeatureDefinition : INode
 
         builder.AppendLine();
 
+        Func<Type, string> nameFactory = visitor.VisitorViewOptions.HasFlagFast(VisitorViewOptions.ServiceGenericArguments)
+            ? TypeHelper.GetName
+            : type => type.Name;
+
         foreach (var serviceDefinition in Services)
-            DescribeService(visitor, serviceDefinition);
+            DescribeService(visitor, serviceDefinition, nameFactory);
 
         builder.AppendLine();
     }
 
-    private void DescribeService(DslDebugViewVisitor visitor, ServiceDefinition service)
+    private void DescribeService(DslDebugViewVisitor visitor, ServiceDefinition service, Func<Type, string> nameFactory)
     {
         var indentation = visitor.Indentation;
 
@@ -176,7 +181,7 @@ public class ServiceFeatureDefinition : INode
 
         if (matching.Count == 0)
         {
-            visitor.Builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}");
+            visitor.Builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service, nameFactory)}");
 
             return;
         }
@@ -186,30 +191,30 @@ public class ServiceFeatureDefinition : INode
         var builder = visitor.Builder;
         var nextIndentation = $"{indentation}{visitor.SingleIndentation}";
 
-        builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service)}");
+        builder.AppendLine($"{indentation} - {service.ServiceLifetime} {ServiceWithInterfaces(service, nameFactory)}");
 
         foreach (var grouping in lookup)
         {
-            var initial = $"{grouping.Key.Name}";
+            var initial = $"{nameFactory(grouping.Key)}";
 
             var decoratorDescription = grouping
                 .OrderBy(d => d.OrderBy)
-                .Aggregate(initial, (current, decorator) => $"({current}) {decorator.ImplementationType.Name}");
+                .Aggregate(initial, (current, decorator) => $"({current}) {nameFactory(decorator.ImplementationType)}");
 
             builder.AppendLine($"{nextIndentation} + ({decoratorDescription})");
         }
     }
 
-    private static string ServiceWithInterfaces(ServiceDefinition service)
+    private static string ServiceWithInterfaces(ServiceDefinition service, Func<Type, string> nameFactory)
     {
-        var initial = $"{service.ImplementationType.Name}";
+        var initial = $"{nameFactory(service.ImplementationType)}";
 
         if (service.Interfaces.Count == 0)
             return initial;
 
         initial += " : ";
 
-        return initial + string.Join(", ", service.Interfaces.Select(i => i.InterfaceType.Name));
+        return initial + string.Join(", ", service.Interfaces.Select(i => nameFactory(i.InterfaceType)));
     }
 }
 

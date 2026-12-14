@@ -1,5 +1,4 @@
 ﻿using Ukinee.Ddd.Client.SignalR.Dsl;
-using Ukinee.Ddd.Client.Synchronization.SignalR.Contracts;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
@@ -41,6 +40,11 @@ public static class RegisterSynchronizationExampleLeafExtensions
                     }
                 )
                 .Entity<AnnouncementIdentifier, Announcement>(entityDefinition => entityDefinition
+                    .InMemoryStoreContext(contextConfigurator => contextConfigurator
+                        .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
+                            .AllowAllAccess()
+                        )
+                    )
                     .ApiTransportContext(contextConfigurator => contextConfigurator
                         .Ddd.Register<AnnouncementResponse>(dddConfigurator => dddConfigurator
                             .WithMapper<AnnouncementMapService>()
@@ -52,13 +56,8 @@ public static class RegisterSynchronizationExampleLeafExtensions
                             .RegisterSynchronizationNotificationSource()
                         )
                     )
-                    .InMemoryStoreContext(contextConfigurator => contextConfigurator
-                        .Ddd.RegisterAsSynchronizationLeaf(accessConfigurator => accessConfigurator
-                            .AllowAllAccess()
-                        )
-                    )
                 )
-                .ShowDebugString(singleIndentation: " ", visitableNodeTypes : NodeTypes.All)
+                .ShowDebugString(singleIndentation: " ", visitableNodeTypes: NodeTypes.All)
                 .Build(policy);
 
             serviceCollection.SetupCommonServices(mediatrOptions);

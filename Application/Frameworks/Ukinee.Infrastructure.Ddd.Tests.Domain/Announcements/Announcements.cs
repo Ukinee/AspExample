@@ -25,8 +25,8 @@ public class AnnouncementResponse
 
     public required string Contents { get; init; }
 
-    public long GlobalVersion { get; init; }
-    public int Cursor { get; init; }
+    public required long GlobalVersion { get; init; }
+    public required int Cursor { get; init; }
 }
 
 public record AnnouncementSignalRRequest(Guid Identifier) : ISignalRSubscribeRequest;

@@ -16,7 +16,6 @@ public static class SyncSotHelper
             .Extensions
             .OfType<IOverridableNode>()
             .OfType<ISourceOfTruthRegistererNode>()
-            .Cast<IExtensionNode>()
             .FirstOrDefault();
 
         if (overridableNode == null)
@@ -25,7 +24,7 @@ public static class SyncSotHelper
                 $"Overridable {nameof(ISourceOfTruthRegistererNode)} don't exist in {nameof(entityDefinitionNode)}. Make sure it is not overridden by other extensions"
             );
 
-        entityDefinitionNode.Extensions.Remove(overridableNode);
+        entityDefinitionNode.Extensions.Remove((IExtensionNode)overridableNode);
 
         var registerer = new SynchronizationSotRegisterer<TEntity>(entityDefinitionNode, declarationContext);
         entityDefinitionNode.Extensions.Add(registerer);

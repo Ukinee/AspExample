@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Ukinee.Dsl.Core.Utils;
 
 namespace Ukinee.Dsl.Core.Core;
 
@@ -12,7 +13,7 @@ public enum NodeTypes
     EntityModuleFeatureServices = 1 << 4,
     Extension = 1 << 5,
     Registerer = 1 << 6,
-    
+
     All = Module | EntityDefinition | EntityModule | EntityModuleFeature | EntityModuleFeatureServices | Extension | Registerer,
 }
 
@@ -27,8 +28,11 @@ public static class NodeTypeExtensions
 [Flags]
 public enum VisitorViewOptions
 {
-    FeaturesDescriptions, // Search for IDeclarationDescriptor
-    Metadata, // DeclarationContext
+    NodeFeatureDescriptions = 1 << 0, // Search for IDeclarationDescriptor
+    NodeRegisteredAtMetadata = 1 << 1, // DeclarationContext
+    ServiceGenericArguments = 1 << 2,
+
+    All = NodeFeatureDescriptions | NodeRegisteredAtMetadata | ServiceGenericArguments,
 }
 
 public static class VisitorViewOptionsExtensions
@@ -51,7 +55,7 @@ public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
     public NodeTypes VisitableNodeTypes { get; } = visitableNodeTypes;
 
     public int StackDepth => _stack.Count;
-    public string TreePosition => string.Join(" | ", _stack);
+
     public IReadOnlyCollection<DeclarationContext> DeclarationContexts => _stack;
 
     public void Visit(INode node)
@@ -81,6 +85,24 @@ public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
 
     public IDisposable ContextScope(DeclarationContext context) =>
         new TraversalContextScope(this, context);
+
+    public string GetTreePosition()
+    {
+        var declarationPlace = _stack.Peek().DeclarationPlace;
+
+        if (_stack.Any(e => e.DeclarationPlace.FilePath != declarationPlace.FilePath))
+            return string.Join(" | ", _stack.Reverse());
+
+        var builder = new StringBuilder();
+
+        var fileName = Path.GetFileName(declarationPlace.FilePath);
+
+        builder.Append(fileName);
+        builder.Append(' ');
+        builder.AppendJoin(" -> ", _stack.Reverse().Select(e => e.ToShortString()));
+
+        return builder.ToString();
+    }
 
     protected abstract void VisitInternal(INode node);
 
@@ -153,23 +175,23 @@ public class DslDebugViewVisitor : DslVisitorBase
 
     public void AddHeader(INode node)
     {
-        AddHeader(Indentation, node);
+        AddHeader(Indentation, TypeHelper.GetName(node.GetType()));
     }
 
-    public void AddHeader(string indentation, INode node)
+    public void AddHeader(string indentation, string name)
     {
-        if (VisitorViewOptions.HasFlag(VisitorViewOptions.Metadata))
+        Builder.Append(indentation);
+        Builder.Append(name);
+
+        if (!VisitorViewOptions.HasFlag(VisitorViewOptions.NodeRegisteredAtMetadata))
         {
             Builder.AppendLine();
-            Builder.Append(indentation);
-            Builder.AppendLine(node.DeclarationContext.ToString());
 
-            Builder.Append(indentation);
-            Builder.AppendLine(TreePosition);
+            return;
         }
 
-        Builder.Append(indentation);
-        Builder.AppendLine(node.GetType().Name);
+        Builder.Append(" registered at: ");
+        Builder.AppendLine(GetTreePosition());
     }
 
     public void AddEnumeration(string header, IReadOnlyCollection<INode> nodes, bool indent)

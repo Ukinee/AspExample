@@ -57,7 +57,7 @@ public class CookieMapService : IMapService<CookieResponse, Cookie>
 public class CreateCookieRequestValidator : AbstractValidator<IEnumerable<CreateCookieRequest>>;
 public class UpdateCookieRequestValidator : AbstractValidator<IEnumerable<UpdateCookieRequest>>;
 
-public class CookieSignalRRequestRouteResolver : DefaultRouteResolver<TestingTag, CookieIdentifier, Cookie, CookieSignalRRequest>
+public class CookieSignalRRequestRouteResolver : AccessTaggerRouteResolver<TestingTag, CookieIdentifier, Cookie, CookieSignalRRequest>
 {
     public CookieSignalRRequestRouteResolver(IEntityAccessTagger<CookieIdentifier, Cookie> entityAccessPolicy) : base(entityAccessPolicy) { }
 }

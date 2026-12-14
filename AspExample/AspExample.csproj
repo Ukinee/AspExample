@@ -26,6 +26,7 @@
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.ApiServer\Ukinee.Ddd.Server.Synchronization.ApiServer.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.SignalR\Ukinee.Ddd.Server.Synchronization.SignalR.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.Storage.EfCore\Ukinee.Ddd.Server.Synchronization.Storage.EfCore.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Server.Synchronization.Storage.Postgres\Ukinee.Ddd.Server.Synchronization.Storage.Postgres.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />

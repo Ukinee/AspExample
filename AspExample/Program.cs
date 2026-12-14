@@ -36,8 +36,8 @@ public static class Program
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
-            .WriteTo.Console().
-            CreateBootstrapLogger(); 
+            .WriteTo.Console()
+            .CreateBootstrapLogger(); 
 
         ConfigureAppBuilder(builder);
         ConfigureAppServices(builder);
@@ -126,8 +126,8 @@ public static class Program
         builder
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, clientOptions)
+            .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            // .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, clientOptions)
             ;
     }
 }

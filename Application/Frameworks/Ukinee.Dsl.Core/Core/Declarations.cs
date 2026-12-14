@@ -10,10 +10,32 @@ public readonly record struct DeclarationPlace(string Method, string FilePath, i
 
         return $"{{{fileName}:{LineNumber}:{Method}}}";
     }
+    
+    public  string ToShortString()
+    {
+        return $"{LineNumber}:{Method}";
+    }
 }
 
-public readonly record struct FeatureInformation(string Key);
-public readonly record struct DeclarationContext(DeclarationPlace declarationContext, FeatureInformation? Feature);
+public readonly record struct FeatureInformation(string Key)
+{
+    public override string ToString()
+    {
+        return $"{{Feature: {Key}}}";
+    }
+}
+public readonly record struct DeclarationContext(DeclarationPlace DeclarationPlace, FeatureInformation? Feature)
+{
+    public override string ToString()
+    {
+        return $"{DeclarationPlace.ToString()}:{Feature?.ToString() ?? "{Feature: null}"}";
+    }
+
+    public string ToShortString()
+    {
+        return $"{DeclarationPlace.ToShortString()}:{Feature?.Key ?? "null"}";
+    }
+}
 
 public interface IDeclaredService
 {

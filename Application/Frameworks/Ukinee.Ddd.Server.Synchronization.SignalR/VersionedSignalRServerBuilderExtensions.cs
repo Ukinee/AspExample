@@ -1,8 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.Server.SignalR.Dsl;
 using Ukinee.Ddd.Server.SignalR.Services;
+using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Server.Synchronization.SignalR;
 
@@ -21,7 +23,13 @@ public static class VersionedSignalRServerBuilderExtensions
         {
             methodName ??= nameof(WithImmediateVersionedSink);
 
-            return definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
+            var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
+
+            var featureBuilder = definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
+            featureBuilder.FeatureAggregate.Extensions.Add(new ServerClientSyncNotificationSource(declarationContext));
+
+            return featureBuilder;
         }
     }
 }

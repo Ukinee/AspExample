@@ -57,7 +57,7 @@ public class BorderMapService : IMapService<BorderResponse, Border>
 
 public class CreateBorderRequestValidator : AbstractValidator<IEnumerable<CreateBorderRequest>>;
 public class UpdateBorderRequestValidator : AbstractValidator<IEnumerable<UpdateBorderRequest>>;
-public class BorderSignalRRequestRouteResolver : DefaultRouteResolver<TestingTag, BorderIdentifier, Border, BorderSignalRRequest>
+public class BorderSignalRRequestRouteResolver : AccessTaggerRouteResolver<TestingTag, BorderIdentifier, Border, BorderSignalRRequest>
 {
     public BorderSignalRRequestRouteResolver(IEntityAccessTagger<BorderIdentifier, Border> entityAccessPolicy) : base(entityAccessPolicy) { }
 }

@@ -33,7 +33,7 @@ public static class ApiServerFeatureBuilderExtensions
             string? methodName = null
         )
         {
-            methodName ??= nameof(AddReplicationSource);
+            methodName ??= nameof(AddSynchronizationProviderForLeaves);
             var pattern = RelationalPathUtils.Sync<TEntity>(SyncCursor.Template);
 
             return builder.AddSync<TTag, TIdentifier, TEntity, TResponse, SimpleTombstone<TIdentifier, TEntity>>(

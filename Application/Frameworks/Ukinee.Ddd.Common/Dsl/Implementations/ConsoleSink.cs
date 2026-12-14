@@ -21,7 +21,7 @@ public class ConsoleSink(DiagnosticSeverity minLevel = DiagnosticSeverity.Inform
             _ => throw new ArgumentOutOfRangeException(),
         };
 
-        var codePrefix = $" - [{diagnostic.Severity.ToString()[..4]}] Diagnostic : {diagnostic.Code}";
+        var codePrefix = $"[{diagnostic.Severity.ToString()}] Diagnostic : {diagnostic.Code} | ";
 
         Console.ForegroundColor = color;
         Console.Write(codePrefix);

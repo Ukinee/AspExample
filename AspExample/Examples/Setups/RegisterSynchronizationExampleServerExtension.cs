@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
@@ -7,6 +8,7 @@ using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Ddd.Server.SignalR.Startup;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Synchronization.ApiServer;
+using Ukinee.Ddd.Server.Synchronization.SignalR;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Storage.Postgres.Versioning;
@@ -78,6 +80,10 @@ public static class RegisterSynchronizationExampleServerExtension
                             apiServerConfigurator => apiServerConfigurator
                                 .AddSynchronizationProviderForLeaves()
                                 .RegisterCrud<CreateAnnouncementRequest, UpdateAnnouncementContentsRequest>()
+                        )
+                        .SignalRNotificationServer.Register<THub>(signalRBuilder => signalRBuilder
+                            .SetGroupResolver<AnnouncementSignalRRequestRouteResolver>()
+                            .WithImmediateVersionedSink()
                         )
                     )
                 )

@@ -21,6 +21,11 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate,
 
     public List<IExtensionNode> Extensions { get; } = [];
 
+    public IEnumerable<Type> RegisteringInterfaces => Features
+        .SelectMany(f => f.Services)
+        .SelectMany(d => d.Interfaces)
+        .Select(i => i.InterfaceType);
+
     public IEnumerable<INode> Traverse()
     {
         yield return this;

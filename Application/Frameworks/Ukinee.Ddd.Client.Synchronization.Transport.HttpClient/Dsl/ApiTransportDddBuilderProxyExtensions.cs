@@ -34,9 +34,8 @@ public static class ApiTransportDddBuilderExtensions
 
             methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
             SyncSotHelper.AddIfNotExists<TEntity>(module.Parent.Parent, declarationContext);
-            module.Extensions.Add(new ClientSynchronizationCatchUpService(declarationContext));
 
             var feature = module.GetOrCreate(DddConstants.Synchronization.Services, declarationContext);
 

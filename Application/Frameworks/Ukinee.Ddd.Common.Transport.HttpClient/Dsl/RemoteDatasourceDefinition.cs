@@ -11,6 +11,8 @@ public class RemoteDatasourceDefinition(Action<IServiceCollection> action, Decla
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
+    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
+
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
         Action?.Invoke(serviceCollection);

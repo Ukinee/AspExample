@@ -1,7 +1,7 @@
-﻿using System.Text;
-using Ukinee.Ddd.Common.Dsl.Core;
+﻿using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
+using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Dsl.Core.Core;
 
 namespace Ukinee.Ddd.Server.Synchronization.Dsl;
@@ -37,33 +37,50 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public void Accept(DslDiagnosticVisitor visitor)
     {
-        var hasSot = _storageModule.Traverse().OfType<IServerAsSynchronizationSot>().Any();
+        var hasStorage = HasStorage();
+        
         var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
         var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
-        if (hasConsumers && !hasSot)
+        if (hasConsumers && !hasStorage)
             visitor.Report(new SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
 
         if (!hasClientNotification)
             visitor.Report(new NoClientSyncNotificationSource<TTag, TIdentifier, TEntity>(_storageModule));
 
-        if (hasSot && !hasConsumers)
+        if (hasStorage && !hasConsumers)
             visitor.Report(new SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
+    }
+
+    private bool HasStorage()
+    {
+        var hasStorage = _storageModule
+            .Traverse()
+            .OfType<IRegistererNode>()
+            .SelectMany(r => r.RegisteringInterfaces)
+            .Where(r => r.IsGenericType)
+            .Any(t => t.GetGenericTypeDefinition() == typeof(ISyncDataReader<,,>));
+
+        return hasStorage;
     }
 
     public void Accept(DslDebugViewVisitor visitor)
     {
-        var hasSot = _storageModule.Traverse().OfType<IServerAsSynchronizationSot>().Any();
+        var hasStorage = HasStorage();
+
         var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
         var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
         visitor.AddHeader(this);
 
+        if (!visitor.VisitorViewOptions.HasFlagFast(VisitorViewOptions.NodeFeatureDescriptions))
+            return;
+
         using (visitor.IndentationScope())
         {
             var indentation = visitor.Indentation;
 
-            visitor.Builder.AppendLine($"{indentation}{nameof(hasSot)}: {hasSot}");
+            visitor.Builder.AppendLine($"{indentation}{nameof(hasStorage)}: {hasStorage}");
             visitor.Builder.AppendLine($"{indentation}{nameof(hasConsumers)}: {hasConsumers}");
             visitor.Builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
         }
@@ -79,7 +96,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         Source = storageModule;
     }
 
-    public DiagnosticSeverity Severity { get; }
+    public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source { get; }
     public string Code { get; }
 
@@ -98,7 +115,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         Source = storageModule;
     }
 
-    public DiagnosticSeverity Severity { get; }
+    public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source { get; }
     public string Code { get; }
 
@@ -117,7 +134,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         Source = storageModule;
     }
 
-    public DiagnosticSeverity Severity { get; }
+    public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source { get; }
     public string Code { get; }
 

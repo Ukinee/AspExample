@@ -4,11 +4,11 @@ using Ukinee.Ddd.Server.SignalR.Contracts;
 
 namespace Ukinee.Ddd.Server.SignalR.Services;
 
-public class DefaultRouteResolver<TTag, TIdentifier, TEntity, TRequest> : RouteResolverBase<TIdentifier, TEntity, TRequest>
+public class AccessTaggerRouteResolver<TTag, TIdentifier, TEntity, TRequest> : RouteResolverBase<TIdentifier, TEntity, TRequest>
 where TRequest : ISignalRSubscribeRequest
 where TEntity : IEntity<TIdentifier>
 {
-    public DefaultRouteResolver(IEntityAccessTagger<TIdentifier, TEntity> entityAccessPolicy)
+    public AccessTaggerRouteResolver(IEntityAccessTagger<TIdentifier, TEntity> entityAccessPolicy)
     {
         var prefix = AccessTagPrefix<TTag, TEntity>.Feature("SignalR");
         

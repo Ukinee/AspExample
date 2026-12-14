@@ -8,6 +8,7 @@ using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.Dsl.Helpers;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Common.Storage.UseCaseServices;
+using Ukinee.Ddd.Common.Synchronization.Domain;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -33,9 +34,8 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
             SyncSotHelper.AddIfNotExists<TEntity>(proxy.Module.Parent, declarationContext);
-            proxy.Module.Extensions.Add(new ClientSynchronizationStore(declarationContext));
 
             return LocalCleanRegisterHelper.RegisterClean<
                 InMemoryEntityModule<TTag, TIdentifier, TEntity>,
@@ -53,6 +53,12 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                         );
 
                         def.AddService<VersionedInMemoryCursorStore<TIdentifier, TEntity>, ICursorStore<TEntity>>(
+                            declarationContext,
+                            ServiceLifetime.Singleton
+                        );
+
+                        def.AddService<InMemorySyncTarget<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>,
+                            ISyncTarget<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>>(
                             declarationContext,
                             ServiceLifetime.Singleton
                         );

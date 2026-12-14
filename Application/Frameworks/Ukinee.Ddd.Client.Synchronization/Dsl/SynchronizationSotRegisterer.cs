@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Client.Synchronization.Contracts;
 using Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
 using Ukinee.Ddd.Client.Synchronization.Dsl.Dicagnostics;
 using Ukinee.Ddd.Common.Dsl.Core;
@@ -16,6 +17,8 @@ public class SynchronizationSotRegisterer<TEntity>(
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
+
+    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
@@ -34,33 +37,100 @@ public class SynchronizationSotRegisterer<TEntity>(
         if (transport.Count != 1 || storage.Count != 1)
             visitor.Report(new SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic(definitionNode, storage, transport));
 
-        var store = definitionNode.Traverse().OfType<IClientSynchronizationStore>().FirstOrDefault();
-        var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
-        var executor = definitionNode.Traverse().OfType<IClientSynchronizationExecutor>().FirstOrDefault();
+        GetRegisteredInfo(out var hasSyncTarget, out var hasCatchUp, out var hasResync);
 
-        if (store == null && notificationSource == null && executor == null)
+        bool hasExecutor = hasCatchUp && hasResync;
+
+        var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
+
+        if (!hasSyncTarget && notificationSource == null && !hasExecutor)
         {
             visitor.Report(new SynchronizationDeclaredWithoutItsModulesDiagnostic(DeclarationContext, definitionNode));
 
             return;
         }
 
-        if (store != null && notificationSource == null && executor != null)
+        if (hasSyncTarget && notificationSource == null && hasExecutor)
         {
-            visitor.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode, store, executor));
+            visitor.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode));
 
             return;
         }
 
-        if (executor == null)
+        if (hasExecutor == false)
             visitor.Report(new SynchronizationDeclaredWithoutExecutorDiagnostic(DeclarationContext, definitionNode));
 
-        if (store == null)
+        if (hasSyncTarget == false)
             visitor.Report(new SynchronizationDeclaredWithoutStoreDiagnostic(DeclarationContext, definitionNode));
     }
 
     public void Accept(DslDebugViewVisitor visitor)
     {
         visitor.AddHeader(this);
+
+        if (!visitor.VisitorViewOptions.HasFlagFast(VisitorViewOptions.NodeFeatureDescriptions))
+            return;
+
+        var transport = definitionNode.Modules.OfType<ITransportModuleNode>().ToList();
+        var storage = definitionNode.Modules.OfType<IStorageModuleNode>().ToList();
+
+        var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
+
+        GetRegisteredInfo(out var hasSyncTarget, out var hasCatchUp, out var hasResync);
+
+        var builder = visitor.Builder;
+
+        using (visitor.IndentationScope())
+        {
+            var indentation = visitor.Indentation;
+
+            builder.AppendLine($"{indentation}TransportCount: {transport.Count}");
+            builder.AppendLine($"{indentation}StorageCount: {storage.Count}");
+
+            builder.AppendLine();
+
+            builder.AppendLine($"{indentation}{SynchronizationConstants.Description}");
+            builder.AppendLine($"{indentation}Status:");
+
+            using (visitor.IndentationScope())
+            {
+                var nextIndentation = visitor.Indentation;
+
+                builder.AppendLine($"{nextIndentation}{nameof(hasSyncTarget)}: {hasSyncTarget}");
+                builder.AppendLine($"{nextIndentation}{nameof(hasCatchUp)}: {hasCatchUp}");
+                builder.AppendLine($"{nextIndentation}{nameof(hasResync)}: {hasResync}");
+                builder.AppendLine($"{nextIndentation}hasNotificationSource: {notificationSource != null}");
+            }
+        }
     }
+
+    private void GetRegisteredInfo(out bool hasSyncTarget, out bool hasCatchUp, out bool hasResync)
+    {
+        var registerers = definitionNode.Traverse().OfType<IRegistererNode>().ToList();
+
+        hasSyncTarget = registerers
+            .SelectMany(r => r.RegisteringInterfaces)
+            .Where(r => r.IsGenericType)
+            .Any(iface => iface.GetGenericTypeDefinition() == typeof(ISyncTarget<,,>));
+
+        hasCatchUp = registerers
+            .SelectMany(r => r.RegisteringInterfaces)
+            .Where(r => r.IsGenericType)
+            .Any(iface => iface.GetGenericTypeDefinition() == typeof(ICatchUpService<,>));
+
+        hasResync = registerers
+            .SelectMany(r => r.RegisteringInterfaces)
+            .Where(r => r.IsGenericType)
+            .Any(iface => iface.GetGenericTypeDefinition() == typeof(IEntityResyncService<,,>));
+    }
+}
+
+public static class SynchronizationConstants
+{
+    public const string Description = $"Synchronisation expects 3 required services: "
+                                      + $"{nameof(ISyncTarget<,,>)}, "
+                                      + $"{nameof(ICatchUpService<,>)}, "
+                                      + $"{nameof(IEntityResyncService<,,>)} "
+                                      + $"and an optional service that calls {nameof(ICatchUpService<,>)}. "
+                                      + $"For example timer based or SignalR based.";
 }

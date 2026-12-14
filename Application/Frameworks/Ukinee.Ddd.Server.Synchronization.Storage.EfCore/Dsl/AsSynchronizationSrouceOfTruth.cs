@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
@@ -23,20 +24,21 @@ public static class AsSynchronizationSourceOfTruthExtension
     where TEntity : class, IEntity<TIdentifier>, IEntityWithVersion<TEntity>
     where TModule : LocalEntityModule<TTag, TIdentifier, TEntity>, IDatabaseStorageModuleNode
     {
-        public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>  AsSynchronizationSourceOfTruth(
+        public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> AsSynchronizationSourceOfTruth(
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0
         )
         {
+            Debug.Assert(DddHints.Replication.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
+            
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = builder.FeatureAggregate;
-            feature.Parent.Extensions.Add(new ServerSynchronizationSot(declarationContext));
             SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationContext);
-            
+
             var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
             var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationContext);
 

@@ -17,6 +17,7 @@ where TContext : TaggedDbContext<TTag, TContext>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Registerer | NodeTypes.Extension;
+    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
 
     public List<Action<IServiceProvider, DbContextOptionsBuilder>> Configurations { get; } = [];
 

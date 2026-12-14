@@ -17,17 +17,21 @@ public static class DddHints
     /// </summary>
     public static class ApiToDdd
     {
+        public const string AddCreateFeature = "AddCreateFeature";
+        public const string AddEnsureExistsFeature = "AddEnsureExistsFeature";
+        public const string AddUpdateFeature = "AddUpdateFeature";
+        
         public static string Read() =>
             "Call any variation of .Ddd.Register(...)";
 
         public static string CreatorFeature<TPayload>() =>
-            $"Call `.AddCreateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+            $"Call `.{AddCreateFeature}<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
 
         public static string EnsureExistsFeature<TPayload>() =>
-            $"Call both `.AddEnsureExistsFeature<{typeof(TPayload).Name}>()` and .AddCreateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+            $"Call both `.{AddEnsureExistsFeature}<{typeof(TPayload).Name}>()` and .{AddCreateFeature}<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
 
         public static string PayloadUpdateFeature<TPayload>() =>
-            $"Call `.AddUpdateFeature<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
+            $"Call `.{AddUpdateFeature}<{typeof(TPayload).Name}, TFactory>()` inside .Ddd.Register(...)";
 
         public static string Delete() =>
             "Call variation of .Ddd.Register(...) that supports deletion";
@@ -35,8 +39,10 @@ public static class DddHints
 
     public static class Replication
     {
+        public const string AsSynchronizationSourceOfTruth = "AsSynchronizationSourceOfTruth";
+        
         public static string MissingReplicationSource() =>
-            "Replication and Synchronization api methods supported only by DatabaseStorageModule with AsSynchronizationSourceOfTruth called on it";
+            $"Replication and Synchronization api methods supported only by DatabaseStorageModule with .{AsSynchronizationSourceOfTruth }() called on it";
     }
 }
 
