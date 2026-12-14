@@ -2,24 +2,11 @@
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Contracts;
+using Ukinee.Ddd.Server.Synchronization.Dsl.Diagnostics;
 using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Synchronization.Dsl;
-
-public static class SyncServerConsistencyValidatorHelper
-{
-    public static void AddIfNotExists<TTag, TIdentifier, TEntity>(IEntityModuleNode moduleNode, DeclarationContext declarationContext)
-    where TEntity : class, IEntity<TIdentifier>
-    where TIdentifier : struct, IEquatable<TIdentifier>
-    {
-        if (moduleNode.Extensions.OfType<SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
-            return;
-
-        var validator = new SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationContext);
-
-        moduleNode.Extensions.Add(validator);
-    }
-}
 
 public sealed class SyncServerConsistencyValidator<TTag, TIdentifier, TEntity> : IExtensionNode
 where TEntity : class, IEntity<TIdentifier>
@@ -43,13 +30,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
         if (hasConsumers && !hasStorage)
-            visitor.Report(new SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
+            visitor.Report(new SyncConsumerWithoutSyncDataReader<TTag, TIdentifier, TEntity>(_storageModule));
 
         if (!hasClientNotification)
             visitor.Report(new NoClientSyncNotificationSource<TTag, TIdentifier, TEntity>(_storageModule));
 
         if (hasStorage && !hasConsumers)
-            visitor.Report(new SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity>(_storageModule));
+            visitor.Report(new SyncDataReaderWithoutConsumers<TTag, TIdentifier, TEntity>(_storageModule));
     }
 
     private bool HasStorage()
@@ -84,62 +71,5 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             visitor.Builder.AppendLine($"{indentation}{nameof(hasConsumers)}: {hasConsumers}");
             visitor.Builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
         }
-    }
-}
-
-public class SourceOfTruthWithoutConsumersDiagnostic<TTag, TIdentifier, TEntity> : IDiagnostic
-where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>
-{
-    public SourceOfTruthWithoutConsumersDiagnostic(IEntityModuleNode storageModule)
-    {
-        Source = storageModule;
-    }
-
-    public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
-    public INode Source { get; }
-    public string Code { get; }
-
-    public string Format()
-    {
-        throw new NotImplementedException();
-    }
-}
-
-public class NoClientSyncNotificationSource<TTag, TIdentifier, TEntity> : IDiagnostic
-where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>
-{
-    public NoClientSyncNotificationSource(IEntityModuleNode storageModule)
-    {
-        Source = storageModule;
-    }
-
-    public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
-    public INode Source { get; }
-    public string Code { get; }
-
-    public string Format()
-    {
-        throw new NotImplementedException();
-    }
-}
-
-public class SyncConsumerWithoutSourceOfTruthDiagnostic<TTag, TIdentifier, TEntity> : IDiagnostic
-where TEntity : class, IEntity<TIdentifier>
-where TIdentifier : struct, IEquatable<TIdentifier>
-{
-    public SyncConsumerWithoutSourceOfTruthDiagnostic(IEntityModuleNode storageModule)
-    {
-        Source = storageModule;
-    }
-
-    public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
-    public INode Source { get; }
-    public string Code { get; }
-
-    public string Format()
-    {
-        throw new NotImplementedException();
     }
 }

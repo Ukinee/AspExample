@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Dsl.Core.Core;
+﻿namespace Ukinee.Dsl.Core.Core.Diagnostics;
 
 public enum DiagnosticSeverity
 {

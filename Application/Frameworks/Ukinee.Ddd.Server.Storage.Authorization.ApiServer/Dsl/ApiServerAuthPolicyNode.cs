@@ -7,6 +7,7 @@ using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.ApiServer.Contracts;
 using Ukinee.Ddd.Server.Storage.Authorization.Domain;
 using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Storage.Authorization.ApiServer.Dsl;
 
@@ -27,7 +28,7 @@ where TEntity : class, IEntity<TIdentifier>
                      d.EndpointType is not (EndpointType.Create or EndpointType.Delete or EndpointType.Update or EndpointType.Read)
                  ))
         {
-            var diagnostic = new CustomEndpointAuthDiagnostic(endpointDefinition.Key, endpointDefinition.EndpointType);
+            var diagnostic = new CustomEndpointAuthDiagnostic(endpointDefinition.Key, this, endpointDefinition.EndpointType);
 
             visitor.Report(diagnostic);
         }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Dsl.Core.Core.Visitors;
 
 namespace Ukinee.Dsl.Core.Core;
 
@@ -9,6 +10,11 @@ public interface INode
 
     public void Accept(DslDiagnosticVisitor visitor);
     public void Accept(DslDebugViewVisitor visitor);
+}
+
+public interface ITraversableNode
+{
+    public IEnumerable<INode> Traverse();
 }
 
 public interface IOverridableNode : INode;

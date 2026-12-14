@@ -26,7 +26,7 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
         {
             methodName ??= nameof(SetAccessProvidersAndTaggerFromPolicy);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
             var policy = AuthorizationPolicy.Compile(policyDefinition);
 
             var builder = validatorBuilder.SetAccessExpressionProvider<PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>(

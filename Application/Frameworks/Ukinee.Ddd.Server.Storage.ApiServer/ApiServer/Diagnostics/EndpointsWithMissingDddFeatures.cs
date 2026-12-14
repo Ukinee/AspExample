@@ -3,6 +3,7 @@ using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Server.Storage.ApiServer.Diagnostics;
 
@@ -17,7 +18,7 @@ where TEntity : class, IEntity<TIdentifier>
     public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> EndpointsWithMissingDddFeatures { get; } = endpointsWithMissingDddFeatures;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => apiServerDefinition;
-    public string Code { get; }
+    public string Code => ApiServerDiagnosticCodes.EndpointsWithMissingDddFeatures;
 
     public string Format()
     {

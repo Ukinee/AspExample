@@ -1,4 +1,5 @@
 ﻿using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 

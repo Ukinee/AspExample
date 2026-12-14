@@ -4,6 +4,7 @@ using Ukinee.Ddd.Client.SignalR.Contracts;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.ServiceDefinitions;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.SignalR.Dsl;
