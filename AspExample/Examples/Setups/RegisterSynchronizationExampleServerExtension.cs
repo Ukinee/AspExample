@@ -13,6 +13,7 @@ using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Storage.Postgres.Versioning;
 using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Core.Visitors;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Users.Domain.Models.Contracts;
@@ -61,7 +62,7 @@ public static class RegisterSynchronizationExampleServerExtension
                     .Configure((sp, builder) =>
                         {
                             var connectionString = configuration.GetConnectionString(config.DatabaseName);
-
+                
                             builder.UseNpgsql(connectionString);
                         }
                     )
@@ -87,6 +88,7 @@ public static class RegisterSynchronizationExampleServerExtension
                         )
                     )
                 )
+                .ShowDebugString("  ", VisitorViewOptions.NodeFeatureDescriptions, NodeTypes.All)
                 .Build(policy);
 
             return serviceCollection;

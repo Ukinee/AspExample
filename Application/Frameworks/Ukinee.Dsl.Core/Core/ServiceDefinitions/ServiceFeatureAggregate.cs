@@ -1,10 +1,19 @@
 ﻿namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
 
-
 public class ServiceFeatureAggregate
 {
     private readonly List<ServiceFeatureDefinition> _features = [];
     public IReadOnlyCollection<ServiceFeatureDefinition> Features => _features;
+
+    public IEnumerable<Type> RegisteringTypes {
+        get
+        {
+            return Features
+                    .SelectMany(f => f.Services)
+                    .SelectMany(d => d.Interfaces.Select(i => i.InterfaceType).Prepend(d.ImplementationType))
+                ;
+        }
+    }
 
     public ServiceFeatureDefinition GetOrCreate(string key, DeclarationContext declarationContext)
     {

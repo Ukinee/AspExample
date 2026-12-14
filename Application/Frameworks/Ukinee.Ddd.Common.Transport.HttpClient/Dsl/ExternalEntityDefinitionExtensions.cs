@@ -29,7 +29,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         RegisterClear<TResponse>(
             dddBuilder =>
@@ -72,7 +72,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(RegisterClear);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationContext, module);
         module.FeatureNodes.Add(feature);
@@ -102,7 +102,7 @@ public static class ExternalEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var node = new ActionRegistererNode(declarationContext, action);
 

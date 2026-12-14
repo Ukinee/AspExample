@@ -86,7 +86,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var syncConsumer = new ServerSynchronizationSotConsumer(declarationContext);
             feature.Extensions.Add(syncConsumer);
-            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationContext);
+            SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
             
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),

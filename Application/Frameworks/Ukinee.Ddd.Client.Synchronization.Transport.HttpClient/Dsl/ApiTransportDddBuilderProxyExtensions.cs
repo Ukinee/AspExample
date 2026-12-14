@@ -30,14 +30,14 @@ public static class ApiTransportDddBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            var module = builder.FeatureAggregate;
+            var dddDefinition = builder.FeatureAggregate;
 
             methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
-            SyncSotHelper.AddIfNotExists<TEntity>(module.Parent.Parent, declarationContext);
+            SynchronizationSotRegisterer<TEntity>.TryAdd(dddDefinition.Parent.Parent, declarationContext);
 
-            var feature = module.GetOrCreate(DddConstants.Synchronization.Services, declarationContext);
+            var feature = dddDefinition.GetOrCreate(DddConstants.Synchronization.Services, declarationContext);
 
             feature.AddService<CatchUpService<TIdentifier, TEntity, SimpleTombstone<TIdentifier, TEntity>>, ICatchUpService<TIdentifier, TEntity>>(
                 declarationContext,

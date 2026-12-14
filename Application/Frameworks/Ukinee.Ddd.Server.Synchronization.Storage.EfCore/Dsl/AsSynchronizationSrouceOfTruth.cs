@@ -31,13 +31,13 @@ public static class AsSynchronizationSourceOfTruthExtension
         )
         {
             Debug.Assert(DddHints.Replication.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
-            
+
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = builder.FeatureAggregate;
-            SyncServerConsistencyValidatorHelper.AddIfNotExists<TTag, TIdentifier, TEntity>(feature.Parent, declarationContext);
+            SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
 
             var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
             var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationContext);

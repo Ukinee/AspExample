@@ -7,6 +7,7 @@ using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
+using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl.Diagnostics;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
 using Ukinee.Dsl.Core.Core;
 using Ukinee.Dsl.Core.Extensions;
@@ -28,8 +29,11 @@ public static class DatabaseDddBuilderExtensions
         {
             methodName ??= nameof(WithVersioningFeature);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
             var serviceLifetime = ServiceLifetime.Singleton;
+
+            var root = builder.FeatureAggregate.Parent.Parent.Parent;
+            RequireDatabaseVersioningSourceOfTruthValidatorHelper.TryAdd<TTag>(root, declarationContext);
 
             var feature = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
 

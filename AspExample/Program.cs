@@ -125,7 +125,7 @@ public static class Program
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
             .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
+            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
             ;
     }
 }

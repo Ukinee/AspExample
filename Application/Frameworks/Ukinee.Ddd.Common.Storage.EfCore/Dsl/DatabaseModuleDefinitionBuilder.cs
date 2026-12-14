@@ -2,6 +2,7 @@
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
+using Ukinee.Ddd.Common.Storage.EfCore.Dsl.RequireDatabaseConfiguration;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Core;
 
@@ -23,6 +24,9 @@ public static class DatabaseModuleBuilderExtensions
             methodName ??= nameof(HardDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
+
+            var root = entityDefinition.Parent;
+            RequireDatabaseValidatorNode<TTag>.TryAdd(root, declarationContext);
 
             if (typeof(TEntity).IsAssignableTo(typeof(IEntityWithSoftDelete<TEntity>)))
                 throw new DslException(
@@ -53,6 +57,9 @@ public static class DatabaseModuleBuilderExtensions
             methodName ??= nameof(SoftDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
+
+            var root = entityDefinition.Parent;
+            RequireDatabaseValidatorNode<TTag>.TryAdd(root, declarationContext);
 
             var definition = new SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>(declarationContext, entityDefinition);
             entityDefinition.Modules.Add(definition);

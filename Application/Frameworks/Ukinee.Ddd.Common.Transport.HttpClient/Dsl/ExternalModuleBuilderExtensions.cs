@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Transport.HttpClient.Dsl.RequireApiConfiguration;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Core;
 
@@ -22,6 +23,9 @@ public static class ExternalModuleBuilderExtensions
             methodName ??= nameof(ApiTransportContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
+
+            var root = entityDefinition.Parent;
+            RequireApiDatasourceValidatorNode<TTag>.TryAdd(root, declarationContext);
 
             var apiTransportEntityModule = new ApiTransportEntityModule<TTag, TIdentifier, TEntity>(entityDefinition, declarationContext);
             entityDefinition.Modules.Add(apiTransportEntityModule);

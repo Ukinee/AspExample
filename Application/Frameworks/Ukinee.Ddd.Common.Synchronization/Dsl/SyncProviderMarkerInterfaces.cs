@@ -15,7 +15,12 @@ public class ServerSynchronizationSotConsumer(DeclarationContext declarationCont
 
     public void Accept(DslDebugViewVisitor visitor)
     {
-        visitor.Builder.AppendLine($"{visitor.Indentation}Marker type for {nameof(IServerSynchronizationSotConsumer)}");
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
+        {
+            visitor.Builder.AppendLine($"{visitor.Indentation}Marker type for {nameof(IServerSynchronizationSotConsumer)}");
+        }
     }
 }
 
@@ -28,6 +33,11 @@ public class ServerClientSyncNotificationSource(DeclarationContext declarationCo
 
     public void Accept(DslDebugViewVisitor visitor)
     {
-        visitor.Builder.AppendLine($"{visitor.Indentation}Marker type for {nameof(IServerClientSyncNotificationSource)}");
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
+        {
+            visitor.Builder.AppendLine($"{visitor.Indentation}Marker type for {nameof(IServerClientSyncNotificationSource)}");
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Dsl.Core.Core.Visitors;
 
@@ -23,7 +24,6 @@ public static class NodeTypeExtensions
         return (value & flag) != 0;
     }
 }
-
 
 public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
 {
@@ -65,20 +65,7 @@ public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
 
     public string GetTreePosition()
     {
-        var declarationPlace = _stack.Peek().DeclarationPlace;
-
-        if (_stack.Any(e => e.DeclarationPlace.FilePath != declarationPlace.FilePath))
-            return string.Join(" | ", _stack.Reverse());
-
-        var builder = new StringBuilder();
-
-        var fileName = Path.GetFileName(declarationPlace.FilePath);
-
-        builder.Append(fileName);
-        builder.Append(' ');
-        builder.AppendJoin(" -> ", _stack.Reverse().Select(e => e.ToShortString()));
-
-        return builder.ToString();
+        return DeclarationContextHelper.StackToString(_stack);
     }
 
     protected abstract void VisitInternal(INode node);

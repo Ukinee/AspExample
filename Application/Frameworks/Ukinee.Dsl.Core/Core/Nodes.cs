@@ -21,7 +21,7 @@ public interface IOverridableNode : INode;
 
 public interface IRegistererNode : INode
 {
-    public IEnumerable<Type> RegisteringInterfaces { get; }
+    public IEnumerable<Type> RegisteringTypes { get; }
     
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy);
 }
@@ -38,7 +38,7 @@ public class ActionRegistererNode(DeclarationContext declarationContext, Action<
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
-    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
+    public IEnumerable<Type> RegisteringTypes { get; } = [];
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {

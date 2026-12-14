@@ -4,7 +4,7 @@ using Ukinee.Dsl.Core.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 
-public class RemoteDatasourceDefinition(Action<IServiceCollection> action, DeclarationContext declarationContext) :
+public class ApiDatasourceDefinition(Action<IServiceCollection> action, DeclarationContext declarationContext) :
     IExtensionNode,
     IRegistererNode
 {
@@ -12,7 +12,7 @@ public class RemoteDatasourceDefinition(Action<IServiceCollection> action, Decla
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
-    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
+    public IEnumerable<Type> RegisteringTypes { get; } = [];
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {

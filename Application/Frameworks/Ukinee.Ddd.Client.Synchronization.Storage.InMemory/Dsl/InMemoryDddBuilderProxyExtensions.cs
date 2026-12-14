@@ -35,7 +35,7 @@ public static class InMemoryDddBuilderProxyExtensions
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
-            SyncSotHelper.AddIfNotExists<TEntity>(proxy.Module.Parent, declarationContext);
+            SynchronizationSotRegisterer<TEntity>.TryAdd(proxy.Module.Parent, declarationContext);
 
             return LocalCleanRegisterHelper.RegisterClean<
                 InMemoryEntityModule<TTag, TIdentifier, TEntity>,

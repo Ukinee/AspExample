@@ -11,7 +11,7 @@ namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 
 public class LocalDatabaseDddConstants
 {
-    public const string TaggedDatabaseFeature = "Core.TaggedDatabase";
+    public const string TaggedDatabaseFeature = "Core.Ddd.Storage.TaggedDatabase";
     public const string SyncCursor = "Extensions.Versioning.Database.SyncCursor";
     public const string Versions = "Extensions.Versioning.Database.VersionFeatures";
 }
@@ -28,7 +28,7 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         if (typeof(TContext).IsAbstract)
             throw new ArgumentException("Cannot register abstract class.", nameof(TContext));

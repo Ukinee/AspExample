@@ -44,7 +44,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         var hasStorage = _storageModule
             .Traverse()
             .OfType<IRegistererNode>()
-            .SelectMany(r => r.RegisteringInterfaces)
+            .SelectMany(r => r.RegisteringTypes)
             .Where(r => r.IsGenericType)
             .Any(t => t.GetGenericTypeDefinition() == typeof(ISyncDataReader<,,>));
 
@@ -71,5 +71,15 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             visitor.Builder.AppendLine($"{indentation}{nameof(hasConsumers)}: {hasConsumers}");
             visitor.Builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
         }
+    }
+    
+    public static void TryAdd(IEntityModuleNode moduleNode, DeclarationContext declarationContext)
+    {
+        if (moduleNode.Extensions.OfType<SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())
+            return;
+
+        var validator = new SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>(moduleNode, declarationContext);
+
+        moduleNode.Extensions.Add(validator);
     }
 }

@@ -37,7 +37,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public List<IExtensionNode> Extensions { get; } = [];
     public List<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> Endpoints { get; } = [];
     public List<IApiServerConfigurator<TTag, TIdentifier, TEntity>> Configurators { get; } = [];
-    public IEnumerable<Type> RegisteringInterfaces { get; } = [typeof(IApiServerDefinition)];
+    public IEnumerable<Type> RegisteringTypes { get; } = [typeof(IApiServerDefinition)];
 
     public void ConfigureGroup(Action<RouteGroupBuilder> config)
     {

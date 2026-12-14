@@ -18,7 +18,7 @@ public class SynchronizationSotRegisterer<TEntity>(
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
 
-    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
+    public IEnumerable<Type> RegisteringTypes { get; } = [];
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)
     {
@@ -109,28 +109,41 @@ public class SynchronizationSotRegisterer<TEntity>(
         var registerers = definitionNode.Traverse().OfType<IRegistererNode>().ToList();
 
         hasSyncTarget = registerers
-            .SelectMany(r => r.RegisteringInterfaces)
+            .SelectMany(r => r.RegisteringTypes)
             .Where(r => r.IsGenericType)
             .Any(iface => iface.GetGenericTypeDefinition() == typeof(ISyncTarget<,,>));
 
         hasCatchUp = registerers
-            .SelectMany(r => r.RegisteringInterfaces)
+            .SelectMany(r => r.RegisteringTypes)
             .Where(r => r.IsGenericType)
             .Any(iface => iface.GetGenericTypeDefinition() == typeof(ICatchUpService<,>));
 
         hasResync = registerers
-            .SelectMany(r => r.RegisteringInterfaces)
+            .SelectMany(r => r.RegisteringTypes)
             .Where(r => r.IsGenericType)
             .Any(iface => iface.GetGenericTypeDefinition() == typeof(IEntityResyncService<,,>));
     }
-}
 
-public static class SynchronizationConstants
-{
-    public const string Description = $"Synchronisation expects 3 required services: "
-                                      + $"{nameof(ISyncTarget<,,>)}, "
-                                      + $"{nameof(ICatchUpService<,>)}, "
-                                      + $"{nameof(IEntityResyncService<,,>)} "
-                                      + $"and an optional service that calls {nameof(ICatchUpService<,>)}. "
-                                      + $"For example timer based or SignalR based.";
+    public static void TryAdd(IEntityDefinitionNode entityDefinitionNode, DeclarationContext declarationContext)
+    {
+        if (entityDefinitionNode.Extensions.OfType<SynchronizationSotRegisterer<TEntity>>().Any())
+            return;
+
+        var overridableNode = entityDefinitionNode
+            .Extensions
+            .OfType<IOverridableNode>()
+            .OfType<ISourceOfTruthRegistererNode>()
+            .FirstOrDefault();
+
+        if (overridableNode == null)
+            throw new DslException(
+                declarationContext,
+                $"Overridable {nameof(ISourceOfTruthRegistererNode)} don't exist in {nameof(entityDefinitionNode)}. Make sure it is not overridden by other extensions"
+            );
+
+        entityDefinitionNode.Extensions.Remove((IExtensionNode)overridableNode);
+
+        var registerer = new SynchronizationSotRegisterer<TEntity>(entityDefinitionNode, declarationContext);
+        entityDefinitionNode.Extensions.Add(registerer);
+    }
 }

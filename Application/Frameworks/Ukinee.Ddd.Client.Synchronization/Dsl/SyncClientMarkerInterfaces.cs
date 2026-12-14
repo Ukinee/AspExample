@@ -12,6 +12,13 @@ public class ClientSynchronizationNotificationSource(DeclarationContext declarat
 
     public void Accept(DslDiagnosticVisitor visitor) { }
 
-    public void Accept(DslDebugViewVisitor visitor) =>
-        visitor.Builder.AppendLine($"{visitor.Indentation}Marker class for {nameof(IClientSynchronizationNotificationSource)}");
+    public void Accept(DslDebugViewVisitor visitor)
+    {
+        visitor.AddHeader(this);
+
+        using (visitor.IndentationScope())
+        {
+            visitor.Builder.AppendLine($"{visitor.Indentation}Marker type for {nameof(IClientSynchronizationNotificationSource)}");
+        }
+    }
 }

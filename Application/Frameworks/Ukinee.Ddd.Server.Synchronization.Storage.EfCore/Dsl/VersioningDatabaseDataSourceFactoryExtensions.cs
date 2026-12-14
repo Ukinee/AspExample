@@ -23,9 +23,9 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
         )
         where T : class, IDatabaseVersionStrategy<TTag>
         {
-            methodName ??= nameof(SetVersioningSourceOfTruth);   
+            methodName ??= nameof(SetVersioningSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = definition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
 

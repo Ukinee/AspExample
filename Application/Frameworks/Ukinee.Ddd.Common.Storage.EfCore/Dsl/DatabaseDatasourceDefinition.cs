@@ -19,7 +19,6 @@ where TContext : TaggedDbContext<TTag, TContext>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public NodeTypes NodeType => NodeTypes.Registerer | NodeTypes.Extension;
-    public IEnumerable<Type> RegisteringInterfaces { get; } = [];
 
     public List<Action<IServiceProvider, DbContextOptionsBuilder>> Configurations { get; } = [];
 
@@ -32,9 +31,9 @@ where TContext : TaggedDbContext<TTag, TContext>
         using (visitor.IndentationScope())
         {
             visitor.Builder.Append(visitor.Indentation);
-            visitor.Builder.AppendLine($"Source for {nameof(IDbContextFactory<>)}<{typeof(TContext).Name}> and it's configurations");
+            visitor.Builder.AppendLine($"Source for {nameof(IDbContextFactory<>)}<{typeof(TContext).Name}> and it's configurations. Services:");
 
-            visitor.AddEnumeration(nameof(Features), Features, true);
+            visitor.Visit(Features);
         }
     }
 

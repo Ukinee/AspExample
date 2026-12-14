@@ -37,7 +37,7 @@ public static class SynchronizationLeafRegistererHelper
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
-        SyncSotHelper.AddIfNotExists<TEntity>(module.Parent, declarationContext);
+        SynchronizationSotRegisterer<TEntity>.TryAdd(module.Parent, declarationContext);
 
         return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
 

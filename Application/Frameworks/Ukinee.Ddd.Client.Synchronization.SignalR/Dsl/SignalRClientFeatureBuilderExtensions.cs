@@ -27,8 +27,8 @@ public static class SignalRClientFeatureBuilderExtensions
         {
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
-            SyncSotHelper.AddIfNotExists<TEntity>(builder.FeatureAggregate.Parent.Parent, declarationContext);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
+            SynchronizationSotRegisterer<TEntity>.TryAdd(builder.FeatureAggregate.Parent.Parent, declarationContext);
             builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationContext));
 
             return builder.AddRegisterer<VersionedHubConnectionRegisterer<THubTag, TIdentifier, TEntity>>(

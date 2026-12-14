@@ -18,9 +18,9 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var definition = new RemoteDatasourceDefinition(
+        var definition = new ApiDatasourceDefinition(
             serviceCollection =>
             {
                 var builder = serviceCollection.AddHttpClient(typeof(TTag).Name);
