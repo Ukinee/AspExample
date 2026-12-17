@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Server.SignalR.Contracts;

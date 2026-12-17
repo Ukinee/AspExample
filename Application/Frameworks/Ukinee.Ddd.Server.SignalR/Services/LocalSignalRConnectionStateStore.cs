@@ -20,8 +20,7 @@ public class LocalSignalRConnectionStateStore(TimeProvider timeProvider) : ISign
                 ConnectionId = id,
                 UserContext = ctx,
                 ConnectedAt = now,
-                LastActivityAt = now,
-                GroupsByMode = [],
+                GroupsBySubscription = [],
             }
         );
     }

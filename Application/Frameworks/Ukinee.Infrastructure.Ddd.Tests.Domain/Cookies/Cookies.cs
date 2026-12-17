@@ -1,5 +1,6 @@
 ﻿using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.Storage.Authorization.Contracts;
 using Ukinee.Users.Common.ValueObjects;

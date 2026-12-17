@@ -1,4 +1,5 @@
 ﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 

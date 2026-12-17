@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EventBuses.Events;
+using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.SignalR.Services;

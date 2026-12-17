@@ -1,4 +1,4 @@
-namespace Ukinee.Ddd.Server.SignalR.Contracts;
+namespace Ukinee.Ddd.Common.SignalR;
 
 public interface ISignalRSubscribeRequest
 {
