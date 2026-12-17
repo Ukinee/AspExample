@@ -111,6 +111,7 @@ public static class SetupAuthServerServices
                         )
                         .ApiServer.Register<BorderResponse>(
                             serverConfig.ApiBaseRoute,
+                            1,
                             apiServerConfigurator => apiServerConfigurator
                                 .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
                                 .SetPolicyAuth(borderPolicy)

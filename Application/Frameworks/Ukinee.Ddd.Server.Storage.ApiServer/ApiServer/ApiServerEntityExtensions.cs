@@ -12,21 +12,25 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
 where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 {
-    public TDefinition Definition { get; } = definition;
+    public TDefinition Definition => definition;
 
     public TDefinition Register<TResponse>(
         string baseRoute,
+        int version,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
     {
+        if (!baseRoute.EndsWith($"/v{version}", StringComparison.InvariantCultureIgnoreCase))
+            baseRoute += $"/v{version}";
+        
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationContext, definition, baseRoute);
+        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationContext, version, definition, baseRoute);
         Definition.FeatureNodes.Add(feature);
 
         var builder = new ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>(feature);
@@ -38,6 +42,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
 
     public TDefinition Register(
         string baseRoute,
+        int version,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -46,7 +51,35 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(Register);
 
-        return Register<TEntity>(baseRoute, apiServerConfigurator, methodName, filePath, lineNumber);
+        return Register<TEntity>(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
+    }
+    
+    public TDefinition Register<TResponse>(
+        string baseRoute,
+        Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
+        int version = 1,
+        string? methodName = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    {
+        methodName ??= nameof(Register);
+
+        return Register(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
+    }
+
+    public TDefinition Register(
+        string baseRoute,
+        Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator,
+        int version = 1,
+        string? methodName = null,
+        [CallerFilePath] string filePath = "",
+        [CallerLineNumber] int lineNumber = 0
+    )
+    {
+        methodName ??= nameof(Register);
+
+        return Register<TEntity>(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
     }
 }
 

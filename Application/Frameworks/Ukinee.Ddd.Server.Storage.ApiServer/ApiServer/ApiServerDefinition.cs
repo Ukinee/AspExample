@@ -19,8 +19,12 @@ public interface IApiServerDefinition
     public void RegisterAction(ILogger logger, IEndpointRouteBuilder app);
 }
 
-public class ApiServerDefinition<TTag, TIdentifier, TEntity>(DeclarationContext declarationContext, IEntityModuleNode parent, string baseRoute)
-    : IApiServerDefinition, IFeatureNode, IRegistererNode
+public class ApiServerDefinition<TTag, TIdentifier, TEntity>(
+    DeclarationContext declarationContext,
+    int version,
+    IEntityModuleNode parent,
+    string baseRoute
+) : IApiServerDefinition, IFeatureNode, IRegistererNode
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
@@ -30,6 +34,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public string BaseRoute { get; } = baseRoute;
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public int Version { get; } = version;
     public NodeTypes NodeType => NodeTypes.EntityModuleFeature;
 
     public IEntityModuleNode Parent { get; } = parent;

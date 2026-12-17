@@ -78,7 +78,7 @@ public static class ApiServerFeatureBuilderExtensions
         where TTombstone : ITombstone<TIdentifier, TEntity>
         {
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, null);
 
             var feature = builder.Feature;
 
@@ -87,7 +87,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
             var syncConsumer = new ServerSynchronizationSotConsumer(declarationContext);
             feature.Extensions.Add(syncConsumer);
             SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
-            
+
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
                 hint,
@@ -101,7 +101,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             pattern,
                             async (
                                 [FromRoute] long version,
-                                [FromQuery] int? entityCursor, 
+                                [FromQuery] int? entityCursor,
                                 [FromQuery] int? tombstoneCursor,
                                 [FromServices] ISyncDataReader<TIdentifier, TEntity, TTombstone> reader,
                                 [FromServices] IMapper mapper,
@@ -113,13 +113,13 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                                 var userContext = userContextProvider.GetActiveUserContext();
 
                                 var page = await reader.ReadPage(userContext, cursor, batchSize, ct);
-                                
+
                                 var result = mapper.Map<SyncResponse<TTombstone, TResponse>>(page);
 
                                 return (IResult)TypedResults.Ok(result);
                             }
                         )
-                        .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}");
+                        .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}v{builder.Feature.Version}");
 
                     return endpoint;
                 }

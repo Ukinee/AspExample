@@ -25,7 +25,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         return await context
             .Set<TEntity>()
-            .AsNoTracking()
             .Where(filter)
             .WhereIdEquals(identifier)
             .SingleOrDefaultAsync(cancellationToken);
@@ -39,7 +38,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         var enumerable = context
             .Set<TEntity>()
-            .AsNoTracking()
             .Where(filter)
             .WhereIdIn(identifiers)
             .AsAsyncEnumerable()
@@ -59,7 +57,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         var enumerable = context
             .Set<TEntity>()
-            .AsNoTracking()
             .Where(filter)
             .WithSpecification(specification)
             .AsAsyncEnumerable()
@@ -75,7 +72,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         return await context
             .Set<TEntity>()
-            .AsNoTracking()
             .Where(filter)
             .WithSpecification(specification)
             .FirstOrDefaultAsync(cancellationToken);
@@ -97,7 +93,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     {
         await EnsureUnitOfWork(cancellationToken);
 
-        var entity = await context.Set<TEntity>().AsNoTracking().Where(filter).WhereIdEquals(identifier).SingleOrDefaultAsync(cancellationToken);
+        var entity = await context.Set<TEntity>().Where(filter).WhereIdEquals(identifier).SingleOrDefaultAsync(cancellationToken);
 
         if (entity == null)
             throw new EntityNotFoundException<TIdentifier, TEntity>(identifier);

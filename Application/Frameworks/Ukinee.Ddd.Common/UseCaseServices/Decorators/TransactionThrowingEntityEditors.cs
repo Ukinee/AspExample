@@ -91,17 +91,17 @@ public abstract class TransactionThrowingEntityEnsureExistsCreatorDecorator<TIde
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
+    public Task<TEntity> GetOrCreateAsync(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)
     {
         if (uowProvider.Current != null)
             throw new NotSupportedException($"Transactions not supported for {typeof(TEntity).Name}");
 
-        return inner.GetOrCreateAsync(userContext, identifier, payload, cancellationToken);
+        return inner.GetOrCreateAsync(userContext, payload, cancellationToken);
     }
 
     public Task<IReadOnlyCollection<TEntity>> GetOrCreateAsync(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TCreatePayload>> payloads,
+        IReadOnlyCollection<TCreatePayload> payloads,
         CancellationToken cancellationToken
     )
     {

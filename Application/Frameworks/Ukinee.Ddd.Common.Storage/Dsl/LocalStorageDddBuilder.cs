@@ -278,11 +278,12 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         return this;
     }
 
-    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddEnsureExistsFeature<TCreatePayload>(
+    public LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> AddEnsureExistsFeature<TCreatePayload, TIdentifierFactory>(
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TIdentifierFactory : class, IEntityEnsureExistsIdentifierFactory<TIdentifier, TEntity, TCreatePayload>
     {
         Debug.Assert(DddHints.ApiToDdd.AddEnsureExistsFeature == nameof(AddEnsureExistsFeature));
         methodName ??= nameof(AddEnsureExistsFeature);
@@ -297,6 +298,11 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         >(
             definition =>
             {
+                definition.AddService<
+                    TIdentifierFactory,
+                    IEntityEnsureExistsIdentifierFactory<TIdentifier, TEntity, TCreatePayload>
+                >(declarationContext, ServiceLifetime);
+                
                 if (ThrowOnTransaction)
                     definition.Decorate<
                         LocalTransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>,

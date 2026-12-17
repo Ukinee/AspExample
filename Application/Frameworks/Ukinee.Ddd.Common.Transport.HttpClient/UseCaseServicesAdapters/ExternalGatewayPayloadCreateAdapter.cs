@@ -42,21 +42,16 @@ public class ExternalGatewayPayloadEnsureExistsAdapter<TIdentifier, TEntity, TCr
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
+    public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)
     {
-        var getOrCreateRequest = new EnsureExistsRequest<TIdentifier, TCreatePayload> {
-            Identifier = identifier,
-            Payload = payload,
-        };
-
-        var response = await GetOrCreateAsync(userContext, [getOrCreateRequest], cancellationToken);
+        var response = await GetOrCreateAsync(userContext, [payload], cancellationToken);
 
         return response.Single();
     }
 
     public async Task<IReadOnlyCollection<TEntity>> GetOrCreateAsync(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TCreatePayload>> payloads,
+        IReadOnlyCollection<TCreatePayload> payloads,
         CancellationToken cancellationToken
     )
     {

@@ -62,7 +62,7 @@ public static class RegisterSynchronizationExampleServerExtension
                     .Configure((sp, builder) =>
                         {
                             var connectionString = configuration.GetConnectionString(config.DatabaseName);
-                
+
                             builder.UseNpgsql(connectionString);
                         }
                     )

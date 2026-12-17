@@ -13,17 +13,16 @@ where TEntity : IEntity<TIdentifier>
 {
     public async Task<TEntity> Execute(
         UserContext userContext,
-        TIdentifier identifier,
         TPayload payload,
         CancellationToken cancellationToken
     )
     {
-        return await entityEnsureExistsCreator.GetOrCreateAsync(userContext, identifier, payload, cancellationToken);
+        return await entityEnsureExistsCreator.GetOrCreateAsync(userContext, payload, cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<TEntity>> Execute(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads,
+        IReadOnlyCollection<TPayload> payloads,
         CancellationToken cancellationToken
     )
     {
@@ -38,11 +37,11 @@ public class TransactionEnsureExistsEntityUseCaseDecorator<TTag, TIdentifier, TE
 where TIdentifier : struct
 where TEntity : IEntity<TIdentifier>
 {
-    public async Task<TEntity> Execute(UserContext userContext, TIdentifier identifier, TPayload payload, CancellationToken cancellationToken)
+    public async Task<TEntity> Execute(UserContext userContext, TPayload payload, CancellationToken cancellationToken)
     {
         await using var uow = unitOfWorkFactory.Create<TTag>();
 
-        var result = await inner.Execute(userContext, identifier, payload, cancellationToken);
+        var result = await inner.Execute(userContext, payload, cancellationToken);
 
         await uow.CommitAsync(cancellationToken);
 
@@ -51,7 +50,7 @@ where TEntity : IEntity<TIdentifier>
 
     public async Task<IReadOnlyCollection<TEntity>> Execute(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads,
+        IReadOnlyCollection<TPayload> payloads,
         CancellationToken cancellationToken
     )
     {

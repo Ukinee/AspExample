@@ -21,13 +21,12 @@ public static class InMemoryModuleBuilderExtensions
         {
             methodName ??= nameof(InMemoryStoreContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
-            
+            var declarationContext = new DeclarationContext(declarationPlace, null);
+
             var inMemoryEntityModule = new InMemoryEntityModule<TTag, TIdentifier, TEntity>(declarationContext, definition);
             definition.Modules.Add(inMemoryEntityModule);
 
             contextConfigurator.Invoke(inMemoryEntityModule);
-
 
             return definition;
         }

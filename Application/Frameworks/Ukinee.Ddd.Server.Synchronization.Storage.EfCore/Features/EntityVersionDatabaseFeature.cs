@@ -12,14 +12,14 @@ public class EntityVersionDatabaseFeature<TTag, TIdentifier, TEntity> :
     IDatabaseFeature<TTag>
 where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
 {
-    public ValueTask Handle(long nextVersion, DbContext context, DbContextEventData eventData, CancellationToken cancellationToken)
+    public ValueTask Handle(long nextVersion, DbContext context, CursorCounter cursorCounter, CancellationToken cancellationToken)
     {
         var changedEntries = context
             .ChangeTracker
             .Entries<TEntity>()
             .Where(e => e.State is EntityState.Added or EntityState.Modified);
 
-        var cursor = 1;
+        ref var cursor = ref cursorCounter.Get<TEntity>();
 
         foreach (var entry in changedEntries)
         {

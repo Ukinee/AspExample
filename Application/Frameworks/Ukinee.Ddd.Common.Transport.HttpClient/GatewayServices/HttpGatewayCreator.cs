@@ -36,7 +36,7 @@ where TEntity : class, IEntity<TIdentifier>
 
     public async Task<IReadOnlyCollection<TResponse>> EnsureExistsAsync(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TPayload>> payloads,
+        IReadOnlyCollection<TPayload> payloads,
         CancellationToken cancellationToken
     )
     {

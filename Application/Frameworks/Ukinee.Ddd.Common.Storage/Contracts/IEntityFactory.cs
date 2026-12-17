@@ -20,3 +20,10 @@ where TEntity : class, IEntity
 {
     public TEntity Update(UserContext userContext, TEntity old, TUpdatePayload payload);
 }
+
+public interface IEntityEnsureExistsIdentifierFactory<out TIdentifier, TEntity, in TCreatePayload>
+where TEntity : IEntity<TIdentifier>
+where TIdentifier : struct, IEquatable<TIdentifier>
+{
+    public TIdentifier CreateIdentifier(UserContext userContext, TCreatePayload payload);
+}

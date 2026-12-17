@@ -10,14 +10,17 @@ using Ukinee.Users.Common.ValueObjects;
 namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
 
 public class LocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>(
+    IEntityEnsureExistsIdentifierFactory<TIdentifier, TEntity, TCreatePayload> identifierFactory,
     IEntityReader<TIdentifier, TEntity> reader,
     IEntityCreator<TEntity, TCreatePayload> creator
 ) : ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
-    public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TIdentifier identifier, TCreatePayload payload, CancellationToken cancellationToken)
+    public async Task<TEntity> GetOrCreateAsync(UserContext userContext, TCreatePayload payload, CancellationToken cancellationToken)
     {
+        var identifier = identifierFactory.CreateIdentifier(userContext, payload);
+
         var existing = await reader.FindByIdAsync(userContext, identifier, cancellationToken);
 
         if (existing != null)
@@ -28,11 +31,11 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public async Task<IReadOnlyCollection<TEntity>> GetOrCreateAsync(
         UserContext userContext,
-        IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TCreatePayload>> payloads,
+        IReadOnlyCollection<TCreatePayload> payloads,
         CancellationToken cancellationToken
     )
     {
-        var payloadsDict = payloads.ToDictionary(p => p.Identifier, p => p.Payload);
+        var payloadsDict = payloads.ToDictionary(p => identifierFactory.CreateIdentifier(userContext, p));
 
         var existing = await reader
             .FindManyByIdAsync(userContext, payloadsDict.Keys, cancellationToken)

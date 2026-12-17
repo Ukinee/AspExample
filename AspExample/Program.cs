@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using AspExample.Examples;
 using AspExample.Examples.Setups;
@@ -31,13 +32,13 @@ public static class Program
     {
         Console.InputEncoding = Encoding.UTF8;
         Console.OutputEncoding = Encoding.UTF8;
-        
+
         var builder = WebApplication.CreateBuilder(args);
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .WriteTo.Console()
-            .CreateBootstrapLogger(); 
+            .CreateBootstrapLogger();
 
         ConfigureAppBuilder(builder);
         ConfigureAppServices(builder);
@@ -125,7 +126,7 @@ public static class Program
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
             .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
+            // .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
             ;
     }
 }

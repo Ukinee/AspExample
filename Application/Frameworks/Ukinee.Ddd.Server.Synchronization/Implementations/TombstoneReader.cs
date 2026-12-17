@@ -38,17 +38,17 @@ where TEntity : class, IEntityWithVersion<TEntity>, IEntity<TIdentifier>
         // Access revoked, user has no access and has revoked tags
 
         Expression<Func<Tombstone<TIdentifier, TEntity>, bool>> accessFilter = t => t.Reason == TombstoneReason.Deleted
-                                                                                    && t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Access
-                                                                                                         && userTags.Contains(tag.TagKey)
-                                                                                    )
-                                                                                    ||
-                                                                                    t.Reason == TombstoneReason.AccessRevoked
-                                                                                    && t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Revoked
-                                                                                                         && userTags.Contains(tag.TagKey)
-                                                                                    )
-                                                                                    && !t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Access
-                                                                                                          && userTags.Contains(tag.TagKey)
-                                                                                    );
+        && t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Access
+                             && userTags.Contains(tag.TagKey)
+        )
+        ||
+        t.Reason == TombstoneReason.AccessRevoked
+        && t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Revoked
+                             && userTags.Contains(tag.TagKey)
+        )
+        && !t.Tags.Any(tag => tag.Kind == TombstoneTagKind.Access
+                              && userTags.Contains(tag.TagKey)
+        );
 
         return tombstoneRepository.FindManyAsync(specification, accessFilter, cancellationToken);
     }

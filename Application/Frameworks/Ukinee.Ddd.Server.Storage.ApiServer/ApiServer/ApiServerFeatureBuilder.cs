@@ -127,7 +127,7 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithGetAll);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindAll<TEntity>();
 
         var hint = DddHints.ApiToDdd.Read();
@@ -157,7 +157,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Ok(found.Select(mapper.Map<TResponse>));
                         }
                     )
-                    .WithName($"GetAll{typeof(TEntity).Name}");
+                    .WithName($"GetAll{typeof(TEntity).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -180,7 +180,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithFindMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindMany<TEntity>();
 
         var hint = DddHints.ApiToDdd.Read();
@@ -211,7 +211,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName($"FindMany{typeof(TEntity).Name}");
+                    .WithName($"FindMany{typeof(TEntity).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -234,7 +234,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithGet);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DddHints.ApiToDdd.Read();
@@ -265,7 +265,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName($"GetSpecific{typeof(TEntity).Name}");
+                    .WithName($"GetSpecific{typeof(TEntity).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -288,7 +288,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(AddUpdate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var routePattern = RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate);
         var missingFeatureHint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
@@ -322,7 +322,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName(EndpointsNames.Update<TEntity, TUpdatePayload>());
+                    .WithName(EndpointsNames.Update<TEntity, TUpdatePayload>(Feature.Version));
 
                 return endpoint;
             }
@@ -345,7 +345,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(AddUpdateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>();
 
         var hint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
@@ -377,7 +377,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName(EndpointsNames.UpdateMany<TEntity, TUpdatePayload>());
+                    .WithName(EndpointsNames.UpdateMany<TEntity, TUpdatePayload>(Feature.Version));
 
                 return endpoint;
             }
@@ -400,7 +400,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Create<TEntity, TCreatePayload>();
 
         var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
@@ -432,7 +432,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"Create{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}");
+                    .WithName($"Create{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -455,7 +455,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.CreateMany<TEntity, TCreatePayload>();
 
         var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
@@ -487,7 +487,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"CreateMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}");
+                    .WithName($"CreateMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -510,7 +510,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithEnsureExistsCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
@@ -527,7 +527,6 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                     .MapPost(
                         pattern,
                         async (
-                            [AsParameters] TIdentifier identifier,
                             [FromBody] TCreatePayload request,
                             [FromServices] IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
                             [FromServices] IMapper mapper,
@@ -537,13 +536,13 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                         {
                             var userContext = userContextProvider.GetActiveUserContext();
 
-                            var entity = await useCase.Execute(userContext, identifier, request, ct);
+                            var entity = await useCase.Execute(userContext, request, ct);
                             var result = mapper.Map<TResponse>(entity);
 
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"EnsureExists{typeof(TEntity).Name}");
+                    .WithName($"EnsureExists{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -558,7 +557,6 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     }
 
     public virtual ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse> WithEnsureExistsCreateMany<TCreatePayload>(
-        string? discriminator = "321",
         Action<RouteHandlerBuilder>? builder = null,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -567,7 +565,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithEnsureExistsCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
 
         var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
@@ -584,7 +582,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                     .MapPost(
                         pattern,
                         async (
-                            [FromBody] IReadOnlyCollection<EnsureExistsRequest<TIdentifier, TCreatePayload>> requests,
+                            [FromBody] IReadOnlyCollection<TCreatePayload> requests,
                             [FromServices] IEnsureExistsEntityUseCase<TIdentifier, TEntity, TCreatePayload> useCase,
                             [FromServices] IMapper mapper,
                             [FromServices] IUserContextProvider userContextProvider,
@@ -599,7 +597,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"EnsureExistsMany{typeof(TEntity).Name}");
+                    .WithName($"EnsureExistsMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -622,7 +620,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithDelete);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DddHints.ApiToDdd.Delete();
@@ -652,7 +650,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.NoContent();
                         }
                     )
-                    .WithName($"Delete{typeof(TEntity).Name}");
+                    .WithName($"Delete{typeof(TEntity).Name}v{Feature.Version}");
 
                 return endpoint;
             }
@@ -675,7 +673,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     {
         methodName ??= nameof(WithDeleteRange);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.DeleteMany<TEntity>();
 
         var hint = DddHints.ApiToDdd.Delete();
@@ -705,7 +703,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
                             return TypedResults.NoContent();
                         }
                     )
-                    .WithName($"DeleteRange{typeof(TEntity).Name}");
+                    .WithName($"DeleteRange{typeof(TEntity).Name}v{Feature.Version}");
 
                 return endpoint;
             }

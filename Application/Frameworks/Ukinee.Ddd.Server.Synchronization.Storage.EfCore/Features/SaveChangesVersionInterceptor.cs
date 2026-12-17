@@ -1,12 +1,25 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Runtime.InteropServices;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
 
-public class SaveChangesVersionInterceptor<TTag>(IEnumerable<IEntityVersionSaveChangesInterceptor<TTag>> interceptors, IDatabaseVersionStrategy<TTag> databaseVersionStrategy)
-    : SaveChangesInterceptor
+public class CursorCounter
+{
+    private readonly Dictionary<Type, int> _cursors = new Dictionary<Type, int>();
+
+    public ref int Get<TEntity>()
+    {
+        return ref CollectionsMarshal.GetValueRefOrAddDefault(_cursors, typeof(TEntity), out _);
+    }
+}
+
+public class SaveChangesVersionInterceptor<TTag>(
+    IEnumerable<IEntityVersionSaveChangesInterceptor<TTag>> interceptors,
+    IDatabaseVersionStrategy<TTag> databaseVersionStrategy
+) : SaveChangesInterceptor
 {
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
@@ -27,10 +40,12 @@ public class SaveChangesVersionInterceptor<TTag>(IEnumerable<IEntityVersionSaveC
         if (hasChangedVersionedEntities == false)
             return await base.SavingChangesAsync(eventData, result, cancellationToken);
 
+        var cursorCounter = new CursorCounter();
+
         var nextVersion = await databaseVersionStrategy.GetNextVersionAsync(context, cancellationToken);
 
         foreach (var interceptor in interceptors)
-            await interceptor.Handle(nextVersion, context, eventData, cancellationToken);
+            await interceptor.Handle(nextVersion, context, cursorCounter, cancellationToken);
 
         return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
