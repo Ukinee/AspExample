@@ -10,7 +10,7 @@ public class RequireDatabaseValidatorNode<TTag>(IModuleDefinitionNode moduleDefi
     private List<DeclarationContext> _contextsRequiringDatabase = [];
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public void Accept(DslDiagnosticVisitor visitor)
     {

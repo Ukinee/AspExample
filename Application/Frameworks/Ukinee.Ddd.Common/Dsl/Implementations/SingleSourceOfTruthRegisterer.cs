@@ -13,7 +13,7 @@ public class SingleSourceOfTruthRegisterer(
 ) : IExtensionNode, ISourceOfTruthRegistererNode, IOverridableNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension | VisitorNodeTypes.Registerer;
     public IEnumerable<Type> RegisteringTypes { get; } = [];
 
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy)

@@ -18,7 +18,7 @@ public class DatabaseDatasourceDefinition<TTag, TContext>(DeclarationContext dec
 where TContext : TaggedDbContext<TTag, TContext>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Registerer | NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Registerer | VisitorNodeTypes.Extension;
 
     public List<Action<IServiceProvider, DbContextOptionsBuilder>> Configurations { get; } = [];
 

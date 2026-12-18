@@ -26,7 +26,7 @@ namespace Ukinee.Ddd.DependencyInjection.Core
 
         public DeclarationContext DeclarationContext { get; }
         public IEntityDefinitionNode Parent { get; }
-        public NodeTypes NodeType => NodeTypes.EntityModule;
+        public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityModule;
 
         public List<IExtensionNode> Extensions { get; } = [];
         public List<IFeatureNode> FeatureNodes { get; } = [];

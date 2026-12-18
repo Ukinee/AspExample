@@ -5,8 +5,8 @@ namespace Ukinee.Dsl.Core.Core.Visitors;
 public class DslDiagnosticVisitor(
     IDiagnosticSink diagnosticSink,
     RegistrationPolicy policy,
-    NodeTypes visitableNodeTypes
-) : DslVisitorBase(visitableNodeTypes)
+    VisitorNodeTypes visitableVisitorNodeTypes
+) : DslVisitorBase(visitableVisitorNodeTypes)
 {
     public RegistrationPolicy Policy { get; } = policy;
 

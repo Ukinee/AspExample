@@ -1,11 +1,10 @@
 ﻿using System.Runtime.CompilerServices;
-using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.Common.SignalR;
-using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Dsl.Core.Core;
@@ -74,9 +73,9 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
     
     )
     where TImplementation : class,
-    INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
-    INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
-    INotificationHandler<DeletedDomainEvent<TIdentifier, TEntity>>
+    IDomainEventHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
+    IDomainEventHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
+    IDomainEventHandler<DeletedDomainEvent<TIdentifier, TEntity>>
     {
         methodName ??= nameof(AddHandler);   
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -86,9 +85,9 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
 
         adaptersFeature.AddService<
             TImplementation,
-            INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
-            INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
-            INotificationHandler<DeletedDomainEvent<TIdentifier, TEntity>>
+            IDomainEventHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
+            IDomainEventHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
+            IDomainEventHandler<DeletedDomainEvent<TIdentifier, TEntity>>
         >(declarationContext, ServiceLifetime);
 
         return this;

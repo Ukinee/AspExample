@@ -1,60 +1,62 @@
-﻿using MediatR;
+﻿using Microsoft.Extensions.Logging;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
 namespace Ukinee.Ddd.Common.Storage.MediatR;
 
 public class TransactionMediatorDecorator(
+    ILogger<TransactionMediatorDecorator> logger,
     IUnitOfWorkProvider ouwProvider,
-    Mediator mediatorImplementation
-) : IMediator
+    INotificationDispatcher inner
+) : INotificationDispatcher
 {
-    public async Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = new CancellationToken())
+    public Task Dispatch<T>(T domainEvent, CancellationToken cancellationToken)
+    where T : IDomainEvent
     {
-        return await mediatorImplementation.Send(request, cancellationToken);
+        var uow = ouwProvider.Current;
+        
+        if(uow == null)
+            return inner.Dispatch(domainEvent, cancellationToken);
+
+        return Dispatch(domainEvent as IDomainEvent, cancellationToken);
     }
 
-    public async Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = new CancellationToken())
-    where TRequest : IRequest
-    {
-        await mediatorImplementation.Send(request, cancellationToken);
-    }
-
-    public async Task<object?> Send(object request, CancellationToken cancellationToken = new CancellationToken())
-    {
-        return await mediatorImplementation.Send(request, cancellationToken);
-    }
-
-    public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = new CancellationToken())
-    {
-        return mediatorImplementation.CreateStream(request, cancellationToken);
-    }
-
-    public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken cancellationToken = new CancellationToken())
-    {
-        return mediatorImplementation.CreateStream(request, cancellationToken);
-    }
-
-    public Task Publish(object notification, CancellationToken cancellationToken = new CancellationToken())
-    {
-        return notification switch {
-            null => throw new ArgumentNullException(nameof(notification)),
-            INotification instance => Publish(instance, cancellationToken),
-            _ => throw new ArgumentException($"{nameof(notification)} does not implement ${nameof(INotification)}")
-        };
-    }
-
-    public async Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = new CancellationToken())
-    where TNotification : INotification
+    public async Task Dispatch(IDomainEvent domainEvent, CancellationToken cancellationToken)
     {
         var uow = ouwProvider.Current;
 
-        if (uow == null)
+        if (uow == null && domainEvent is not IPostCommitDomainEvent)
         {
-            await mediatorImplementation.Publish(notification, cancellationToken);
+            await inner.Dispatch(domainEvent, cancellationToken);
 
             return;
         }
 
-        uow.RegisterNotification(notification);
+        if (uow == null && domainEvent is IPostCommitDomainEvent)
+        {
+            if (logger.IsEnabled(LogLevel.Warning))
+                logger.LogWarning(
+                    "{DomainEventType} is implementing IPostCommitDomainEvent and not supposed to be used without transaction",
+                    domainEvent.GetType().Name
+                );
+
+            await inner.Dispatch(domainEvent, cancellationToken);
+
+            return;
+        }
+
+        if (uow != null && domainEvent is not IPostCommitDomainEvent)
+        {
+            await inner.Dispatch(domainEvent, cancellationToken);
+
+            return;
+        }
+
+        if (uow != null && domainEvent is IPostCommitDomainEvent concrete)
+        {
+            uow.RegisterEvent(concrete);
+
+            return;
+        }
     }
 }

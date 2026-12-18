@@ -10,7 +10,7 @@ public class ApiDatasourceDefinition(Action<IServiceCollection> action, Declarat
 {
     public Action<IServiceCollection> Action { get; } = action;
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension | VisitorNodeTypes.Registerer;
 
     public IEnumerable<Type> RegisteringTypes { get; } = [];
 

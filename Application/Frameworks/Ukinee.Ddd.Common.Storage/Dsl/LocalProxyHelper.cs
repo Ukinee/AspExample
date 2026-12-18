@@ -1,13 +1,4 @@
-﻿using MediatR;
-using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.Common.EventBuses.Events;
-using Ukinee.Ddd.Common.UseCases;
-using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Ddd.Common.Storage.UseCaseServices;
-
-namespace Ukinee.Ddd.Common.Storage.Dsl;
+﻿namespace Ukinee.Ddd.Common.Storage.Dsl;
 
 public static class LocalProxyHelper
 {

@@ -15,7 +15,7 @@ public class ServiceFeatureDefinition : INode
 
     public string Key { get; }
     public DeclarationContext DeclarationContext { get; }
-    public NodeTypes NodeType => NodeTypes.EntityModuleFeatureServices;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityModuleFeatureServices;
 
     public static ServiceFeatureDefinition Create(string key, DeclarationContext declarationContext)
     {
@@ -153,7 +153,7 @@ public class ServiceFeatureDefinition : INode
 
         builder.Append($"{visitor.Indentation}{Key}");
 
-        if (!visitor.VisitableNodeTypes.HasFlagFast(NodeTypes.EntityModuleFeatureServices))
+        if (!visitor.VisitableVisitorNodeTypes.HasFlagFast(VisitorNodeTypes.EntityModuleFeatureServices))
         {
             builder.AppendLine();
 

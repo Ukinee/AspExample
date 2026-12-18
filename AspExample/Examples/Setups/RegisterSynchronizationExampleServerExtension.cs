@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
@@ -29,10 +30,6 @@ public static class RegisterSynchronizationExampleServerExtension
         public IServiceCollection RegisterSynchronizationExampleServer<THub>(IConfigurationManager configuration, ServerConfig config)
         where THub : HubBase
         {
-            var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(RegisterSynchronizationExampleServerExtension).Assembly]
-            };
-
             var userConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
@@ -44,7 +41,7 @@ public static class RegisterSynchronizationExampleServerExtension
                 .AllowMultiple(typeof(IDatabaseFeature<>))
                 .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));
 
-            serviceCollection.SetupCommonServices(mediatrOptions);
+            serviceCollection.SetupCommonServices();
             serviceCollection.SetupUsers(configuration, userConfig);
 
             configuration.AddJsonFile(config.ConnectionStringPath, false);
@@ -88,7 +85,7 @@ public static class RegisterSynchronizationExampleServerExtension
                         )
                     )
                 )
-                .ShowDebugString("  ", VisitorViewOptions.NodeFeatureDescriptions, NodeTypes.All)
+                .ShowDebugString("  ", VisitorViewOptions.All, VisitorNodeTypes.All)
                 .Build(policy);
 
             return serviceCollection;

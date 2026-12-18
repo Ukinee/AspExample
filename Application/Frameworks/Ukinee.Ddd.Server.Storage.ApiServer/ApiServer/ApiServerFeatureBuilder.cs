@@ -157,7 +157,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Ok(found.Select(mapper.Map<TResponse>));
                         }
                     )
-                    .WithName($"GetAll{typeof(TEntity).Name}v{Feature.Version}");
+                    .WithName($"GetAll{typeof(TEntity).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -211,7 +211,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName($"FindMany{typeof(TEntity).Name}v{Feature.Version}");
+                    .WithName($"FindMany{typeof(TEntity).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -265,7 +265,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName($"GetSpecific{typeof(TEntity).Name}v{Feature.Version}");
+                    .WithName($"GetSpecific{typeof(TEntity).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -322,7 +322,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName(EndpointsNames.Update<TEntity, TUpdatePayload>(Feature.Version));
+                    .WithName(EndpointsNames.Update<TEntity, TUpdatePayload>(Feature.Suffix));
 
                 return endpoint;
             }
@@ -377,7 +377,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Ok(result);
                         }
                     )
-                    .WithName(EndpointsNames.UpdateMany<TEntity, TUpdatePayload>(Feature.Version));
+                    .WithName(EndpointsNames.UpdateMany<TEntity, TUpdatePayload>(Feature.Suffix));
 
                 return endpoint;
             }
@@ -432,7 +432,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"Create{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
+                    .WithName($"Create{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -487,7 +487,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"CreateMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
+                    .WithName($"CreateMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -542,7 +542,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"EnsureExists{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
+                    .WithName($"EnsureExists{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -597,7 +597,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.Created($"{Feature.BaseRoute}", result);
                         }
                     )
-                    .WithName($"EnsureExistsMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}v{Feature.Version}");
+                    .WithName($"EnsureExistsMany{typeof(TEntity).Name}With{typeof(TCreatePayload).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -650,7 +650,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.NoContent();
                         }
                     )
-                    .WithName($"Delete{typeof(TEntity).Name}v{Feature.Version}");
+                    .WithName($"Delete{typeof(TEntity).Name}{Feature.Suffix}");
 
                 return endpoint;
             }
@@ -703,7 +703,7 @@ where TEntity : class, IEntity<TIdentifier>
                             return TypedResults.NoContent();
                         }
                     )
-                    .WithName($"DeleteRange{typeof(TEntity).Name}v{Feature.Version}");
+                    .WithName($"DeleteRange{typeof(TEntity).Name}{Feature.Suffix}");
 
                 return endpoint;
             }

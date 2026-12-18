@@ -119,7 +119,7 @@ public static class ApiServerFeatureBuilderExtensions
                                 return (IResult)TypedResults.Ok(result);
                             }
                         )
-                        .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}v{builder.Feature.Version}");
+                        .WithName($"Sync{typeof(TEntity).Name}With{typeof(TTombstone).Name}v{builder.Feature.Suffix}");
 
                     return endpoint;
                 }

@@ -4,16 +4,16 @@ namespace Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 
 public static class EndpointsNames
 {
-    public static string Update<TEntity, TPayload>(int featureVersion)
+    public static string Update<TEntity, TPayload>(string suffix)
     where TEntity : IEntity
     {
-        return $"Update{typeof(TEntity).Name}Using{typeof(TPayload).Name}v{featureVersion}";
+        return $"Update{typeof(TEntity).Name}Using{typeof(TPayload).Name}{suffix}";
     }
 
-    public static string UpdateMany<TEntity, TPayload>(int featureVersion)
+    public static string UpdateMany<TEntity, TPayload>(string suffix)
     where TEntity : IEntity
     {
-        return $"UpdateMany{typeof(TEntity).Name}Using{typeof(TPayload).Name}v{featureVersion}";
+        return $"UpdateMany{typeof(TEntity).Name}Using{typeof(TPayload).Name}{suffix}";
     }
 }
 

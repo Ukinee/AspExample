@@ -11,7 +11,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
     public IModuleDefinitionNode Parent { get; } = moduleDefinition;
-    public NodeTypes NodeType => NodeTypes.EntityDefinition;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityDefinition;
 
     public List<IExtensionNode> Extensions { get; } = [];
     public List<IEntityModuleNode> Modules { get; } = [];

@@ -1,8 +1,7 @@
-﻿using MediatR;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.TestPlatform.TestHost;
+﻿using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
-using Ukinee.Ddd.Common.Storage.Dsl;
+using Ukinee.Ddd.Common.EventBus.Contracts;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Services;
@@ -15,24 +14,20 @@ public class MediatRUnitOfWorkTests : TestBase
 {
     protected override void ConfigureServices(IServiceCollection services)
     {
-        var mediatrOptions = new MediatRConfig {
-            AssembliesToScanHandlers = [typeof(Program).Assembly]
-        };
-
         services
             .AddLogging()
             .SetupUnitOfWork()
-            .SetupMediatR(mediatrOptions);
+            .SetupSignalBus();
 
         services.AddScoped<TestingNotificationHandler>();
-        services.AddScoped<INotificationHandler<TestingNotification>, TestingNotificationHandler>((sp) => sp.GetRequiredService<TestingNotificationHandler>());
+        services.AddScoped<IDomainEventHandler<TestingNotification>, TestingNotificationHandler>((sp) => sp.GetRequiredService<TestingNotificationHandler>());
     }
 
     [Test]
     public async Task UnitOfWorkHoldsNotifications_And_CommitSendsNotifications()
     {
         var unitOfWorkFactory = GetService<IUnitOfWorkFactory>();
-        var mediator = GetService<IMediator>();
+        var mediator = GetService<INotificationDispatcher>();
         var handler = GetService<TestingNotificationHandler>();
 
         var notification1 = new TestingNotification {
@@ -45,10 +40,10 @@ public class MediatRUnitOfWorkTests : TestBase
 
         await using (var unitOfWork = unitOfWorkFactory.Create<TestingTag>())
         {
-            await mediator.Publish(notification1);
+            await mediator.Dispatch(notification1, CancellationToken.None);
             Assert.That(handler.Notifications, Is.Empty);
 
-            await mediator.Publish(notification2);
+            await mediator.Dispatch(notification2, CancellationToken.None);
             Assert.That(handler.Notifications, Is.Empty);
 
             await unitOfWork.CommitAsync(CancellationToken.None);
@@ -66,7 +61,7 @@ public class MediatRUnitOfWorkTests : TestBase
     public async Task UnitOfWorkHoldsNotifications_And_RollbackVoidsNotifications()
     {
         var unitOfWorkFactory = GetService<IUnitOfWorkFactory>();
-        var mediator = GetService<IMediator>();
+        var mediator = GetService<INotificationDispatcher>();
         var handler = GetService<TestingNotificationHandler>();
 
         var notification1 = new TestingNotification {
@@ -79,10 +74,10 @@ public class MediatRUnitOfWorkTests : TestBase
 
         await using (var unitOfWork = unitOfWorkFactory.Create<TestingTag>())
         {
-            await mediator.Publish(notification1);
+            await mediator.Dispatch(notification1, CancellationToken.None);
             Assert.That(handler.Notifications, Is.Empty);
 
-            await mediator.Publish(notification2);
+            await mediator.Dispatch(notification2, CancellationToken.None);
             Assert.That(handler.Notifications, Is.Empty);
 
             await unitOfWork.RollbackAsync(CancellationToken.None);

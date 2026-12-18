@@ -16,21 +16,21 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
     public TDefinition Register<TResponse>(
         string baseRoute,
-        int version,
+        string suffix,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
     {
-        if (!baseRoute.EndsWith($"/v{version}", StringComparison.InvariantCultureIgnoreCase))
-            baseRoute += $"/v{version}";
+        if (!baseRoute.EndsWith($"/{suffix}", StringComparison.InvariantCultureIgnoreCase))
+            baseRoute += $"/v{suffix}";
         
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationContext, version, definition, baseRoute);
+        var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationContext, suffix, definition, baseRoute);
         Definition.FeatureNodes.Add(feature);
 
         var builder = new ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>(feature);
@@ -42,7 +42,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
     public TDefinition Register(
         string baseRoute,
-        int version,
+        string suffix,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
@@ -51,13 +51,13 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         methodName ??= nameof(Register);
 
-        return Register<TEntity>(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
+        return Register<TEntity>(baseRoute, suffix, apiServerConfigurator, methodName, filePath, lineNumber);
     }
     
     public TDefinition Register<TResponse>(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,
-        int version = 1,
+        string suffix = "v1",
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -65,13 +65,13 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         methodName ??= nameof(Register);
 
-        return Register(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
+        return Register(baseRoute, suffix, apiServerConfigurator, methodName, filePath, lineNumber);
     }
 
     public TDefinition Register(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TEntity>> apiServerConfigurator,
-        int version = 1,
+        string suffix = "v1",
         string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
@@ -79,7 +79,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         methodName ??= nameof(Register);
 
-        return Register<TEntity>(baseRoute, version, apiServerConfigurator, methodName, filePath, lineNumber);
+        return Register<TEntity>(baseRoute, suffix, apiServerConfigurator, methodName, filePath, lineNumber);
     }
 }
 

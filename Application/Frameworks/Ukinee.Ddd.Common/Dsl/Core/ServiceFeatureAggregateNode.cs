@@ -19,7 +19,7 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate,
 
     public IEntityModuleNode Parent { get; }
     public DeclarationContext DeclarationContext { get; }
-    public NodeTypes NodeType => NodeTypes.EntityModuleFeature | NodeTypes.Registerer;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityModuleFeature | VisitorNodeTypes.Registerer;
 
     public List<IExtensionNode> Extensions { get; } = [];
 

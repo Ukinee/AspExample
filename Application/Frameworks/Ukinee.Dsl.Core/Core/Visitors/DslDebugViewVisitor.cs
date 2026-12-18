@@ -28,8 +28,8 @@ public class DslDebugViewVisitor : DslVisitorBase
     public DslDebugViewVisitor(
         string singleIndentation,
         VisitorViewOptions visitorViewOptions,
-        NodeTypes visitableNodeTypes
-    ) : base(visitableNodeTypes)
+        VisitorNodeTypes visitableVisitorNodeTypes
+    ) : base(visitableVisitorNodeTypes)
     {
         SingleIndentation = singleIndentation;
         VisitorViewOptions = visitorViewOptions;

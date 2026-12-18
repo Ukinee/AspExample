@@ -1,6 +1,6 @@
-﻿using MediatR;
-using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Storage.Contracts;
@@ -11,7 +11,7 @@ namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
 public sealed class SoftLocalRemover<TIdentifier, TEntity>(
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessValidator,
-    IPublisher publisher,
+    INotificationDispatcher publisher,
     TimeProvider timeProvider
 ) : ILocalEntityRemover<TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>

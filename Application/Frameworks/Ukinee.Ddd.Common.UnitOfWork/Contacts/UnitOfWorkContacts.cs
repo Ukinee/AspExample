@@ -1,6 +1,9 @@
-﻿using MediatR;
+﻿using Ukinee.Ddd.Common.EventBus.Contracts;
 
 namespace Ukinee.Ddd.Common.UnitOfWork.Contacts;
+
+public interface IPostCommitDomainEvent : IDomainEvent;
+public interface ITransactionDomainEvent : IDomainEvent;
 
 public interface IUnitOfWorkFactory
 {
@@ -25,7 +28,7 @@ public interface IEditableUnitOfWork : IUnitOfWork
     public void ThrowIfNotAffiliatedWith<TTag>();
     public bool HasAsPart(Type ownerType);
 
-    public void RegisterNotification(INotification notification);
+    public void RegisterEvent(IPostCommitDomainEvent domainEvent);
     public void RegisterPart(IUnitOfWorkPart part);
 }
 
@@ -33,11 +36,8 @@ public interface IUnitOfWorkPart : IAsyncDisposable
 {
     public Type OwnerType { get; }
 
-    public bool CanRollbackPartialCommit { get; }
-
     public ValueTask PrepareToCommitAsync(CancellationToken cancellationToken);
     public ValueTask CommitAsync(CancellationToken cancellationToken);
     
     public ValueTask RollbackAsync(CancellationToken cancellationToken);
-    public ValueTask<bool> TryRollbackPartialCommitAsync(CancellationToken cancellationToken);
 }

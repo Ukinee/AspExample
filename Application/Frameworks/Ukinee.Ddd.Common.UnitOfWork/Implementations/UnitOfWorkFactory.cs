@@ -1,15 +1,12 @@
-﻿using MediatR;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Domain;
 
 namespace Ukinee.Ddd.Common.UnitOfWork.Implementations;
 
-public class UnitOfWorkFactory(IServiceProvider serviceProvider) : IUnitOfWorkFactory, IUnitOfWorkProvider
+public class UnitOfWorkFactory(INotificationDispatcher dispatcher) : IUnitOfWorkFactory, IUnitOfWorkProvider
 {
-    private AmbientUnitOfWork? _current;
-
-    public IEditableUnitOfWork? Current => _current;
+    public IEditableUnitOfWork? Current { get; private set; }
 
     public IUnitOfWork Create<TTag>()
     {
@@ -18,39 +15,20 @@ public class UnitOfWorkFactory(IServiceProvider serviceProvider) : IUnitOfWorkFa
 
         var unitOfWork = AmbientUnitOfWork.Create<TTag>(Commit, Rollback);
 
-        _current = unitOfWork;
+        Current = unitOfWork;
 
         return unitOfWork;
     }
 
     private async Task Commit(AmbientUnitOfWork unitOfWork, CancellationToken cancellationToken)
     {
-        if (unitOfWork.Parts.Count(p => !p.CanRollbackPartialCommit) > 1)
-            throw new InvalidOperationException("UnitOfWork contains more than one non-rollbackable part. Atomic commit cannot be guaranteed.");
-
         try
         {
             foreach (var part in unitOfWork.Parts)
                 await part.PrepareToCommitAsync(cancellationToken);
 
-            foreach (var part in unitOfWork.Parts.OrderByDescending(p => p.CanRollbackPartialCommit))
+            foreach (var part in unitOfWork.Parts)
                 await part.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            foreach (var part in unitOfWork.Parts.OrderBy(p => p.CanRollbackPartialCommit))
-            {
-                try
-                {
-                    if (!await part.TryRollbackPartialCommitAsync(cancellationToken))
-                        await part.RollbackAsync(cancellationToken);
-                }
-                catch
-                { /* log */
-                }
-            }
-
-            throw;
         }
         finally
         {
@@ -65,20 +43,18 @@ public class UnitOfWorkFactory(IServiceProvider serviceProvider) : IUnitOfWorkFa
                 }
             }
 
-            _current = null;
+            Current = null;
         }
 
         //Publish after Current becomes null so it won't be captured by transaction
 
-        var mediator = serviceProvider.GetRequiredService<IMediator>();
-
         var failures = new List<Exception>();
 
-        foreach (var notification in unitOfWork.DeferredNotifications)
+        foreach (var notification in unitOfWork.PostCommitEvents)
         {
             try
             {
-                await mediator.Publish(notification, cancellationToken);
+                await dispatcher.Dispatch(notification, cancellationToken);
             }
             catch (Exception ex)
             {
@@ -119,7 +95,7 @@ public class UnitOfWorkFactory(IServiceProvider serviceProvider) : IUnitOfWorkFa
                 }
             }
 
-            _current = null;
+            Current = null;
         }
     }
 }

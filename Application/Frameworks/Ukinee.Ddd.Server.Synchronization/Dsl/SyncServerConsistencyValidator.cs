@@ -14,7 +14,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 {
     private readonly IEntityModuleNode _storageModule;
     public DeclarationContext DeclarationContext { get; }
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public SyncServerConsistencyValidator(IEntityModuleNode storageModule, DeclarationContext context)
     {

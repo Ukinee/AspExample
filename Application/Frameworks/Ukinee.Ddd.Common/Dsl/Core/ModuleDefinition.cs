@@ -28,7 +28,7 @@ public static class ModuleDefinitionExtensions
 public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, DeclarationContext declarationContext) : IModuleDefinitionNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Module;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Module;
 
     public List<IExtensionNode> Extensions { get; } = [];
     public List<IEntityDefinitionNode> Entities { get; } = [];
@@ -57,19 +57,19 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
         return this;
     }
 
-    public void Build(RegistrationPolicy policy, NodeTypes nodeTypes = NodeTypes.All, IDiagnosticSink? sink = null)
+    public void Build(RegistrationPolicy policy, VisitorNodeTypes visitorNodeTypes = VisitorNodeTypes.All, IDiagnosticSink? sink = null)
     {
         sink ??= new ConsoleSink();
 
-        Validate(sink, policy, nodeTypes);
+        Validate(sink, policy, visitorNodeTypes);
 
         foreach (var node in Traverse().OfType<IRegistererNode>())
             node.Register(serviceCollection, policy);
     }
 
-    private void Validate(IDiagnosticSink sink, RegistrationPolicy policy, NodeTypes nodeTypes)
+    private void Validate(IDiagnosticSink sink, RegistrationPolicy policy, VisitorNodeTypes visitorNodeTypes)
     {
-        var visitor = new DslDiagnosticVisitor(sink, policy, nodeTypes);
+        var visitor = new DslDiagnosticVisitor(sink, policy, visitorNodeTypes);
 
         visitor.Visit(this);
 
@@ -79,10 +79,10 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     public ModuleDefinition<TTag> ShowDebugString(
         string singleIndentation = "    ",
         VisitorViewOptions visitorViewOptions = VisitorViewOptions.NodeFeatureDescriptions,
-        NodeTypes visitableNodeTypes = NodeTypes.Module | NodeTypes.EntityDefinition | NodeTypes.EntityModule
+        VisitorNodeTypes visitableVisitorNodeTypes = VisitorNodeTypes.Module | VisitorNodeTypes.EntityDefinition | VisitorNodeTypes.EntityModule
     )
     {
-        var visitor = new DslDebugViewVisitor(singleIndentation, visitorViewOptions, visitableNodeTypes);
+        var visitor = new DslDebugViewVisitor(singleIndentation, visitorViewOptions, visitableVisitorNodeTypes);
 
         visitor.Visit(this);
 

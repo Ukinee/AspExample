@@ -30,6 +30,13 @@ public class NotificationClient<THubTag> : INotificationClient<THubTag>, IAsyncD
 
     public HubConnectionState State => _connection.State;
 
+    public async ValueTask DisposeAsync()
+    {
+        _connection.Reconnected -= OnReconnected;
+
+        await _connection.DisposeAsync();
+    }
+
     public void RegisterHandler()
     {
         foreach (var registerer in _registerers)
@@ -82,13 +89,6 @@ public class NotificationClient<THubTag> : INotificationClient<THubTag>, IAsyncD
         {
             await _connection.StopAsync(cancellationToken);
         }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        _connection.Reconnected -= OnReconnected;
-
-        await _connection.DisposeAsync();
     }
 
     async Task OnReconnected(string? connectionId)

@@ -34,7 +34,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public EndpointType EndpointType { get; } = endpointType;
     public string Pattern { get; } = pattern;
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.EntityModuleFeatureServices;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityModuleFeatureServices;
     public Func<IEndpointRouteBuilder, RouteHandlerBuilder> Endpoint { get; } = endpoint;
     public List<Action<RouteHandlerBuilder>> Configurations { get; } = [];
 

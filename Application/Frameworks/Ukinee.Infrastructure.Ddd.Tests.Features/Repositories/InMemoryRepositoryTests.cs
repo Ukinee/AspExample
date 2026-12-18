@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Storage.Dsl;
@@ -20,15 +21,11 @@ public class InMemoryRepositoryTests : AnnouncementTestBase
 {
     protected override void ConfigureServices(IServiceCollection services)
     {
-        var config = new MediatRConfig {
-            AssembliesToScanHandlers = [typeof(Program).Assembly],
-        };
-
         services.AddScoped<IEditableLocalRepository<AnnouncementIdentifier, Announcement>, InMemoryRepository<AnnouncementIdentifier, Announcement>>();
 
         services
             .SetupUnitOfWork()
-            .SetupMediatR(config)
+            .SetupSignalBus()
             ;
 
         services.AddLogging();

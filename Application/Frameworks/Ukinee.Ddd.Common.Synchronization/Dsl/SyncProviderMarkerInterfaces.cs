@@ -9,7 +9,7 @@ public interface IServerClientSyncNotificationSource : IExtensionNode;
 public class ServerSynchronizationSotConsumer(DeclarationContext declarationContext) : IServerSynchronizationSotConsumer
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public void Accept(DslDiagnosticVisitor visitor) { }
 
@@ -27,7 +27,7 @@ public class ServerSynchronizationSotConsumer(DeclarationContext declarationCont
 public class ServerClientSyncNotificationSource(DeclarationContext declarationContext) : IServerClientSyncNotificationSource
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public void Accept(DslDiagnosticVisitor visitor) { }
 

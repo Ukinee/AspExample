@@ -6,7 +6,7 @@ namespace Ukinee.Dsl.Core.Core;
 public interface INode
 {
     public DeclarationContext DeclarationContext { get; }
-    public NodeTypes NodeType { get; }
+    public VisitorNodeTypes VisitorNodeType { get; }
 
     public void Accept(DslDiagnosticVisitor visitor);
     public void Accept(DslDebugViewVisitor visitor);
@@ -36,7 +36,7 @@ public interface IExtensibleNode : INode
 public class ActionRegistererNode(DeclarationContext declarationContext, Action<IServiceCollection> action) : IExtensionNode, IRegistererNode
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension | NodeTypes.Registerer;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension | VisitorNodeTypes.Registerer;
 
     public IEnumerable<Type> RegisteringTypes { get; } = [];
 

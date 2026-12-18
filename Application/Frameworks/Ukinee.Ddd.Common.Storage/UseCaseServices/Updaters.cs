@@ -1,10 +1,9 @@
 ﻿using FluentValidation;
-using MediatR;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Storage.Contracts;
-using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
@@ -12,7 +11,7 @@ namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
 public class LocalEntityDeltaUpdater<TIdentifier, TEntity>(
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : ILocalEntityDeltaUpdater<TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
@@ -47,7 +46,7 @@ public class LocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>(
     IValidator<IEnumerable<TUpdatePayload>> validationService,
     IUpdateEntityFactory<TUpdatePayload, TEntity> factory,
     IEntityUpdateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>

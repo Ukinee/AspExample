@@ -8,7 +8,7 @@ public interface IClientSynchronizationNotificationSource : IExtensionNode;
 public class ClientSynchronizationNotificationSource(DeclarationContext declarationContext) : IClientSynchronizationNotificationSource
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public void Accept(DslDiagnosticVisitor visitor) { }
 

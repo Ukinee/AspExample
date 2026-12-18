@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Storage.Dsl;
@@ -27,16 +28,12 @@ public class CrudCreationServiceTests : TestBase
 
     protected override void ConfigureServices(IServiceCollection services)
     {
-        var mediatrOptions = new MediatRConfig {
-            AssembliesToScanHandlers = [typeof(Program).Assembly]
-        };
-
         var registrationPolicy = new RegistrationPolicy();
 
         services
             .AddLogging()
             .SetupUnitOfWork()
-            .SetupMediatR(mediatrOptions)
+            .SetupSignalBus()
             .SetupJson();
 
         services

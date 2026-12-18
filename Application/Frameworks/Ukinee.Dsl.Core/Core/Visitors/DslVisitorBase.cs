@@ -4,7 +4,7 @@ using Ukinee.Dsl.Core.Declarations;
 namespace Ukinee.Dsl.Core.Core.Visitors;
 
 [Flags]
-public enum NodeTypes
+public enum VisitorNodeTypes
 {
     Module = 1 << 0,
     EntityDefinition = 1 << 1,
@@ -19,17 +19,17 @@ public enum NodeTypes
 
 public static class NodeTypeExtensions
 {
-    public static bool HasFlagFast(this NodeTypes value, NodeTypes flag)
+    public static bool HasFlagFast(this VisitorNodeTypes value, VisitorNodeTypes flag)
     {
         return (value & flag) != 0;
     }
 }
 
-public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
+public abstract class DslVisitorBase(VisitorNodeTypes visitableVisitorNodeTypes)
 {
     private readonly Stack<DeclarationContext> _stack = new Stack<DeclarationContext>();
 
-    public NodeTypes VisitableNodeTypes { get; } = visitableNodeTypes;
+    public VisitorNodeTypes VisitableVisitorNodeTypes { get; } = visitableVisitorNodeTypes;
 
     public int StackDepth => _stack.Count;
 
@@ -37,7 +37,7 @@ public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
 
     public void Visit(INode node)
     {
-        if (!VisitableNodeTypes.HasFlagFast(node.NodeType))
+        if (!VisitableVisitorNodeTypes.HasFlagFast(node.VisitorNodeType))
             return;
 
         using (ContextScope(node.DeclarationContext))
@@ -46,7 +46,7 @@ public abstract class DslVisitorBase(NodeTypes visitableNodeTypes)
 
     protected bool ShouldVisit(INode node)
     {
-        return VisitableNodeTypes.HasFlagFast(node.NodeType);
+        return VisitableVisitorNodeTypes.HasFlagFast(node.VisitorNodeType);
     }
 
     protected bool ShouldVisit(IEnumerable<INode> nodes)

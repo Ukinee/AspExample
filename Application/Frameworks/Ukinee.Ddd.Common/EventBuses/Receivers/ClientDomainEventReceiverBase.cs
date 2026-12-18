@@ -1,13 +1,13 @@
-﻿using MediatR;
-using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Events;
 
 namespace Ukinee.Ddd.Common.EventBuses.Receivers;
 
 public abstract class ClientDomainEventReceiverBase<TIdentifier, TEntity> :
-    INotificationHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
-    INotificationHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
-    INotificationHandler<DeletedClientDomainEvent<TIdentifier, TEntity>>
+    IDomainEventHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
+    IDomainEventHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
+    IDomainEventHandler<DeletedClientDomainEvent<TIdentifier, TEntity>>
 where TEntity : IEntity<TIdentifier>
 {
     public async Task Handle(CreatedDomainEvent<TIdentifier, TEntity> notification, CancellationToken cancellationToken)

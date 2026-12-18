@@ -24,8 +24,10 @@
   </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Common/" />
   <Folder Name="/Application/Frameworks/Ddd/Common/Core/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.EventBus/Ukinee.Ddd.Common.EventBus.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Identifiers.SourceGenerators/Ukinee.Ddd.Common.Identifiers.SourceGenerators.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Identifiers/Ukinee.Ddd.Common.Identifiers.csproj" />
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.UnitOfWork/Ukinee.Ddd.Common.UnitOfWork.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common/Ukinee.Ddd.Common.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Dsl.Core/Ukinee.Dsl.Core.csproj" />
   </Folder>

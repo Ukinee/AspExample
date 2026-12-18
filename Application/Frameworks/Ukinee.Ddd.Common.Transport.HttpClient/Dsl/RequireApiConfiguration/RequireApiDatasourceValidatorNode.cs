@@ -12,7 +12,7 @@ public class RequireApiDatasourceValidatorNode<TTag>(
     private List<DeclarationContext> _requiringApiDeclarationContexts = [];
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public static void TryAdd(IModuleDefinitionNode moduleDefinition, DeclarationContext declarationContext)
     {

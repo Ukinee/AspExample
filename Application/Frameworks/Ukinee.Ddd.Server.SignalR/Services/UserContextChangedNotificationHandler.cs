@@ -1,6 +1,6 @@
-﻿using MediatR;
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.SignalR.Domain;
@@ -12,7 +12,7 @@ public class UserContextChangedNotificationHandler<THub>(
     IHubContext<THub> hubContext,
     IAbortSignalRConnectionUseCase abortSignalRConnectionUseCase,
     ISignalRConnectionStateStore connectionStateStore
-) : INotificationHandler<UserContextChangedNotification>
+) : IDomainEventHandler<UserContextChangedNotification>
 where THub : Hub
 {
     private static readonly TimeSpan GracefulReconnectTimeout = TimeSpan.FromSeconds(10);

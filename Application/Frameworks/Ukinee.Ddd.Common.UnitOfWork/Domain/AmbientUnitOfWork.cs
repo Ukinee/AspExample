@@ -1,4 +1,4 @@
-﻿using MediatR;
+﻿using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
 namespace Ukinee.Ddd.Common.UnitOfWork.Domain;
@@ -7,8 +7,8 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
 {
     private readonly Func<AmbientUnitOfWork, CancellationToken, Task> _commit;
     private readonly Func<AmbientUnitOfWork, CancellationToken, Task> _rollback;
-    private readonly List<INotification> _notifications = [];
     private readonly List<IUnitOfWorkPart> _parts = [];
+    private readonly List<IPostCommitDomainEvent> _postCommitEvents = [];
 
     private bool _isCompleted;
 
@@ -25,7 +25,7 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
 
     public Type Tag { get; }
 
-    public IReadOnlyList<INotification> DeferredNotifications => _notifications;
+    public IReadOnlyList<IPostCommitDomainEvent> PostCommitEvents => _postCommitEvents;
     public IReadOnlyList<IUnitOfWorkPart> Parts => _parts;
 
     public static AmbientUnitOfWork Create<TTag>(
@@ -85,12 +85,12 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
         return _parts.Any(x => x.OwnerType == ownerType);
     }
 
-    public void RegisterNotification(INotification notification)
+    public void RegisterEvent(IPostCommitDomainEvent domainEvent)
     {
         if (_isCompleted)
             throw new InvalidOperationException($"{nameof(AmbientUnitOfWork)} is completed and cannot accept notifications.)");
 
-        _notifications.Add(notification);
+        _postCommitEvents.Add(domainEvent);
     }
 
     public void RegisterPart(IUnitOfWorkPart part)
@@ -98,15 +98,12 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
         if (_isCompleted)
             throw new InvalidOperationException($"{nameof(AmbientUnitOfWork)} is completed and cannot accept parts.)");
 
-        if (part.CanRollbackPartialCommit == false && _parts.Any(d => d.CanRollbackPartialCommit == false))
-            throw new InvalidOperationException($"{nameof(AmbientUnitOfWork)} cannot accept more than one important part.)");
-
         _parts.Add(part);
     }
 
     private void Clear()
     {
-        _notifications.Clear();
+        _postCommitEvents.Clear();
         _parts.Clear();
     }
 

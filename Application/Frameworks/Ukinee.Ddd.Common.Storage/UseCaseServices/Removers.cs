@@ -1,9 +1,8 @@
-﻿using MediatR;
-using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
 using Ukinee.Ddd.Common.Exceptions;
 using Ukinee.Ddd.Common.Storage.Contracts;
-using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
@@ -11,7 +10,7 @@ namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
 public class HardLocalRemover<TIdentifier, TEntity>(
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityDeleteAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : ILocalEntityRemover<TIdentifier, TEntity>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>

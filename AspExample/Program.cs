@@ -117,7 +117,7 @@ public static class Program
             ConnectionStringPath = ExampleConstants.ConnectionStringPath,
             ApiBaseRoute = ExampleConstants.ApiBaseRoute,
         };
-        
+
         builder.Services.AddExceptionHandler<DddExceptionsHandler>();
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
@@ -125,8 +125,8 @@ public static class Program
         builder
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
+            // .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
             ;
     }
 }

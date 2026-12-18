@@ -1,12 +1,12 @@
-using MediatR;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.EventBuses.Events;
 
 public sealed record UpdateResult<TEntity>(TEntity Updated, TEntity Old);
 
-public record DomainEvent<TIdentifier, TEntity> : INotification
+public record DomainEvent<TIdentifier, TEntity> : IDomainEvent
 where TEntity : IEntity<TIdentifier>
 {
     public required DateTimeOffset OccurredAt { get; init; }

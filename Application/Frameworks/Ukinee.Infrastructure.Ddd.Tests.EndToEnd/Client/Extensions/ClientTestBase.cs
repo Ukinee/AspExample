@@ -1,6 +1,7 @@
 ﻿using AspExample;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.SignalR.Contracts;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -19,10 +20,6 @@ namespace Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Extensions;
 
 public abstract class ClientTestBase : TestBase
 {
-    protected readonly MediatRConfig MediatRConfig = new MediatRConfig {
-        AssembliesToScanHandlers = [typeof(ClientTestBase).Assembly],
-    };
-
     protected readonly ClientConfig Config = new ClientConfig();
 
     protected readonly UserOptionsConfig UserOptionsConfig = new UserOptionsConfig {
@@ -37,7 +34,7 @@ public abstract class ClientTestBase : TestBase
     {
         services
             .AddLogging()
-            .SetupCommonServices(MediatRConfig);
+            .SetupCommonServices();
 
         services
             .SetupClientTestingServices(Configuration, UserOptionsConfig)

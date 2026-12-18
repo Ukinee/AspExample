@@ -3,6 +3,7 @@ using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
@@ -20,14 +21,12 @@ public static class RegisterSynchronizationExampleLeafExtensions
     {
         public IServiceCollection RegisterSynchronizationExampleLeaf<THub>(IConfigurationManager configuration, ClientConfig config)
         {
-            var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(RegisterSynchronizationExampleLeafExtensions).Assembly]
-            };
-
             var policy = new RegistrationPolicy()
                     .Ignore<IDisposable>()
                     .AllowMultiple(typeof(IDatabaseFeature<>))
                 ;
+
+            serviceCollection.SetupCommonServices();
 
             serviceCollection
                 .RegisterModule<ExampleTag>()
@@ -58,10 +57,8 @@ public static class RegisterSynchronizationExampleLeafExtensions
                         )
                     )
                 )
-                .ShowDebugString(singleIndentation: " ", visitableNodeTypes: NodeTypes.All)
+                .ShowDebugString(singleIndentation: " ", visitableVisitorNodeTypes: VisitorNodeTypes.All)
                 .Build(policy);
-
-            serviceCollection.SetupCommonServices(mediatrOptions);
 
             return serviceCollection;
         }

@@ -1,13 +1,14 @@
-﻿using MediatR;
+﻿using Ukinee.Ddd.Common.EventBus.Contracts;
+using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Services;
 
-public record TestingNotification : INotification
+public record TestingNotification : IPostCommitDomainEvent
 {
     public required Guid Id { get; init; }
 }
 
-public class TestingNotificationHandler : INotificationHandler<TestingNotification>
+public class TestingNotificationHandler : IDomainEventHandler<TestingNotification>
 {
     public readonly List<TestingNotification> Notifications = [];
 

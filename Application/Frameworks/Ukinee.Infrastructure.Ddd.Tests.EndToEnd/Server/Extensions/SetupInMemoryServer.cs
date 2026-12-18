@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -27,10 +28,6 @@ public static class SetupServerServices
         public IServiceCollection SetupAllowAllTestingServer<THub>(IConfigurationManager configuration, ServerConfig serverConfig)
         where THub : HubBase
         {
-            var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupServerServices).Assembly]
-            };
-
             var serConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
@@ -42,7 +39,7 @@ public static class SetupServerServices
                 .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>));
 
-            serviceCollection.SetupCommonServices(mediatrOptions);
+            serviceCollection.SetupCommonServices();
             serviceCollection.SetupUsers(configuration, serConfig);
 
             serviceCollection

@@ -2,6 +2,7 @@
 using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NUnit.Framework;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
@@ -24,15 +25,11 @@ public class UnsupportedTransactionServicesThrowsTests : TestBase
 {
     protected override void ConfigureServices(IServiceCollection services)
     {
-        var mediatrOptions = new MediatRConfig {
-            AssembliesToScanHandlers = [typeof(Program).Assembly]
-        };
-
         var registrationPolicy = new RegistrationPolicy();
 
         services
             .SetupUnitOfWork()
-            .SetupCommonServices(mediatrOptions);
+            .SetupCommonServices();
 
         services
             .RegisterModule<TestingTag>()

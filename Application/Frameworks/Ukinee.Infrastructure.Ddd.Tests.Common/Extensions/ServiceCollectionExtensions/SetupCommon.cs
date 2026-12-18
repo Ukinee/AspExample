@@ -2,6 +2,7 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain.ValueObjects;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
@@ -15,7 +16,7 @@ namespace Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExt
 
 public static class SetupCommon
 {
-    public static IServiceCollection SetupCommonServices(this IServiceCollection serviceCollection, MediatRConfig config)
+    public static IServiceCollection SetupCommonServices(this IServiceCollection serviceCollection)
     {
         SetupServices(serviceCollection);
         RegisterControllers(serviceCollection);
@@ -23,7 +24,7 @@ public static class SetupCommon
 
         serviceCollection.SetupJson();
         serviceCollection.SetupUnitOfWork();
-        serviceCollection.SetupMediatR(config);
+        serviceCollection.SetupSignalBus();
 
         return serviceCollection;
     }

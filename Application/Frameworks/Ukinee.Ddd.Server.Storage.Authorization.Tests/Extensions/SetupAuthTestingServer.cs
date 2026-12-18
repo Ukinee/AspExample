@@ -6,6 +6,7 @@ using Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
 using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
@@ -40,10 +41,6 @@ public static class SetupAuthServerServices
         public IServiceCollection SetupAuthTestingServer<THub>(IConfigurationManager configuration, ServerConfig serverConfig)
         where THub : HubBase
         {
-            var mediatrOptions = new MediatRConfig {
-                AssembliesToScanHandlers = [typeof(SetupAuthServerServices).Assembly]
-            };
-
             var userConfig = new UserConfig {
                 TokenOptionsSectionName = UserOptionsConfig.SectionName,
                 TokenOptionsFilePath = UserOptionsConfig.SecretPath,
@@ -55,7 +52,7 @@ public static class SetupAuthServerServices
                 .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>));
 
-            serviceCollection.SetupCommonServices(mediatrOptions);
+            serviceCollection.SetupCommonServices();
             serviceCollection.SetupUsers(configuration, userConfig);
 
             serviceCollection
@@ -111,7 +108,6 @@ public static class SetupAuthServerServices
                         )
                         .ApiServer.Register<BorderResponse>(
                             serverConfig.ApiBaseRoute,
-                            1,
                             apiServerConfigurator => apiServerConfigurator
                                 .RegisterCrud<CreateBorderRequest, UpdateBorderRequest>()
                                 .SetPolicyAuth(borderPolicy)

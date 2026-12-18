@@ -21,7 +21,7 @@ public interface IApiServerDefinition
 
 public class ApiServerDefinition<TTag, TIdentifier, TEntity>(
     DeclarationContext declarationContext,
-    int version,
+    string suffix,
     IEntityModuleNode parent,
     string baseRoute
 ) : IApiServerDefinition, IFeatureNode, IRegistererNode
@@ -34,8 +34,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public string BaseRoute { get; } = baseRoute;
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public int Version { get; } = version;
-    public NodeTypes NodeType => NodeTypes.EntityModuleFeature;
+    public string Suffix { get; } = suffix;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.EntityModuleFeature;
 
     public IEntityModuleNode Parent { get; } = parent;
 

@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
-using MediatR;
 using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.EventBuses.Extensions;
+using Ukinee.Ddd.Common.Storage.Authorization;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
-using Ukinee.Ddd.Common.Storage.Authorization;
 using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Ddd.Common.Storage.UseCaseServices;
@@ -54,7 +54,7 @@ public abstract class LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayloa
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : ILocalEntityCreator<TEntity, TCreatePayload>
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
@@ -95,7 +95,7 @@ public class FactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>(
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
@@ -111,7 +111,7 @@ public class AsyncFactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload
     IValidator<IEnumerable<TCreatePayload>> validationService,
     IEditableLocalRepository<TIdentifier, TEntity> repository,
     IEntityCreateAccessExpressionProvider<TIdentifier, TEntity> accessProvider,
-    IPublisher publisher
+    INotificationDispatcher publisher
 ) : LocalEntityCreatorBase<TIdentifier, TEntity, TCreatePayload>(repository, validationService, accessProvider, publisher)
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>

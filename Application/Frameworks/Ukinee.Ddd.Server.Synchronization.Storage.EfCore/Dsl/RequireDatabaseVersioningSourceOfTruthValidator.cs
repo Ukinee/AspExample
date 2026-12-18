@@ -15,7 +15,7 @@ public class RequireDatabaseVersioningSourceOfTruthValidator<TTag>(
     private readonly List<DeclarationContext> _contextsRequiringVersioning = [];
 
     public DeclarationContext DeclarationContext { get; } = declarationContext;
-    public NodeTypes NodeType => NodeTypes.Extension;
+    public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
     
     public IReadOnlyCollection<DeclarationContext> ContextsRequiringVersioning => _contextsRequiringVersioning;
 

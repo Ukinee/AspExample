@@ -1,5 +1,5 @@
-﻿using MediatR;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.SignalR.Domain;
 using Ukinee.Ddd.Server.SignalR.Services;
@@ -21,7 +21,7 @@ public static class RegisterSignalRServerExtension
 
         services
             .AddSingleton<HubSessionStore>()
-            .AddTransient<INotificationHandler<UserContextChangedNotification>, UserContextChangedNotificationHandler<THub>>()
+            .AddTransient<IDomainEventHandler<UserContextChangedNotification>, UserContextChangedNotificationHandler<THub>>()
             ;
 
         return services;
