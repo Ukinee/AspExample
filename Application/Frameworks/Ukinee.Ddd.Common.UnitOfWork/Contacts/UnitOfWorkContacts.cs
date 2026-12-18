@@ -2,8 +2,7 @@
 
 namespace Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
-public interface IPostCommitDomainEvent : IDomainEvent;
-public interface ITransactionDomainEvent : IDomainEvent;
+public interface ITransactionInterceptableDomainEvent : IDomainEvent;
 
 public interface IUnitOfWorkFactory
 {
@@ -28,7 +27,7 @@ public interface IEditableUnitOfWork : IUnitOfWork
     public void ThrowIfNotAffiliatedWith<TTag>();
     public bool HasAsPart(Type ownerType);
 
-    public void RegisterEvent(IPostCommitDomainEvent domainEvent);
+    public void RegisterEvent(ITransactionInterceptableDomainEvent domainEvent);
     public void RegisterPart(IUnitOfWorkPart part);
 }
 

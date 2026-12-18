@@ -1,13 +1,11 @@
-using System.Diagnostics;
 using System.Text;
 using AspExample.Examples;
 using AspExample.Examples.Setups;
-using MediatR;
 using Scalar.AspNetCore;
 using Serilog;
 using Ukinee.Ddd.Client.SignalR.Contracts;
+using Ukinee.Ddd.Common.EventBus.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
-using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.ApiServer.ExceptionHandlers;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
@@ -25,7 +23,7 @@ public static class Program
         .Ignore<IDisposable>()
         .AllowMultiple<IApiServerDefinition>()
         .AllowMultiple(typeof(IDatabaseFeature<>))
-        .AllowMultiple(typeof(INotificationHandler<>))
+        .AllowMultiple(typeof(IDomainEventHandler<>))
         .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));
 
     public static void Main(string[] args)

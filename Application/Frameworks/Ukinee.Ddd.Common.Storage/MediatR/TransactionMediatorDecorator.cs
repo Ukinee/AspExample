@@ -14,8 +14,8 @@ public class TransactionMediatorDecorator(
     where T : IDomainEvent
     {
         var uow = ouwProvider.Current;
-        
-        if(uow == null)
+
+        if (uow == null)
             return inner.Dispatch(domainEvent, cancellationToken);
 
         return Dispatch(domainEvent as IDomainEvent, cancellationToken);
@@ -25,38 +25,26 @@ public class TransactionMediatorDecorator(
     {
         var uow = ouwProvider.Current;
 
-        if (uow == null && domainEvent is not IPostCommitDomainEvent)
+        if (domainEvent is not ITransactionInterceptableDomainEvent concrete)
         {
             await inner.Dispatch(domainEvent, cancellationToken);
 
             return;
         }
 
-        if (uow == null && domainEvent is IPostCommitDomainEvent)
-        {
-            if (logger.IsEnabled(LogLevel.Warning))
-                logger.LogWarning(
-                    "{DomainEventType} is implementing IPostCommitDomainEvent and not supposed to be used without transaction",
-                    domainEvent.GetType().Name
-                );
-
-            await inner.Dispatch(domainEvent, cancellationToken);
-
-            return;
-        }
-
-        if (uow != null && domainEvent is not IPostCommitDomainEvent)
-        {
-            await inner.Dispatch(domainEvent, cancellationToken);
-
-            return;
-        }
-
-        if (uow != null && domainEvent is IPostCommitDomainEvent concrete)
+        if (uow != null)
         {
             uow.RegisterEvent(concrete);
 
             return;
         }
+
+        if (logger.IsEnabled(LogLevel.Warning))
+            logger.LogWarning(
+                "{DomainEventType} is implementing ITransactionInterceptableDomainEvent and not supposed to be used without transaction",
+                domainEvent.GetType().Name
+            );
+
+        await inner.Dispatch(domainEvent, cancellationToken);
     }
 }
