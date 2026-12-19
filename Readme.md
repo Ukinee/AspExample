@@ -734,6 +734,8 @@ Service is registered more than once фикс через политику рег
 
 Убрать имена DTO из route
 
+Первичная загрузка данных при синхронизации
+
 ApiIdentifier для приватности id тенантов
 
 Observability
