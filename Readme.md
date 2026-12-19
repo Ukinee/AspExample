@@ -730,8 +730,6 @@ IUOWFactory IUOWProvider
 
 ## TODO
 
-Service is registered more than once фикс через политику регистрации
-
 Убрать имена DTO из route
 
 Первичная загрузка данных при синхронизации
