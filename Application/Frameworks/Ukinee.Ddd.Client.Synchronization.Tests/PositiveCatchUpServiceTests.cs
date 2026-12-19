@@ -9,6 +9,7 @@ using Ukinee.Ddd.Common.Synchronization.Domain;
 using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.Utils.Extensions;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Users;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Extensions;
@@ -19,7 +20,7 @@ public class PositiveCatchUpServiceTests : ClientTestBase
 {
     protected override void Configure(IServiceCollection services)
     {
-        services.RegisterSynchronizationExampleLeaf<ExampleServerHub>(Configuration, Config);
+        services.RegisterSynchronizationExampleLeaf<ExampleServerHub>(new RegistrationContext(), Configuration, Config);
     }
 
     [Test]

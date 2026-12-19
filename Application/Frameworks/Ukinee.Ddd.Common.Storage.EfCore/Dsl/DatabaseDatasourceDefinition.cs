@@ -1,13 +1,10 @@
 ﻿using System.Diagnostics;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.EfCore.Context;
 using Ukinee.Dsl.Core;
 using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.ServiceDefinitions;
-using Ukinee.Dsl.Core.Utils;
 using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
@@ -56,7 +53,7 @@ where TContext : TaggedDbContext<TTag, TContext>
         {
             var declaredServices = feature.Compile();
 
-            PayloadHelper.AddFiltered(services, registrationPolicy, declaredServices.Select(x => x.ServiceDescriptor));
+            registrationPolicy.Register(services, declaredServices);
         }
     }
 

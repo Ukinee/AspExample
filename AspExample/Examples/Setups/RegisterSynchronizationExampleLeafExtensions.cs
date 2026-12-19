@@ -17,9 +17,9 @@ public static class RegisterSynchronizationExampleLeafExtensions
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection RegisterSynchronizationExampleLeaf<THub>(IConfigurationManager configuration, ClientConfig config)
+        public IServiceCollection RegisterSynchronizationExampleLeaf<THub>(RegistrationContext registrationContext, IConfigurationManager configuration, ClientConfig config)
         {
-            var policy = new RegistrationPolicy()
+            var policy = new RegistrationPolicy(registrationContext)
                     .Ignore<IDisposable>()
                     .AllowMultiple(typeof(IDatabaseFeature<>))
                 ;

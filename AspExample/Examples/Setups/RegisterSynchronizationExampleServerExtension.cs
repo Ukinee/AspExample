@@ -26,7 +26,7 @@ public static class RegisterSynchronizationExampleServerExtension
 {
     extension(IServiceCollection serviceCollection)
     {
-        public IServiceCollection RegisterSynchronizationExampleServer<THub>(IConfigurationManager configuration, ServerConfig config)
+        public IServiceCollection RegisterSynchronizationExampleServer<THub>(RegistrationContext registrationContext, IConfigurationManager configuration, ServerConfig config)
         where THub : HubBase
         {
             var userConfig = new UserConfig {
@@ -35,7 +35,7 @@ public static class RegisterSynchronizationExampleServerExtension
                 DatabaseName = config.DatabaseName,
             };
 
-            var policy = new RegistrationPolicy()
+            var policy = new RegistrationPolicy(registrationContext)
                 .AllowMultiple<IApiServerDefinition>()
                 .AllowMultiple(typeof(IDatabaseFeature<>))
                 .AllowMultiple(typeof(IEntityVersionSaveChangesInterceptor<>));

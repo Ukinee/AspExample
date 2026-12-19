@@ -1,9 +1,7 @@
-﻿using System.Text;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Dsl.Core;
 using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.ServiceDefinitions;
-using Ukinee.Dsl.Core.Utils;
 using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Dsl.Core;
@@ -55,7 +53,7 @@ public class ServiceFeatureAggregateNode : ServiceFeatureAggregate,
         {
             var services = feature.Compile();
 
-            PayloadHelper.AddFiltered(serviceCollection, policy, services.Select(x => x.ServiceDescriptor));
+            policy.Register(serviceCollection, services);
         }
     }
 }

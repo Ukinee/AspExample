@@ -120,11 +120,13 @@ public static class Program
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
 
+        var registrationContext = new RegistrationContext();
+
         builder
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
+            .RegisterSynchronizationExampleServer<ExampleServerHub>(registrationContext, builder.Configuration, serverOptions)
+            .RegisterSynchronizationExampleLeaf<ExampleServerHub>(registrationContext, builder.Configuration, new ClientConfig())
             ;
     }
 }
