@@ -2,7 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Client.SignalR.Dsl;
 

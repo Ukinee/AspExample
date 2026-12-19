@@ -5,8 +5,7 @@ using Ukinee.Ddd.Common.Storage.Authorization;
 using Ukinee.Ddd.Common.Storage.Contracts;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 

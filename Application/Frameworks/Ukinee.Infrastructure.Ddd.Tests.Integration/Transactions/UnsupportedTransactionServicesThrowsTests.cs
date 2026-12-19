@@ -11,7 +11,7 @@ using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 using Ukinee.Ddd.Common.UnitOfWork.Startup;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;

@@ -5,7 +5,7 @@ using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Transport.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Utils.TestBases;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Client.Services;

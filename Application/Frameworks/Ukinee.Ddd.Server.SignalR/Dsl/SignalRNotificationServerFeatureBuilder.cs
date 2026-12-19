@@ -7,12 +7,11 @@ using Ukinee.Ddd.Common.EventBuses.Events;
 using Ukinee.Ddd.Common.SignalR;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.SignalR.Services;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Server.SignalR.Dsl;
-
-
 
 public class SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> :
     IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>,
@@ -32,54 +31,58 @@ where THub : HubBase
 
     ISinkRegisterer<THub, TTag, TIdentifier, TEntity>
         IGroupRoutingResolverRegisterer<THub, TTag, TIdentifier, TEntity>.SetGroupResolver<TImplementation>(
+            Action<ServiceFeatureDefinition>? extensions,
             string? methodName,
             string filePath,
             int lineNumber
         )
     {
-        methodName ??= nameof(IGroupRoutingResolverRegisterer<,,,>.SetGroupResolver);   
+        methodName ??= nameof(IGroupRoutingResolverRegisterer<,,,>.SetGroupResolver);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.GroupResolver, declarationContext);
 
         feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
+        extensions?.Invoke(feature);
 
         return this;
     }
 
     SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> ISinkRegisterer<THub, TTag, TIdentifier, TEntity>
         .SetSignalRSink<TImplementation>(
-        string? methodName,
-        string filePath,
-        int lineNumber
-    )
+            Action<ServiceFeatureDefinition>? extensions,
+            string? methodName,
+            string filePath,
+            int lineNumber
+        )
     {
-        methodName ??= nameof(ISinkRegisterer<,,,>.SetSignalRSink);   
+        methodName ??= nameof(ISinkRegisterer<,,,>.SetSignalRSink);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.Sink, declarationContext);
 
         feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
+        extensions?.Invoke(feature);
 
         return this;
     }
 
     internal SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddHandler<TImplementation>(
-        string? methodName = null, 
+        Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TImplementation : class,
     IDomainEventHandler<CreatedDomainEvent<TIdentifier, TEntity>>,
     IDomainEventHandler<UpdatedDomainEvent<TIdentifier, TEntity>>,
     IDomainEventHandler<DeletedDomainEvent<TIdentifier, TEntity>>
     {
-        methodName ??= nameof(AddHandler);   
+        methodName ??= nameof(AddHandler);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var adaptersFeature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.DomainEventToSinkAdapters, declarationContext);
 
@@ -90,28 +93,32 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
             IDomainEventHandler<DeletedDomainEvent<TIdentifier, TEntity>>
         >(declarationContext, ServiceLifetime);
 
+        extensions?.Invoke(adaptersFeature);
+
         return this;
     }
 
     public SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> AddSubscriptionRequest<TRequest, TValidator, TRouteHandler>(
-        string? methodName = null, 
+        Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TValidator : class, ISignalRAccessValidator<TRequest>
     where TRouteHandler : class, IRequestRouteResolver<TIdentifier, TEntity, TRequest>
     where TRequest : ISignalRSubscribeRequest
     {
-        methodName ??= nameof(AddSubscriptionRequest);   
+        methodName ??= nameof(AddSubscriptionRequest);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.SubscriptionRequestFeature<TRequest>(), declarationContext);
 
         feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
         feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationContext, ServiceLifetime);
         feature.AddService<TRouteHandler, IRequestRouteResolver<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
+
+        extensions?.Invoke(feature);
 
         return this;
     }
@@ -123,10 +130,10 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where THub : HubBase
 {
     public ISinkRegisterer<THub, TTag, TIdentifier, TEntity> SetGroupResolver<TRouter>(
-        string? methodName = null, 
+        Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TRouter : class, IEntityRouteResolver<TIdentifier, TEntity>;
 }
@@ -137,10 +144,10 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 where THub : HubBase
 {
     public SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity> SetSignalRSink<TImplementation>(
-        string? methodName = null, 
+        Action<ServiceFeatureDefinition>? extensions = null,
+        string? methodName = null,
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
-    
     )
     where TImplementation : class, ISignalRSink<TIdentifier, TEntity>;
 }

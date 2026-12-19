@@ -1,9 +1,9 @@
 ﻿using System.Text;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Server.Storage.ApiServer.Diagnostics;
 
@@ -15,7 +15,6 @@ public class EndpointsWithMissingDddFeaturesDiagnostic<TTag, TIdentifier, TEntit
 where TIdentifier : struct, IEquatable<TIdentifier>
 where TEntity : class, IEntity<TIdentifier>
 {
-    public IReadOnlyCollection<ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>> EndpointsWithMissingDddFeatures { get; } = endpointsWithMissingDddFeatures;
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => apiServerDefinition;
     public string Code => ApiServerDiagnosticCodes.EndpointsWithMissingDddFeatures;
@@ -23,19 +22,28 @@ where TEntity : class, IEntity<TIdentifier>
     public string Format()
     {
         var builder = new StringBuilder();
-        var indentation = "  ";
+        var indentation = DescriberHelper.Indentation;
 
-        builder.AppendLine($"Found {EndpointsWithMissingDddFeatures.Count} endpoints with missing DDD features:");
+        builder.AppendLine(
+            $"Found {endpointsWithMissingDddFeatures.Count} endpoints with missing DDD features. Ddd declared at {dddDefinition.DeclarationContext.ToString()}:"
+        );
 
-        foreach (var endpoint in EndpointsWithMissingDddFeatures)
-        {
-            builder.Append(indentation);
-            builder.AppendLine($"{endpoint.Key} at {endpoint.DeclarationContext.ToShortString()}");
+        var description = DescriberHelper.DeclaredToString(
+            endpointsWithMissingDddFeatures,
+            indentation,
+            d =>
+            {
+                var result = $"{d.Key}";
 
-            if (!string.IsNullOrEmpty(endpoint.Key))
-                builder.AppendLine($"{indentation}{indentation}{endpoint.DependencyRegistrationHint}");
-        }
-        
+                if (!string.IsNullOrEmpty(d.DependencyRegistrationHint))
+                    result += $": {d.DependencyRegistrationHint}";
+
+                return result;
+            }
+        );
+
+        builder.AppendLine(description);
+
         return builder.ToString();
     }
 }

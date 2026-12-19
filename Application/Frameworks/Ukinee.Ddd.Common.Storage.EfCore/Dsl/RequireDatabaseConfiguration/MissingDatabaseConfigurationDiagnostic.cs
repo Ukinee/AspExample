@@ -1,6 +1,8 @@
 ﻿using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Ddd.Common.Storage.EfCore.Context;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl.RequireDatabaseConfiguration;
 
@@ -11,10 +13,20 @@ public class MissingDatabaseConfigurationDiagnostic(
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source { get; } = moduleDefinition;
-    public string Code { get; }
+    public string Code => DatabaseDiagnosticCodes.MissingDatabaseConfigurationDiagnostic;
 
     public string Format()
     {
-        throw new NotImplementedException();
+        var contexts = DescriberHelper.DeclarationsToString(
+            contextsRequiringDatabase,
+            Environment.NewLine,
+            DescriberHelper.Indentation
+        );
+
+        var moduleName = DescriberHelper.TypeName(moduleDefinition.GetType());
+
+        return $"There are several nodes requiring {nameof(TaggedDbContext<>)} registered somewhere in {moduleName}. "
+               + $"Make sure you configured {nameof(DatabaseDatasourceModuleBuilderExtensions.get_DatabaseDatasource)} on it."
+               + $"{Environment.NewLine}Requiring nodes declared at:{Environment.NewLine}{contexts}";
     }
 }

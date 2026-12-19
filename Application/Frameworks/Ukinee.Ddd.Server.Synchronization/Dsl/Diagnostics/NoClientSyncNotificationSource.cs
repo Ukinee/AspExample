@@ -1,7 +1,9 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Server.Synchronization.Dsl.Diagnostics;
 
@@ -9,17 +11,23 @@ public class NoClientSyncNotificationSource<TTag, TIdentifier, TEntity> : IDiagn
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
 {
+    private readonly IEntityModuleNode _storageModule;
+
     public NoClientSyncNotificationSource(IEntityModuleNode storageModule)
     {
-        Source = storageModule;
+        _storageModule = storageModule;
     }
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
-    public INode Source { get; }
+    public INode Source => _storageModule;
     public string Code => SyncServerDiagnosticsCodes.NoClientSyncNotificationSource;
 
     public string Format()
     {
-        throw new NotImplementedException();
+        var moduleName = DescriberHelper.TypeName(_storageModule.GetType());
+
+        return $"{moduleName} is registered as a synchronization source but does not declare a client notification source. "
+               + $"Unless the client uses short polling, it has no way to be notified about new data. "
+               + $"For example, you can use {DddHints.Replication.WithImmediateVersionedSink} in SignalRNotificationServer.";
     }
 }

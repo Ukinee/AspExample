@@ -13,9 +13,9 @@ using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 

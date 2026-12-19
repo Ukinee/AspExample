@@ -1,9 +1,10 @@
 ﻿using System.Text;
 using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 using Ukinee.Dsl.Core.Utils;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Dsl.Core;
 

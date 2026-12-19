@@ -6,7 +6,7 @@ using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
@@ -32,6 +32,14 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
             feature.AddService<T, IDatabaseVersionStrategy<TTag>>(declarationContext, ServiceLifetime.Singleton);
             feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationContext, ServiceLifetime.Singleton);
             feature.AddService<VersioningDatabaseFeature<TTag>, IDatabaseFeature<TTag>>(declarationContext, ServiceLifetime.Singleton);
+
+            definition.Configure((sp, builder) =>
+                {
+                    var interceptor = sp.GetRequiredService<SaveChangesVersionInterceptor<TTag>>();
+
+                    builder.AddInterceptors(interceptor);
+                }
+            );
 
             return definition;
         }

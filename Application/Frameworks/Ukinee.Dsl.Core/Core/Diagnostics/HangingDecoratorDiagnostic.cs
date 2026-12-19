@@ -1,6 +1,7 @@
-﻿using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+﻿using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
-namespace Ukinee.Dsl.Core.Core.Diagnostics;
+namespace Ukinee.Dsl.Core.Diagnostics;
 
 public class HangingDecoratorDiagnostic : IDiagnostic
 {
@@ -17,9 +18,16 @@ public class HangingDecoratorDiagnostic : IDiagnostic
     public INode Source => _serviceFeatureDefinition;
     public string Code => ServiceDiagnosticsCodes.DuplicateServices;
 
-
     public string Format()
     {
-        throw new NotImplementedException();
+        var indentation = DescriberHelper.Indentation;
+
+        var description = DescriberHelper.DeclaredToString(
+            _hangingDecorators,
+            indentation,
+            n => $"{n.ImplementationType} wraps {n.WrappingType}"
+        );
+
+        return $"{nameof(ServiceFeatureDefinition)} with key '{_serviceFeatureDefinition.Key}' contains hanging decorators:{Environment.NewLine}{description}";
     }
 }

@@ -5,7 +5,7 @@ using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Dsl;
 using Ukinee.Ddd.Server.SignalR.Services;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 // ReSharper disable once CheckNamespace
 namespace Ukinee.AspNetCore.ModuleRegisterer.Refactor.EntityFeatures;
@@ -27,13 +27,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(Register);
         var serviceLifetime = ServiceLifetime.Singleton;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = new SignalRNotificationServerDefinition<THub>(declarationContext, definition);
         definition.FeatureNodes.Add(feature);
 
         var builder = new SignalRNotificationServerFeatureBuilder<THub, TTag, TIdentifier, TEntity>(feature, serviceLifetime);
-        builder.AddHandler<SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>();
+        builder.AddHandler<SignalRLocalDomainEventSinkAdapter<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
         notificationConfigurator.Invoke(builder);
 

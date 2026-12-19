@@ -14,7 +14,7 @@ using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Implementations;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Services;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;

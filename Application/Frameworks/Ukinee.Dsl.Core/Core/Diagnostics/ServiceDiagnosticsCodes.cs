@@ -1,4 +1,4 @@
-﻿namespace Ukinee.Dsl.Core.Core.Diagnostics;
+﻿namespace Ukinee.Dsl.Core.Diagnostics;
 
 public static class ServiceDiagnosticsCodes
 {

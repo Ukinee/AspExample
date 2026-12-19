@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.Synchronization.Contracts;
 using Ukinee.Ddd.Client.Synchronization.Dsl;
@@ -12,7 +13,7 @@ using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
@@ -31,6 +32,7 @@ public static class ApiTransportDddBuilderExtensions
         )
         {
             var dddDefinition = builder.FeatureAggregate;
+            Debug.Assert(nameof(AddLeafSynchronizationExecutor) == DddHints.Replication.AddLeafSynchronizationExecutor);
 
             methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

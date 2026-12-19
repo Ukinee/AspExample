@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
 
-namespace Ukinee.Ddd.Server.Synchronization.Storage.Postgres.Versioning;
+namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl.ProviderSpecifics.Postgres;
 
 public class PostgresDatabaseVersionStrategy<TTag> : IDatabaseVersionStrategy<TTag>
 {

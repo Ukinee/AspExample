@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
+namespace Ukinee.Dsl.Core.ServiceDefinitions;
 
 public abstract record ServiceSource(ServiceLifetime ServiceLifetime, Type ImplementationType)
 {

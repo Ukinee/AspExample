@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Dsl.Core.Declarations;
 
-namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
+namespace Ukinee.Dsl.Core.ServiceDefinitions;
 
 public interface IInterfaceDefinition
 {

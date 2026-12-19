@@ -1,9 +1,9 @@
-﻿using System.Text;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Dsl.Diagnostics;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 
@@ -28,8 +28,8 @@ public class SingleSourceOfTruthRegisterer(
     {
         switch (definitionNode.Modules.Count)
         {
-            case 0: visitor.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(this)); break;
-            case > 1: visitor.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode.Modules)); break;
+            case 0: visitor.Report(new NoSourceOfTruthRegistered<SingleSourceOfTruthRegisterer>(definitionNode, this)); break;
+            case > 1: visitor.Report(new MultipleSourcesOfTruthAreNotSupported<SingleSourceOfTruthRegisterer>(this, definitionNode)); break;
         }
     }
 

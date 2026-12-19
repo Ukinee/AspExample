@@ -14,7 +14,7 @@ using Ukinee.Ddd.Common.Storage.UseCaseServices;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl.Helpers;

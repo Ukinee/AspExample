@@ -2,10 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.Synchronization.Contracts;
 using Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
-using Ukinee.Ddd.Client.Synchronization.Dsl.Dicagnostics;
 using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Client.Synchronization.Dsl;
 
@@ -43,13 +43,6 @@ public class SynchronizationSotRegisterer<TEntity>(
 
         var notificationSource = definitionNode.Traverse().OfType<IClientSynchronizationNotificationSource>().FirstOrDefault();
 
-        if (!hasSyncTarget && notificationSource == null && !hasExecutor)
-        {
-            visitor.Report(new SynchronizationDeclaredWithoutItsModulesDiagnostic(DeclarationContext, definitionNode));
-
-            return;
-        }
-
         if (hasSyncTarget && notificationSource == null && hasExecutor)
         {
             visitor.Report(new SynchronizationDeclaredWithoutNotificationSourceDiagnostic(DeclarationContext, definitionNode));
@@ -61,7 +54,7 @@ public class SynchronizationSotRegisterer<TEntity>(
             visitor.Report(new SynchronizationDeclaredWithoutExecutorDiagnostic(DeclarationContext, definitionNode));
 
         if (hasSyncTarget == false)
-            visitor.Report(new SynchronizationDeclaredWithoutStoreDiagnostic(DeclarationContext, definitionNode));
+            visitor.Report(new SynchronizationDeclaredWithoutSyncTargetDiagnostic(DeclarationContext, definitionNode));
     }
 
     public void Accept(DslDebugViewVisitor visitor)

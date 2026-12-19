@@ -1,7 +1,6 @@
-﻿using System.Text;
-using Ukinee.Dsl.Core.Declarations;
+﻿using Ukinee.Dsl.Core.Declarations;
 
-namespace Ukinee.Dsl.Core.Core.Visitors;
+namespace Ukinee.Dsl.Core.Visitors;
 
 [Flags]
 public enum VisitorNodeTypes
@@ -65,7 +64,7 @@ public abstract class DslVisitorBase(VisitorNodeTypes visitableVisitorNodeTypes)
 
     public string GetTreePosition()
     {
-        return DeclarationContextHelper.StackToString(_stack);
+        return DescriberHelper.StackToString(_stack);
     }
 
     protected abstract void VisitInternal(INode node);

@@ -1,6 +1,7 @@
-﻿using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+﻿using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
-namespace Ukinee.Dsl.Core.Core.Diagnostics;
+namespace Ukinee.Dsl.Core.Diagnostics;
 
 public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
 {
@@ -19,6 +20,9 @@ public class IgnoredInterfacesRegisteredDiagnostic : IDiagnostic
 
     public string Format()
     {
-        throw new NotImplementedException();
+        var description = $"{DescriberHelper.Indentation}{_ignoredDefinition.DeclarationContext.ToString()}: {DescriberHelper.ServiceWithInterfaces(_ignoredDefinition)}";
+
+        return
+            $"{nameof(ServiceFeatureDefinition)} with key '{_serviceFeatureDefinition.Key}' contains service with ignored interfaces:{Environment.NewLine}{description}";
     }
 }

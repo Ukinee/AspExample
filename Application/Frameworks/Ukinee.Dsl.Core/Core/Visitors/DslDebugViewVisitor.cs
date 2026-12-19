@@ -1,7 +1,8 @@
 ﻿using System.Text;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Utils;
 
-namespace Ukinee.Dsl.Core.Core.Visitors;
+namespace Ukinee.Dsl.Core.Visitors;
 
 [Flags]
 public enum VisitorViewOptions
@@ -49,7 +50,7 @@ public class DslDebugViewVisitor : DslVisitorBase
 
     public void AddHeader(INode node)
     {
-        AddHeader(Indentation, TypeHelper.GetName(node.GetType()));
+        AddHeader(Indentation, DescriberHelper.TypeName(node.GetType()));
     }
 
     public void AddHeader(string indentation, string name)

@@ -1,6 +1,10 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+﻿using Ukinee.Ddd.Client.Synchronization.Contracts;
+using Ukinee.Ddd.Client.Synchronization.Implementations;
+using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
 
@@ -15,6 +19,7 @@ public class SynchronizationDeclaredWithoutExecutorDiagnostic(
 
     public string Format()
     {
-        throw new NotImplementedException();
+        return $"The synchronization executor is not registered for this leaf: both {nameof(ICatchUpService<,>)} and {nameof(IEntityResyncService<,,>)} are required. "
+               + $"Register them by calling .{DddHints.Replication.AddLeafSynchronizationExecutor}() on the transport's DDD registration.";
     }
 }

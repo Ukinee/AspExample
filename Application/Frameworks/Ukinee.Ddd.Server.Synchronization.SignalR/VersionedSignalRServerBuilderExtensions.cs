@@ -1,10 +1,13 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.Server.SignalR.Dsl;
 using Ukinee.Ddd.Server.SignalR.Services;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Server.Synchronization.SignalR;
 
@@ -21,12 +24,20 @@ public static class VersionedSignalRServerBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
+            Debug.Assert(nameof(WithImmediateVersionedSink) == DddHints.Replication.WithImmediateVersionedSink);
+
             methodName ??= nameof(WithImmediateVersionedSink);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
 
-            var featureBuilder = definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(methodName, filePath, lineNumber);
+            var featureBuilder = definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(
+                null,
+                methodName,
+                filePath,
+                lineNumber
+            );
+
             featureBuilder.FeatureAggregate.Extensions.Add(new ServerClientSyncNotificationSource(declarationContext));
 
             return featureBuilder;

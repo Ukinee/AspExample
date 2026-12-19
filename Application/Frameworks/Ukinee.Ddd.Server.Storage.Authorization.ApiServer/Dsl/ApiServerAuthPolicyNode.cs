@@ -6,8 +6,9 @@ using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.ApiServer.Contracts;
 using Ukinee.Ddd.Server.Storage.Authorization.Domain;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Storage.Authorization.ApiServer.Dsl;
 

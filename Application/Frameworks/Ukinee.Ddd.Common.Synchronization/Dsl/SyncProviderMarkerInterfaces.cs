@@ -1,14 +1,20 @@
-﻿using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+﻿using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Common.Synchronization.Dsl;
 
-public interface IServerSynchronizationSotConsumer : IExtensionNode;
+public interface IServerSynchronizationSotConsumer : IExtensionNode
+{
+    public IDeclared Consumer { get; }
+}
+
 public interface IServerClientSyncNotificationSource : IExtensionNode;
 
-public class ServerSynchronizationSotConsumer(DeclarationContext declarationContext) : IServerSynchronizationSotConsumer
+public class ServerSynchronizationSotConsumer(DeclarationContext declarationContext, IDeclared consumer) : IServerSynchronizationSotConsumer
 {
     public DeclarationContext DeclarationContext { get; } = declarationContext;
+    public IDeclared Consumer { get; } = consumer;
     public VisitorNodeTypes VisitorNodeType => VisitorNodeTypes.Extension;
 
     public void Accept(DslDiagnosticVisitor visitor) { }

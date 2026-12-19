@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Routing;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Storage.ApiServer;
 

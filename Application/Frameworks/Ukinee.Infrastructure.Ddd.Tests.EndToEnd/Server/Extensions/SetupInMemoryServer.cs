@@ -9,7 +9,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.SignalR.Services;
 using Ukinee.Ddd.Server.SignalR.Startup;
 using Ukinee.Ddd.Server.Storage.ApiServer;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.EndToEnd.Server.Services;
 using Ukinee.Users.Domain.Models.Contracts;

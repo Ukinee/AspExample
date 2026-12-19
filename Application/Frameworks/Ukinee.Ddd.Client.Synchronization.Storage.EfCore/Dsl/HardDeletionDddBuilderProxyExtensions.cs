@@ -1,6 +1,8 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Client.Synchronization.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl.Helpers;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
@@ -22,6 +24,7 @@ public static class HardDeletionDddBuilderProxyExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
+            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DddHints.Replication.RegisterAsSynchronizationLeaf);
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             return SynchronizationLeafRegistererHelper.RegisterAsDatabaseSynchronizationLeaf<

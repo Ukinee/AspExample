@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 // ReSharper disable once CheckNamespace
 namespace Ukinee.Ddd.DependencyInjection.Core

@@ -6,5 +6,5 @@ public class SyncClientDiagnosticsCodes
     public const string SynchronizationDeclaredWithoutExecutorDiagnostic = "SYNCCLI0002";
     public const string SynchronizationDeclaredWithoutItsModulesDiagnostic = "SYNCCLI0003";
     public const string SynchronizationDeclaredWithoutNotificationSourceDiagnostic = "SYNCCLI0004";
-    public const string SynchronizationDeclaredWithoutStoreDiagnostic = "SYNCCLI0005";
+    public const string SynchronizationDeclaredWithoutSyncTargetDiagnostic = "SYNCCLI0005";
 }

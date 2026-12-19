@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Common.Dsl.Implementations;
 

@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using MapsterMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -14,7 +15,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Dsl;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Users.Domain.Models.Contracts;
 
 namespace Ukinee.Ddd.Server.Synchronization.ApiServer;
@@ -33,6 +34,7 @@ public static class ApiServerFeatureBuilderExtensions
             string? methodName = null
         )
         {
+            Debug.Assert(nameof(AddSynchronizationProviderForLeaves) == DddHints.Replication.AddSynchronizationProviderForLeaves);
             methodName ??= nameof(AddSynchronizationProviderForLeaves);
             var pattern = RelationalPathUtils.Sync<TEntity>(SyncCursor.Template);
 
@@ -54,6 +56,8 @@ public static class ApiServerFeatureBuilderExtensions
             string? methodName = null
         )
         {
+            Debug.Assert(nameof(AddReplicationSource) == DddHints.Replication.AddReplicationSource);
+            
             methodName ??= nameof(AddReplicationSource);
             var pattern = RelationalPathUtils.TombstoneSync<TEntity>(SyncCursor.Template);
 
@@ -83,10 +87,6 @@ public static class ApiServerFeatureBuilderExtensions
             var feature = builder.Feature;
 
             var hint = DddHints.Replication.MissingReplicationSource();
-
-            var syncConsumer = new ServerSynchronizationSotConsumer(declarationContext);
-            feature.Extensions.Add(syncConsumer);
-            SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
 
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
                 DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
@@ -124,6 +124,10 @@ public static class ApiServerFeatureBuilderExtensions
                     return endpoint;
                 }
             );
+            
+            var syncConsumer = new ServerSynchronizationSotConsumer(declarationContext, endpointDefinition);
+            feature.Extensions.Add(syncConsumer);
+            SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
 
             if (routeBuilder != null)
                 endpointDefinition.Configurations.Add(routeBuilder);

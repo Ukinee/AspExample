@@ -1,4 +1,4 @@
-﻿using Ukinee.Dsl.Core.Core;
+﻿using Ukinee.Dsl.Core;
 
 namespace Ukinee.Ddd.Common.Dsl.Core;
 

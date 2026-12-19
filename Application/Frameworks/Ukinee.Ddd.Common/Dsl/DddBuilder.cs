@@ -5,9 +5,9 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.UseCases;
 using Ukinee.Ddd.Common.UseCases.Contracts;
 using Ukinee.Ddd.Common.UseCaseServices.Contracts;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Common.Dsl;
 
@@ -21,7 +21,7 @@ public static class DddHints
         public const string AddCreateFeature = "AddCreateFeature";
         public const string AddEnsureExistsFeature = "AddEnsureExistsFeature";
         public const string AddUpdateFeature = "AddUpdateFeature";
-        
+
         public static string Read() =>
             "Call any variation of .Ddd.Register(...)";
 
@@ -38,12 +38,36 @@ public static class DddHints
             "Call variation of .Ddd.Register(...) that supports deletion";
     }
 
+    public static class Storage
+    {
+        public const string InMemoryStoreContext = "InMemoryStoreContext";
+        public const string SoftDeletionDatabaseStorageContext = "SoftDeletionDatabaseStorageContext";
+        public const string HardDeletionDatabaseStorageContext = "HardDeletionDatabaseStorageContext";
+    }
+
+    public static class Transport
+    {
+        public const string ApiTransportContext = "ApiTransportContext";
+    }
+
+    public static class SignalR
+    {
+        public const string SignalRNotificationClient = "SignalRNotificationClient";
+    }
+
     public static class Replication
     {
         public const string AsSynchronizationSourceOfTruth = "AsSynchronizationSourceOfTruth";
-        
+        public const string WithImmediateVersionedSink = "WithImmediateVersionedSink";
+        public const string AddSynchronizationProviderForLeaves = "AddSynchronizationProviderForLeaves";
+        public const string AddReplicationSource = "AddReplicationSource";
+
+        public const string RegisterAsSynchronizationLeaf = "RegisterAsSynchronizationLeaf";
+        public const string AddLeafSynchronizationExecutor = "AddLeafSynchronizationExecutor";
+        public const string RegisterSynchronizationNotificationSource = "RegisterSynchronizationNotificationSource";
+
         public static string MissingReplicationSource() =>
-            $"Replication and Synchronization api methods supported only by DatabaseStorageModule with .{AsSynchronizationSourceOfTruth }() called on it";
+            $"Replication and Synchronization api methods supported only by DatabaseStorageModule with .{AsSynchronizationSourceOfTruth}() called on it";
     }
 }
 
@@ -90,7 +114,7 @@ public static class DddConstants
         public static string SubscriptionRequestFeature<TPayload>() =>
             $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
     }
-    
+
     public class Api
     {
         public const string MapService = "Transport.Api.MapService";
@@ -136,7 +160,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddEntityCreateFeature);
         var key = DddConstants.CreatorFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -175,7 +199,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(AddPayloadEntityUpdateFeature);
         var key = DddConstants.PayloadUpdateFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -214,7 +238,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(OverwriteEntityRemover);
         var key = DddConstants.EntityRemover;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -253,7 +277,7 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
         methodName ??= nameof(AddEnsureExistsFeature);
         var key = DddConstants.EnsureExistsFeature<TCreatePayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 

@@ -3,9 +3,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.SignalR.Contracts;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Client.SignalR.Dsl;
 

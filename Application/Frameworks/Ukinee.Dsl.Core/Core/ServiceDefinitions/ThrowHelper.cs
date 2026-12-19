@@ -1,4 +1,6 @@
-﻿namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
+﻿using Ukinee.Dsl.Core.Declarations;
+
+namespace Ukinee.Dsl.Core.ServiceDefinitions;
 
 internal class ThrowHelper
 {

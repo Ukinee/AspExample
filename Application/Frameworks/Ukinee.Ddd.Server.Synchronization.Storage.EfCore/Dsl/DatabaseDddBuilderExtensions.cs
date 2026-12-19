@@ -11,9 +11,9 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl.Diagnostics;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 
@@ -30,7 +30,7 @@ public static class DatabaseDddBuilderExtensionsHelper
         var serviceLifetime = ServiceLifetime.Singleton;
 
         var root = dddDefinition.Parent.Parent.Parent;
-        RequireDatabaseVersioningSourceOfTruthValidatorHelper.TryAdd<TTag>(root, declarationContext);
+        RequireDatabaseVersioningSourceOfTruthValidator<TTag>.TryAdd(root, declarationContext);
 
         var feature = dddDefinition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
 

@@ -21,7 +21,7 @@ using Ukinee.Ddd.Server.Storage.Authorization.Domain;
 using Ukinee.Ddd.Server.Storage.Authorization.Dsl;
 using Ukinee.Ddd.Server.Synchronization.ApiServer;
 using Ukinee.Ddd.Server.Synchronization.SignalR;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;

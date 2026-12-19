@@ -1,15 +1,17 @@
 ﻿using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
+using Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.EventBus.Startup;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
+using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 using Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Visitors;
 using Ukinee.Infrastructure.Ddd.Tests.Common.Extensions.ServiceCollectionExtensions;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 
@@ -27,7 +29,6 @@ public static class RegisterSynchronizationExampleLeafExtensions
                 ;
 
             serviceCollection.SetupCommonServices();
-
             serviceCollection
                 .RegisterModule<ExampleTag>()
                 .ApiDatasource.Register(httpClientBuilder =>

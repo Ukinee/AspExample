@@ -1,11 +1,16 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
-namespace Ukinee.Dsl.Core.Core;
+namespace Ukinee.Dsl.Core;
 
-public interface INode
+public interface IDeclared
 {
     public DeclarationContext DeclarationContext { get; }
+}
+
+public interface INode : IDeclared
+{
     public VisitorNodeTypes VisitorNodeType { get; }
 
     public void Accept(DslDiagnosticVisitor visitor);
@@ -22,7 +27,7 @@ public interface IOverridableNode : INode;
 public interface IRegistererNode : INode
 {
     public IEnumerable<Type> RegisteringTypes { get; }
-    
+
     public void Register(IServiceCollection serviceCollection, RegistrationPolicy policy);
 }
 

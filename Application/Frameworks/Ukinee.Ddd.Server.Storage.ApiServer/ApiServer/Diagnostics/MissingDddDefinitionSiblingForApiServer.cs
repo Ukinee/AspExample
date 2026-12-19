@@ -1,7 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Server.Storage.ApiServer.Diagnostics;
 

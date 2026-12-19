@@ -1,6 +1,6 @@
-﻿using Ukinee.Dsl.Core.Core.Diagnostics;
+﻿using Ukinee.Dsl.Core.Diagnostics;
 
-namespace Ukinee.Dsl.Core.Core.Visitors;
+namespace Ukinee.Dsl.Core.Visitors;
 
 public class DslDiagnosticVisitor(
     IDiagnosticSink diagnosticSink,

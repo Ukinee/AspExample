@@ -5,7 +5,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.Authorization.Domain;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Server.Storage.Authorization.ApiServer.Dsl;
 

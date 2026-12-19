@@ -3,8 +3,9 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Server.Synchronization.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Dsl.Diagnostics;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Synchronization.Dsl;
 
@@ -25,17 +26,17 @@ where TIdentifier : struct, IEquatable<TIdentifier>
     public void Accept(DslDiagnosticVisitor visitor)
     {
         var hasStorage = HasStorage();
-        
-        var hasConsumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().Any();
+
+        var consumers = _storageModule.Traverse().OfType<IServerSynchronizationSotConsumer>().ToList();
         var hasClientNotification = _storageModule.Traverse().OfType<IServerClientSyncNotificationSource>().Any();
 
-        if (hasConsumers && !hasStorage)
-            visitor.Report(new SyncConsumerWithoutSyncDataReader<TTag, TIdentifier, TEntity>(_storageModule));
+        if (consumers.Count != 0 && !hasStorage)
+            visitor.Report(new SyncConsumerWithoutSyncDataReader<TTag, TIdentifier, TEntity>(_storageModule, consumers));
 
         if (!hasClientNotification)
             visitor.Report(new NoClientSyncNotificationSource<TTag, TIdentifier, TEntity>(_storageModule));
 
-        if (hasStorage && !hasConsumers)
+        if (hasStorage && consumers.Count == 0)
             visitor.Report(new SyncDataReaderWithoutConsumers<TTag, TIdentifier, TEntity>(_storageModule));
     }
 
@@ -72,7 +73,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
             visitor.Builder.Append($"{indentation}{nameof(hasClientNotification)}: {hasClientNotification}");
         }
     }
-    
+
     public static void TryAdd(IEntityModuleNode moduleNode, DeclarationContext declarationContext)
     {
         if (moduleNode.Extensions.OfType<SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>>().Any())

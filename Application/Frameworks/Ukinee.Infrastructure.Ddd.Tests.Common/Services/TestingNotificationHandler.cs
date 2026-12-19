@@ -3,7 +3,7 @@ using Ukinee.Ddd.Common.UnitOfWork.Contacts;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Common.Services;
 
-public record TestingNotification : IPostCommitDomainEvent
+public record TestingNotification : ITransactionInterceptableDomainEvent
 {
     public required Guid Id { get; init; }
 }

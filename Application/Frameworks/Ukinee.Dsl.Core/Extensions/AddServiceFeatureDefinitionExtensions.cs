@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.ServiceDefinitions;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Dsl.Core.Extensions;
 

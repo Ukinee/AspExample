@@ -1,6 +1,8 @@
-﻿namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
+﻿using Ukinee.Dsl.Core.Declarations;
 
-public class DecoratorDefinition
+namespace Ukinee.Dsl.Core.ServiceDefinitions;
+
+public class DecoratorDefinition : IDeclared
 {
     public DecoratorDefinition(
         DeclarationContext declarationContext,

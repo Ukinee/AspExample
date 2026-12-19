@@ -8,7 +8,8 @@ using Ukinee.Ddd.Common.Storage.Dsl.Helpers;
 using Ukinee.Ddd.Common.Storage.InMemory.Repositories;
 using Ukinee.Ddd.Common.Storage.UseCases;
 using Ukinee.Ddd.Common.Storage.UseCaseServices;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Common.Storage.InMemory.Dsl;
 

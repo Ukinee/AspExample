@@ -8,7 +8,7 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
     private readonly Func<AmbientUnitOfWork, CancellationToken, Task> _commit;
     private readonly Func<AmbientUnitOfWork, CancellationToken, Task> _rollback;
     private readonly List<IUnitOfWorkPart> _parts = [];
-    private readonly List<IPostCommitDomainEvent> _postCommitEvents = [];
+    private readonly List<ITransactionInterceptableDomainEvent> _postCommitEvents = [];
 
     private bool _isCompleted;
 
@@ -25,7 +25,7 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
 
     public Type Tag { get; }
 
-    public IReadOnlyList<IPostCommitDomainEvent> PostCommitEvents => _postCommitEvents;
+    public IReadOnlyList<ITransactionInterceptableDomainEvent> PostCommitEvents => _postCommitEvents;
     public IReadOnlyList<IUnitOfWorkPart> Parts => _parts;
 
     public static AmbientUnitOfWork Create<TTag>(
@@ -85,7 +85,7 @@ internal sealed class AmbientUnitOfWork : IEditableUnitOfWork
         return _parts.Any(x => x.OwnerType == ownerType);
     }
 
-    public void RegisterEvent(IPostCommitDomainEvent domainEvent)
+    public void RegisterEvent(ITransactionInterceptableDomainEvent domainEvent)
     {
         if (_isCompleted)
             throw new InvalidOperationException($"{nameof(AmbientUnitOfWork)} is completed and cannot accept notifications.)");

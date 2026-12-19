@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Ukinee.Dsl.Core.Core;
+namespace Ukinee.Dsl.Core.Declarations;
 
 public readonly record struct DeclarationPlace(string Method, string FilePath, int LineNumber)
 {

@@ -2,8 +2,9 @@
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl.Diagnostics;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Features;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Visitors;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 
@@ -44,5 +45,21 @@ public class RequireDatabaseVersioningSourceOfTruthValidator<TTag>(
     public void Accept(DslDebugViewVisitor visitor)
     {
         visitor.AddHeader(this);
+    }
+    
+    public static void TryAdd(IModuleDefinitionNode moduleDefinitionNode, DeclarationContext declarationContext)
+    {
+        var validator = moduleDefinitionNode
+            .Extensions
+            .OfType<RequireDatabaseVersioningSourceOfTruthValidator<TTag>>()
+            .FirstOrDefault();
+
+        if (validator == null)
+        {
+            validator = new RequireDatabaseVersioningSourceOfTruthValidator<TTag>(moduleDefinitionNode, declarationContext);
+            moduleDefinitionNode.Extensions.Add(validator);
+        }
+
+        validator.Register(declarationContext);
     }
 }

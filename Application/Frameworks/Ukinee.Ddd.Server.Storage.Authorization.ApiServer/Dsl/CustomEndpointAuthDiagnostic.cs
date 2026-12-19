@@ -1,6 +1,6 @@
 ﻿using Ukinee.Ddd.Server.Storage.ApiServer;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Server.Storage.Authorization.ApiServer.Dsl;
 

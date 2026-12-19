@@ -15,4 +15,8 @@
       <ProjectReference Include="..\Ukinee.Ddd.Server.Synchronization\Ukinee.Ddd.Server.Synchronization.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Dsl\ProviderSpecifics\" />
+    </ItemGroup>
+
 </Project>

@@ -1,14 +1,16 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Ukinee.Ddd.Client.SignalR.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Dsl;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Contracts;
 using Ukinee.Ddd.Client.Synchronization.SignalR.Services;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.SignalR.Dsl;
@@ -25,6 +27,7 @@ public static class SignalRClientFeatureBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
+            Debug.Assert(nameof(RegisterSynchronizationNotificationSource) == DddHints.Replication.RegisterSynchronizationNotificationSource);
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

@@ -5,7 +5,7 @@ using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Server.Storage.Authorization.Domain;
 using Ukinee.Ddd.Server.Storage.Authorization.Implementations;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Server.Storage.Authorization.Dsl;

@@ -1,6 +1,8 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
-using Ukinee.Dsl.Core.Core;
-using Ukinee.Dsl.Core.Core.Diagnostics;
+﻿using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 
 namespace Ukinee.Ddd.Client.Synchronization.Dsl.Diagnostics;
 
@@ -26,6 +28,8 @@ public class SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic
 
     public string Format()
     {
-        throw new NotImplementedException();
+        return $"A synchronization leaf requires exactly 1 storage module and 1 transport module, but found {_storage.Count} storage and {_transport.Count} transport. "
+               + $"Storage is registered via .{DddHints.Storage.InMemoryStoreContext} / .{DddHints.Storage.SoftDeletionDatabaseStorageContext} / .{DddHints.Storage.HardDeletionDatabaseStorageContext} with .Ddd.{DddHints.Replication.RegisterAsSynchronizationLeaf}(...), "
+               + $"transport via .{DddHints.Transport.ApiTransportContext}(...).";
     }
 }

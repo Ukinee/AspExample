@@ -730,25 +730,23 @@ IUOWFactory IUOWProvider
 
 ## TODO
 
-Добавить тесты DefaultRouteResolver.
-
-Observability
+DSL Feature: null - проставить названия
 
 Service is registered more than once фикс через политику регистрации
 
-Заполнить диагностики
-
 Убрать имена DTO из route
-
-DSL Feature: null - проставить названия
-
-WhereIdIn - refactor
 
 ApiIdentifier для приватности id тенантов
 
-Экспорт ToDebugString в JSON; Diff между запусками, OnlyContaining<Announcement>
+Observability
+
+Добавить тесты DefaultRouteResolver.
+
+WhereIdIn - refactor
 
 ---
+
+Экспорт ToDebugString в JSON; Diff между запусками, OnlyContaining<Announcement>
 
 На клиенте keyed сервисы для различия v1 и v2 эндпоинтов
 

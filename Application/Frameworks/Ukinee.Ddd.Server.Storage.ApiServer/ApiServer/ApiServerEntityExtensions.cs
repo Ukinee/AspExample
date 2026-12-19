@@ -3,7 +3,7 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Server.Storage.ApiServer;
 

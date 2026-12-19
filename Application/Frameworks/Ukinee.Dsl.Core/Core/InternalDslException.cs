@@ -1,4 +1,6 @@
-﻿namespace Ukinee.Dsl.Core.Core;
+﻿using Ukinee.Dsl.Core.Declarations;
+
+namespace Ukinee.Dsl.Core;
 
 public class InternalDslException : InvalidOperationException
 {

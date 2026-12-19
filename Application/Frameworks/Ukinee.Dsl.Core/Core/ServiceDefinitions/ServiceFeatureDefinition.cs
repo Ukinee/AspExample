@@ -1,9 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using Ukinee.Dsl.Core.Core.Diagnostics;
-using Ukinee.Dsl.Core.Core.Visitors;
+using Ukinee.Dsl.Core.Declarations;
+using Ukinee.Dsl.Core.Diagnostics;
 using Ukinee.Dsl.Core.Utils;
+using Ukinee.Dsl.Core.Visitors;
 
-namespace Ukinee.Dsl.Core.Core.ServiceDefinitions;
+namespace Ukinee.Dsl.Core.ServiceDefinitions;
 
 public class ServiceFeatureDefinition : INode
 {
@@ -163,7 +164,7 @@ public class ServiceFeatureDefinition : INode
         builder.AppendLine();
 
         Func<Type, string> nameFactory = visitor.VisitorViewOptions.HasFlagFast(VisitorViewOptions.ServiceGenericArguments)
-            ? TypeHelper.GetName
+            ? DescriberHelper.TypeName
             : type => type.Name;
 
         foreach (var serviceDefinition in Services)
@@ -206,7 +207,7 @@ public class ServiceFeatureDefinition : INode
         }
     }
 
-    private static string ServiceWithInterfaces(ServiceDefinition service, Func<Type, string> nameFactory)
+    public static string ServiceWithInterfaces(ServiceDefinition service, Func<Type, string> nameFactory)
     {
         var initial = $"{nameFactory(service.ImplementationType)}";
 

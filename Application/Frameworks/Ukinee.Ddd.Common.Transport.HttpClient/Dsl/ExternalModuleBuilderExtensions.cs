@@ -1,9 +1,11 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl.RequireApiConfiguration;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 
@@ -20,6 +22,7 @@ public static class ExternalModuleBuilderExtensions
             string? methodName = null
         )
         {
+            Debug.Assert(nameof(ApiTransportContext) == DddHints.Transport.ApiTransportContext);
             methodName ??= nameof(ApiTransportContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

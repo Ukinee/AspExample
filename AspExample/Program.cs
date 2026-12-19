@@ -9,7 +9,7 @@ using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Server.Storage.ApiServer;
 using Ukinee.Ddd.Server.Storage.ApiServer.ExceptionHandlers;
 using Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Contracts;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 
 namespace AspExample;
 
@@ -123,7 +123,7 @@ public static class Program
         builder
             .Services
             // .SetupAuthTestingServer<ExampleServerHub>(builder.Configuration, serverOptions)
-            // .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
+            .RegisterSynchronizationExampleServer<ExampleServerHub>(builder.Configuration, serverOptions)
             .RegisterSynchronizationExampleLeaf<ExampleServerHub>(builder.Configuration, new ClientConfig())
             ;
     }

@@ -1,8 +1,10 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.Synchronization.Contracts;
 using Ukinee.Ddd.Client.Synchronization.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Implementations;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.Dsl.Helpers;
@@ -12,7 +14,7 @@ using Ukinee.Ddd.Common.Synchronization.Domain;
 using Ukinee.Ddd.Common.Synchronization.Dsl;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Client.Synchronization.Storage.InMemory.Dsl;
@@ -31,6 +33,7 @@ public static class InMemoryDddBuilderProxyExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
+            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DddHints.Replication.RegisterAsSynchronizationLeaf);
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

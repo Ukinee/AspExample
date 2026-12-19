@@ -9,7 +9,8 @@ using Ukinee.Ddd.Common.Storage.EfCore.Features;
 using Ukinee.Ddd.Common.Storage.EfCore.Repositories;
 using Ukinee.Ddd.Common.Storage.UseCases;
 using Ukinee.Ddd.Common.Storage.UseCaseServices;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;

@@ -1,10 +1,13 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl.RequireDatabaseConfiguration;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
+using Ukinee.Dsl.Core.Declarations;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
 
@@ -21,6 +24,7 @@ public static class DatabaseModuleBuilderExtensions
             string? methodName = null
         )
         {
+            Debug.Assert(nameof(HardDeletionDatabaseStorageContext) == DddHints.Storage.HardDeletionDatabaseStorageContext);
             methodName ??= nameof(HardDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);
@@ -54,6 +58,7 @@ public static class DatabaseModuleBuilderExtensions
             string? methodName = null
         )
         {
+            Debug.Assert(nameof(SoftDeletionDatabaseStorageContext) == DddHints.Storage.SoftDeletionDatabaseStorageContext);
             methodName ??= nameof(SoftDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

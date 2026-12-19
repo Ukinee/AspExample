@@ -22,6 +22,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.SignalR\Ukinee.Ddd.Client.Synchronization.SignalR.csproj" />
+      <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Storage.EfCore\Ukinee.Ddd.Client.Synchronization.Storage.EfCore.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Storage.InMemory\Ukinee.Ddd.Client.Synchronization.Storage.InMemory.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient\Ukinee.Ddd.Client.Synchronization.Transport.HttpClient.csproj" />
       <ProjectReference Include="..\Application\Frameworks\Ukinee.Ddd.Client.SignalR\Ukinee.Ddd.Client.SignalR.csproj" />

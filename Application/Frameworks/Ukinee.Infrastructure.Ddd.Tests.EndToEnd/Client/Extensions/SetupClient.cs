@@ -6,7 +6,7 @@ using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Transport.HttpClient.Dsl;
 using Ukinee.Ddd.Common.Transport.HttpClient.Services;
 using Ukinee.Ddd.DependencyInjection.Core;
-using Ukinee.Dsl.Core.Core;
+using Ukinee.Dsl.Core;
 using Ukinee.Infrastructure.Ddd.Tests.Domain;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 using Ukinee.Infrastructure.Ddd.Tests.Domain.Borders;
