@@ -730,8 +730,6 @@ IUOWFactory IUOWProvider
 
 ## TODO
 
-Убрать имена DTO из route
-
 Первичная загрузка данных при синхронизации
 
 ApiIdentifier для приватности id тенантов
