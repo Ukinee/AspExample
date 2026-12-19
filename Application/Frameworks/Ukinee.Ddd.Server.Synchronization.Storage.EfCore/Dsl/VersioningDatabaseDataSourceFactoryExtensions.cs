@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Storage.EfCore.Context;
 using Ukinee.Ddd.Common.Storage.EfCore.Contracts;
 using Ukinee.Ddd.Common.Storage.EfCore.Dsl;
@@ -25,9 +26,10 @@ public static class VersioningDatabaseDataSourceFactoryExtensions
         {
             methodName ??= nameof(SetVersioningSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Versioning.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
-            var feature = definition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
+            var feature = definition.GetOrCreate(DslConstants.Core.Storage.Database.Versions, declarationContext);
 
             feature.AddService<T, IDatabaseVersionStrategy<TTag>>(declarationContext, ServiceLifetime.Singleton);
             feature.AddService<SaveChangesVersionInterceptor<TTag>>(declarationContext, ServiceLifetime.Singleton);

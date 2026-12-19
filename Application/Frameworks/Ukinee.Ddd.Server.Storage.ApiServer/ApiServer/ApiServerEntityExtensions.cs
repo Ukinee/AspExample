@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
@@ -25,10 +26,11 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         if (!baseRoute.EndsWith($"/{suffix}", StringComparison.InvariantCultureIgnoreCase))
             baseRoute += $"/v{suffix}";
-        
+
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = new ApiServerDefinition<TTag, TIdentifier, TEntity>(declarationContext, suffix, definition, baseRoute);
         Definition.FeatureNodes.Add(feature);
@@ -53,7 +55,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
         return Register<TEntity>(baseRoute, suffix, apiServerConfigurator, methodName, filePath, lineNumber);
     }
-    
+
     public TDefinition Register<TResponse>(
         string baseRoute,
         Action<ApiServerFeatureBuilder<TTag, TIdentifier, TEntity, TResponse>> apiServerConfigurator,

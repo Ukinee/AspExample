@@ -20,7 +20,8 @@ public static class ModuleDefinitionExtensions
     {
         methodName ??= nameof(RegisterModule);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Dsl.ModuleFeature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         return new ModuleDefinition<TTag>(serviceCollection, declarationContext);
     }
@@ -45,7 +46,8 @@ public class ModuleDefinition<TTag>(IServiceCollection serviceCollection, Declar
     {
         methodName ??= nameof(Entity);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Dsl.EntityFeature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var buildable = new EntityDefinition<TTag, TIdentifier, TEntity>(this, declarationContext);
 
         var registerer = new SingleSourceOfTruthRegisterer(buildable, declarationContext);

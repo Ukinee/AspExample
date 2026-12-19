@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Common.Storage.Dsl;
@@ -31,15 +32,18 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         return LocalCleanRegisterHelper.RegisterClean<HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
             Module,
+            false,
             ServiceLifetime.Scoped,
             Configure,
             methodName,
             filePath,
-            lineNumber
+            lineNumber,
+            featureInformation.Key
         );
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, HardDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
@@ -87,7 +91,8 @@ public static class DatabaseEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var node = new ActionRegistererNode(declarationContext, action);
 

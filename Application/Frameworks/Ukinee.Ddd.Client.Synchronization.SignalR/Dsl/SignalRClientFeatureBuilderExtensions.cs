@@ -30,7 +30,8 @@ public static class SignalRClientFeatureBuilderExtensions
             Debug.Assert(nameof(RegisterSynchronizationNotificationSource) == DslConstants.Extensions.Synchronization.Client.RegisterSynchronizationNotificationSource);
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Client.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
             SynchronizationSotRegisterer<TEntity>.TryAdd(builder.FeatureAggregate.Parent.Parent, declarationContext);
             builder.FeatureAggregate.Extensions.Add(new ClientSynchronizationNotificationSource(declarationContext));
 
@@ -44,7 +45,8 @@ public static class SignalRClientFeatureBuilderExtensions
                 },
                 methodName,
                 filePath,
-                lineNumber
+                lineNumber,
+                featureInformation.Key
             );
         }
     }

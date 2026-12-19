@@ -24,7 +24,8 @@ public static class InMemoryModuleBuilderExtensions
             Debug.Assert(nameof(InMemoryStoreContext) == DslConstants.Core.Storage.InMemoryStoreContext);
             methodName ??= nameof(InMemoryStoreContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.InMemory.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var inMemoryEntityModule = new InMemoryEntityModule<TTag, TIdentifier, TEntity>(declarationContext, definition);
             definition.Modules.Add(inMemoryEntityModule);

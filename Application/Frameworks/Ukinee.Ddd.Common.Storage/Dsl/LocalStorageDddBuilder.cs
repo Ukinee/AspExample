@@ -38,12 +38,14 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         TDefinition definition,
         DddDefinition<TIdentifier, TEntity> featureAggregate,
         ServiceLifetime serviceLifetime,
-        bool throwOnTransaction
+        bool throwOnTransaction,
+        string featureKey
     ) : base(
         definition,
         featureAggregate,
         throwOnTransaction,
-        serviceLifetime
+        serviceLifetime,
+        featureKey
     ) { }
 
     LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TDefinition> ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TDefinition>
@@ -58,7 +60,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(ILocalDddIdentifierAccessValidatorBuilder<,,,>.SetAccessExpressionProvider);
         var key = LocalDddConstants.AccessValidator;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Authorization.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -90,7 +93,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(SetRepository);
         var key = DslConstants.Core.Storage.Ddd.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -119,7 +123,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(SetReadonlyRepository);
         var key = DslConstants.Core.Storage.Ddd.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -147,7 +152,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, FactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
             definition =>
@@ -204,7 +210,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
         methodName ??= nameof(AddAsyncCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddEntityCreateFeature<ILocalEntityCreator<TEntity, TCreatePayload>, AsyncFactoryLocalEntityCreator<TIdentifier, TEntity, TCreatePayload>, TCreatePayload>(
             definition =>
@@ -239,7 +246,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
 
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddPayloadEntityUpdateFeature<
             ILocalEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
@@ -289,7 +297,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(AddEnsureExistsFeature);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddEnsureExistsFeature<
             ILocalEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
@@ -302,7 +311,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
                     TIdentifierFactory,
                     IEntityEnsureExistsIdentifierFactory<TIdentifier, TEntity, TCreatePayload>
                 >(declarationContext, ServiceLifetime);
-                
+
                 if (ThrowOnTransaction)
                     definition.Decorate<
                         LocalTransactionThrowingEntityEnsureExistsCreatorDecorator<TIdentifier, TEntity, TCreatePayload>,
@@ -329,7 +338,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(SetDeltaUpdater);
         var key = LocalDddConstants.DeltaEntityUpdater;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -366,7 +376,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(SetLocalReader);
         var key = DslConstants.Core.Storage.Ddd.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -406,7 +417,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     {
         methodName ??= nameof(SetRemover);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         OverwriteEntityRemover<
             ILocalEntityRemover<TIdentifier, TEntity>,
@@ -439,7 +451,8 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
         methodName ??= nameof(SetEntityTagger);
         var key = LocalDddConstants.EntityTagger;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 

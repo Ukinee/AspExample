@@ -20,7 +20,7 @@ public class SynchronizationDeclaredWithoutNotificationSourceDiagnostic(
     {
         return "No client notification source is registered for this synchronization leaf. "
                + $"Without it the client will not learn about new data until it calls {nameof(ICatchUpService<,>)}. "
-               + $"Register a push source via {DslConstants.Extensions.Synchronization.Client.RegisterSynchronizationNotificationSource} (for example, on {DslConstants.Core.SignalR.SignalRNotificationClient}), "
+               + $"Register a push source via {DslConstants.Extensions.Synchronization.Client.RegisterSynchronizationNotificationSource} (for example, on {DslConstants.Core.Transport.SignalR.SignalRNotificationClient}), "
                + $"or register your own polling source and add {nameof(ClientSynchronizationNotificationSource)} to a node tree.";
     }
 }

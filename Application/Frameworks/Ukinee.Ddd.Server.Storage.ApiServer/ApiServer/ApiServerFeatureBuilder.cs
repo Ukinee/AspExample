@@ -127,7 +127,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithGetAll);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.FindAll<TEntity>();
 
         var hint = DslConstants.Core.Storage.Hints.Read();
@@ -180,7 +181,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithFindMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.FindMany<TEntity>();
 
         var hint = DslConstants.Core.Storage.Hints.Read();
@@ -234,7 +236,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithGet);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DslConstants.Core.Storage.Hints.Read();
@@ -288,7 +291,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(AddUpdate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var routePattern = RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate);
         var missingFeatureHint = DslConstants.Core.Storage.Hints.PayloadUpdateFeature<TUpdatePayload>();
@@ -345,7 +349,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(AddUpdateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>();
 
         var hint = DslConstants.Core.Storage.Hints.PayloadUpdateFeature<TUpdatePayload>();
@@ -400,7 +405,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.Create<TEntity, TCreatePayload>();
 
         var hint = DslConstants.Core.Storage.Hints.CreatorFeature<TCreatePayload>();
@@ -455,7 +461,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.CreateMany<TEntity, TCreatePayload>();
 
         var hint = DslConstants.Core.Storage.Hints.CreatorFeature<TCreatePayload>();
@@ -510,7 +517,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithEnsureExistsCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
@@ -565,7 +573,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithEnsureExistsCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
 
         var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
@@ -620,7 +629,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithDelete);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate);
 
         var hint = DslConstants.Core.Storage.Hints.Delete();
@@ -673,7 +683,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(WithDeleteRange);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         var pattern = RelationalPathUtils.DeleteMany<TEntity>();
 
         var hint = DslConstants.Core.Storage.Hints.Delete();

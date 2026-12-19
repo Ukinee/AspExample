@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 using Ukinee.Ddd.Client.SignalR.Contracts;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Declarations;
@@ -31,13 +32,16 @@ where TEntity : class, IEntity<TIdentifier>
         Action<ServiceFeatureDefinition>? extensions = null,
         string? methodName = null,
         [CallerFilePath] string filePath = "",
-        [CallerLineNumber] int lineNumber = 0
+        [CallerLineNumber] int lineNumber = 0,
+        string? featureKey = null
     )
     where TRegisterer : class, IHubConnectionRegisterer<THubTag>
     {
         methodName ??= nameof(AddRegisterer);
+        featureKey ??= DslConstants.Core.Storage.SignalR.Feature;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(featureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = FeatureAggregate.GetOrCreate(SignalRNotificationClientConstants.Registerers, declarationContext);
 

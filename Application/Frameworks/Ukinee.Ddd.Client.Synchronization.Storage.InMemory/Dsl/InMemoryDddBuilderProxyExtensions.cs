@@ -37,12 +37,13 @@ public static class InMemoryDddBuilderProxyExtensions
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Client.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
             SynchronizationSotRegisterer<TEntity>.TryAdd(proxy.Module.Parent, declarationContext);
 
             return LocalCleanRegisterHelper.RegisterClean<
                 InMemoryEntityModule<TTag, TIdentifier, TEntity>,
-                TTag, TIdentifier, TEntity>(proxy.Module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+                TTag, TIdentifier, TEntity>(proxy.Module, true, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber, featureInformation.Key);
 
             void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> builder)
             {

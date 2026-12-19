@@ -10,8 +10,8 @@ public readonly record struct DeclarationPlace(string Method, string FilePath, i
 
         return $"{{{fileName}:{LineNumber}:{Method}}}";
     }
-    
-    public  string ToShortString()
+
+    public string ToShortString()
     {
         return $"{LineNumber}:{Method}";
     }
@@ -29,7 +29,8 @@ public readonly record struct FeatureInformation(string Key)
     //     return new FeatureInformation(key);
     // }
 }
-public readonly record struct DeclarationContext(DeclarationPlace DeclarationPlace, FeatureInformation? Feature)
+
+public readonly record struct DeclarationContext(DeclarationPlace DeclarationPlace, FeatureInformation Feature)
 {
     public override string ToString()
     {
@@ -38,7 +39,7 @@ public readonly record struct DeclarationContext(DeclarationPlace DeclarationPla
 
     public string ToShortString()
     {
-        return $"{DeclarationPlace.ToShortString()}:{Feature?.Key ?? "null"}";
+        return $"{DeclarationPlace.ToShortString()}:{Feature.Key ?? "null"}";
     }
 }
 

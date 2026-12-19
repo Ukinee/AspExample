@@ -13,6 +13,9 @@ public static class DslConstants
     {
         public static class Dsl
         {
+            public const string ModuleFeature = "Core.Modules";
+            public const string EntityFeature = "Core.Entity";
+
             public static class Diagnostics
             {
                 public const string DuplicateDecoratorsDiagnostic = ServiceDiagnosticsCodes.DuplicateDecoratorsDiagnostic;
@@ -32,6 +35,25 @@ public static class DslConstants
             public const string InMemoryStoreContext = "InMemoryStoreContext";
             public const string SoftDeletionDatabaseStorageContext = "SoftDeletionDatabaseStorageContext";
             public const string HardDeletionDatabaseStorageContext = "HardDeletionDatabaseStorageContext";
+
+            public static class Authorization
+            {
+                public const string Feature = "Core.Storage.Extensions.Auth";
+            }
+
+            public static class Database
+            {
+                public const string Feature = "Core.Storage.Database";
+                public const string TaggedDatabaseFeature = "Core.Storage.Database.TaggedDatabaseContext";
+
+                public const string SyncCursor = "Core.Storage.Database.Extensions.Versioning.SyncCursor";
+                public const string Versions = "Core.Storage.Database.Extensions.Versioning.Database.VersionFeatures";
+            }
+
+            public static class InMemory
+            {
+                public const string Feature = "Core.Storage.InMemory";
+            }
 
             public static class Ddd
             {
@@ -60,6 +82,8 @@ public static class DslConstants
 
             public static class ApiServer
             {
+                public const string Feature = "Core.Storage.Extensions.ApiServer";
+
                 public static class Diagnostics
                 {
                     public const string CustomEndpointAuthDiagnostic = "APIAUTH0001";
@@ -68,6 +92,21 @@ public static class DslConstants
                     public const string EndpointsWithMissingDddFeatures = "APISERV0002";
                     public const string MissingDddDefinitionSiblingForApiServer = "APISERV0003";
                 }
+            }
+
+            public static class SignalR
+            {
+                public const string Feature = "Core.Storage.Extensions.SignalRNotificationServer";
+                public const string SignalRNotificationServer = "SignalRNotificationServer";
+
+                //ServiceFeatureAggregateNode Keys
+                public const string GroupResolver = "Core.Storage.Extensions.SignalRNotificationServer.GroupResolver";
+                public const string SubscriptionRequestHandler = "Core.Storage.Extensions.SignalRNotificationServer.SubscriptionRequestHandler";
+                public const string Sink = "Core.Storage.Extensions.SignalRNotificationServer.Sink";
+                public const string DomainEventToSinkAdapters = "Core.Storage.Extensions.SignalRNotificationServer.DomainEventToSinkAdapters";
+
+                public static string SubscriptionRequestFeature<TPayload>() =>
+                    $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
             }
 
             public static class Hints
@@ -95,32 +134,24 @@ public static class DslConstants
 
         public static class Transport
         {
+            public const string ApiFeature = "Core.Transport.Api";
+
             //Method Names
             public const string ApiTransportContext = "ApiTransportContext";
 
             //ServiceFeatureAggregateNode Keys
-            public const string MapService = "Transport.Api.MapService";
+            public const string MapService = "Core.Transport.Api.MapService";
 
             public static class Diagnostics
             {
                 public const string MissingApiConfigurationDiagnostic = "APICLI0001";
             }
-        }
 
-        public static class SignalR
-        {
-            //Method Names
-            public const string SignalRNotificationClient = "SignalRNotificationClient";
-            public const string SignalRNotificationServer = "SignalRNotificationServer";
-
-            //ServiceFeatureAggregateNode Keys
-            public const string GroupResolver = "Extensions.SignalRNotificationServer.GroupResolver";
-            public const string SubscriptionRequestHandler = "Extensions.SignalRNotificationServer.SubscriptionRequestHandler";
-            public const string Sink = "Extensions.SignalRNotificationServer.Sink";
-            public const string DomainEventToSinkAdapters = "Extensions.SignalRNotificationServer.DomainEventToSinkAdapters";
-
-            public static string SubscriptionRequestFeature<TPayload>() =>
-                $"{SubscriptionRequestHandler}.{typeof(TPayload).Name}";
+            public static class SignalR
+            {
+                //Method Names
+                public const string SignalRNotificationClient = "SignalRNotificationClient";
+            }
         }
     }
 
@@ -128,10 +159,10 @@ public static class DslConstants
     {
         public static class Versioning
         {
-            public const string VersioningPrefix = "Extensions.Storage.Versioning";
+            public const string Feature = "Extensions.Storage.Versioning";
 
             public static string VersioningFeature<TEntity, TTombstone>() =>
-                $"{VersioningPrefix}.{typeof(TEntity).Name}.{typeof(TTombstone).Name}";
+                $"{Feature}.{typeof(TEntity).Name}.{typeof(TTombstone).Name}";
         }
 
         public static class Synchronization

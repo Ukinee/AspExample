@@ -28,6 +28,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         return $"{moduleName} is registered as a synchronization source but does not declare a client notification source. "
                + $"Unless the client uses short polling, it has no way to be notified about new data. "
-               + $"For example, you can use {DslConstants.Extensions.Synchronization.Server.WithImmediateVersionedSink} in {DslConstants.Core.SignalR.SignalRNotificationServer}.";
+               + $"For example, you can use {DslConstants.Extensions.Synchronization.Server.WithImmediateVersionedSink} in {DslConstants.Core.Storage.SignalR.SignalRNotificationServer}.";
     }
 }

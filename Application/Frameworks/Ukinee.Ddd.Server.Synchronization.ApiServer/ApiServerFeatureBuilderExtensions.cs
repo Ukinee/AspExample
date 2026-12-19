@@ -82,7 +82,8 @@ public static class ApiServerFeatureBuilderExtensions
         where TTombstone : ITombstone<TIdentifier, TEntity>
         {
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Server.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var feature = builder.Feature;
 

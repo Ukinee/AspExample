@@ -11,11 +11,13 @@ public static class LocalCleanRegisterHelper
 {
     public static TModule RegisterClean<TModule, TTag, TIdentifier, TEntity>(
         TModule module,
+        bool throwOnTransaction,
         ServiceLifetime defaultServiceLifetime,
         Action<LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule>> dddConfigurator,
-        string? methodName = null,
-        [CallerFilePath] string filePath = "",
-        [CallerLineNumber] int lineNumber = 0
+        string? methodName,
+        string filePath,
+        int lineNumber,
+        string featureKey
     )
     where TIdentifier : struct, IEquatable<TIdentifier>
     where TEntity : class, IEntity<TIdentifier>
@@ -23,7 +25,8 @@ public static class LocalCleanRegisterHelper
     {
         methodName ??= nameof(RegisterClean);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(featureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationContext, module);
         module.FeatureNodes.Add(feature);
@@ -32,7 +35,8 @@ var declarationContext = new DeclarationContext(declarationPlace, null);
             module,
             feature,
             defaultServiceLifetime,
-            false
+            throwOnTransaction,
+            featureKey
         );
 
         dddConfigurator.Invoke(builder);

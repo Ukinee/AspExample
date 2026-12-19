@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Ddd.Common.Storage.EfCore.Context;
@@ -8,13 +9,6 @@ using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Extensions;
 
 namespace Ukinee.Ddd.Common.Storage.EfCore.Dsl;
-
-public class LocalDatabaseDddConstants
-{
-    public const string TaggedDatabaseFeature = "Core.Ddd.Storage.TaggedDatabase";
-    public const string SyncCursor = "Extensions.Versioning.Database.SyncCursor";
-    public const string Versions = "Extensions.Versioning.Database.VersionFeatures";
-}
 
 public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module)
 {
@@ -28,7 +22,8 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         if (typeof(TContext).IsAbstract)
             throw new ArgumentException("Cannot register abstract class.", nameof(TContext));
@@ -36,7 +31,7 @@ public class DatabaseModuleDatasourceBuilder<TTag>(ModuleDefinition<TTag> module
         var definition = new DatabaseDatasourceDefinition<TTag, TContext>(declarationContext);
         module.Extensions.Add(definition);
 
-        var feature = definition.GetOrCreate(LocalDatabaseDddConstants.TaggedDatabaseFeature, declarationContext);
+        var feature = definition.GetOrCreate(DslConstants.Core.Storage.Database.TaggedDatabaseFeature, declarationContext);
 
         feature.AddService<TContext, TaggedDbContext<TTag>>(declarationContext, ServiceLifetime.Scoped);
         feature.AddService<TaggedDbContextFactoryWrapper<TContext>, IDbContextFactory<TaggedDbContext<TTag>>>(declarationContext, ServiceLifetime.Singleton);

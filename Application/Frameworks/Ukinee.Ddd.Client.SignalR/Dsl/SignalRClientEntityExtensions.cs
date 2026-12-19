@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Declarations;
@@ -22,7 +23,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(Register);
         var serviceLifetime = ServiceLifetime.Singleton;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.SignalR.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = new SignalRClientDefinition(declarationContext, definition);
         definition.FeatureNodes.Add(feature);

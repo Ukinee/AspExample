@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -26,7 +27,8 @@ public static class TrackedDddIdentifierAccessValidatorBuilderExtensions
         {
             methodName ??= nameof(SetAccessProvidersAndTaggerFromPolicy);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Authorization.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
             var policy = AuthorizationPolicy.Compile(policyDefinition);
 
             var builder = validatorBuilder.SetAccessExpressionProvider<PolicyEntityAccessExpressionProvider<TIdentifier, TEntity>>(

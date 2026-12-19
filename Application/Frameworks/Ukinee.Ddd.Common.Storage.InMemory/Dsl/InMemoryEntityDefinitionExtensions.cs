@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -28,10 +29,16 @@ where TEntity : class, IEntity<TIdentifier>
     )
     {
         methodName ??= nameof(Register);
-
-        return LocalCleanRegisterHelper.RegisterClean<
-            InMemoryEntityModule<TTag, TIdentifier, TEntity>,
-            TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+        return LocalCleanRegisterHelper.RegisterClean<InMemoryEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
+            module,
+            true,
+            ServiceLifetime.Scoped,
+            Configure,
+            methodName,
+            filePath,
+            lineNumber,
+            DslConstants.Core.Storage.InMemory.Feature
+        );
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, InMemoryEntityModule<TTag, TIdentifier, TEntity>> builder)
         {
@@ -69,7 +76,8 @@ public static class InMemoryEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.InMemory.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var node = new ActionRegistererNode(declarationContext, action);
 

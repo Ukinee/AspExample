@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Declarations;
@@ -18,7 +19,8 @@ public class RemoteModuleExtensionsBuilder<TTag>(ModuleDefinition<TTag> module)
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Transport.ApiFeature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = new ApiDatasourceDefinition(
             serviceCollection =>

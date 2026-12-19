@@ -25,7 +25,8 @@ public static class ExternalModuleBuilderExtensions
             Debug.Assert(nameof(ApiTransportContext) == DslConstants.Core.Transport.ApiTransportContext);
             methodName ??= nameof(ApiTransportContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Transport.ApiFeature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var root = entityDefinition.Parent;
             RequireApiDatasourceValidatorNode<TTag>.TryAdd(root, declarationContext);

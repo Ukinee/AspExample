@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
@@ -17,9 +18,9 @@ using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Server.Synchronization.Storage.EfCore.Dsl;
 
-public static class DatabaseDddBuilderExtensionsHelper
+public static class VersionsHelper
 {
-    public static void Register<TTag, TIdentifier, TEntity>(
+    public static void RegisterVersions<TTag, TIdentifier, TEntity>(
         DddDefinition<TIdentifier, TEntity> dddDefinition,
         Action<ServiceFeatureDefinition> extensions,
         DeclarationContext declarationContext
@@ -32,7 +33,7 @@ public static class DatabaseDddBuilderExtensionsHelper
         var root = dddDefinition.Parent.Parent.Parent;
         RequireDatabaseVersioningSourceOfTruthValidator<TTag>.TryAdd(root, declarationContext);
 
-        var feature = dddDefinition.GetOrCreate(LocalDatabaseDddConstants.Versions, declarationContext);
+        var feature = dddDefinition.GetOrCreate(DslConstants.Core.Storage.Database.Versions, declarationContext);
 
         feature.AddService<EntityVersionDatabaseFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>, IEntityVersionSaveChangesInterceptor<TTag>>(
             declarationContext,
@@ -64,15 +65,16 @@ public static class HardDeletionDatabaseDddBuilderExtensions
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
-            string featureKey = "RawVersioning"
+            string? featureKey = null
         )
         {
             methodName ??= nameof(WithVersioningFeature);
+            featureKey ??= DslConstants.Extensions.Versioning.Feature;
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, new FeatureInformation(featureKey));
 
-            DatabaseDddBuilderExtensionsHelper.Register<TTag, TIdentifier, TEntity>(
+            VersionsHelper.RegisterVersions<TTag, TIdentifier, TEntity>(
                 builder.FeatureAggregate,
                 (feature) =>
                 {
@@ -100,15 +102,16 @@ public static class SoftDeletionDatabaseDddBuilderExtensions
             string? methodName = null,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
-            string featureKey = "RawVersioning"
+            string? featureKey = null
         )
         {
             methodName ??= nameof(WithVersioningFeature);
+            featureKey ??= DslConstants.Extensions.Versioning.Feature;
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, new FeatureInformation(featureKey));
 
-            DatabaseDddBuilderExtensionsHelper.Register<TTag, TIdentifier, TEntity>(
+            VersionsHelper.RegisterVersions<TTag, TIdentifier, TEntity>(
                 builder.FeatureAggregate,
                 (feature) =>
                 {

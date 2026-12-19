@@ -39,9 +39,10 @@ where THub : HubBase
     {
         methodName ??= nameof(IGroupRoutingResolverRegisterer<,,,>.SetGroupResolver);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.SignalR.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
-        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.GroupResolver, declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.Storage.SignalR.GroupResolver, declarationContext);
 
         feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
         extensions?.Invoke(feature);
@@ -59,9 +60,10 @@ where THub : HubBase
     {
         methodName ??= nameof(ISinkRegisterer<,,,>.SetSignalRSink);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.SignalR.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
-        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.Sink, declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.Storage.SignalR.Sink, declarationContext);
 
         feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
         extensions?.Invoke(feature);
@@ -82,9 +84,10 @@ where THub : HubBase
     {
         methodName ??= nameof(AddHandler);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.SignalR.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
-        var adaptersFeature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.DomainEventToSinkAdapters, declarationContext);
+        var adaptersFeature = FeatureAggregate.GetOrCreate(DslConstants.Core.Storage.SignalR.DomainEventToSinkAdapters, declarationContext);
 
         adaptersFeature.AddService<
             TImplementation,
@@ -110,9 +113,10 @@ where THub : HubBase
     {
         methodName ??= nameof(AddSubscriptionRequest);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.SignalR.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
-        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.SubscriptionRequestFeature<TRequest>(), declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.Storage.SignalR.SubscriptionRequestFeature<TRequest>(), declarationContext);
 
         feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
         feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationContext, ServiceLifetime);

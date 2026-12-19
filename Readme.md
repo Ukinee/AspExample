@@ -730,8 +730,6 @@ IUOWFactory IUOWProvider
 
 ## TODO
 
-DSL Feature: null - проставить названия
-
 Service is registered more than once фикс через политику регистрации
 
 Убрать имена DTO из route

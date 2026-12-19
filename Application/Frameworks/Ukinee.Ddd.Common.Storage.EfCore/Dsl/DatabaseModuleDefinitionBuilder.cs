@@ -27,7 +27,8 @@ public static class DatabaseModuleBuilderExtensions
             Debug.Assert(nameof(HardDeletionDatabaseStorageContext) == DslConstants.Core.Storage.HardDeletionDatabaseStorageContext);
             methodName ??= nameof(HardDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var root = entityDefinition.Parent;
             RequireDatabaseValidatorNode<TTag>.TryAdd(root, declarationContext);
@@ -61,7 +62,8 @@ public static class DatabaseModuleBuilderExtensions
             Debug.Assert(nameof(SoftDeletionDatabaseStorageContext) == DslConstants.Core.Storage.SoftDeletionDatabaseStorageContext);
             methodName ??= nameof(SoftDeletionDatabaseStorageContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var root = entityDefinition.Parent;
             RequireDatabaseValidatorNode<TTag>.TryAdd(root, declarationContext);

@@ -24,7 +24,8 @@ public static class ApiServerFeatureBuilderProxyExtensions
         {
             methodName ??= nameof(SetPolicyAuth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Authorization.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var policyNode = new ApiServerAuthPolicyNode<TTag, TIdentifier, TEntity>(
                 declarationContext,

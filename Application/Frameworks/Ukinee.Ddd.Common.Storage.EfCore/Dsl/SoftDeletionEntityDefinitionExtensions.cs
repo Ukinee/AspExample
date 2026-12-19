@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.EntityFeatures;
 using Ukinee.Ddd.DependencyInjection.Core;
@@ -32,15 +33,18 @@ where TEntity : class, IEntity<TIdentifier>, IEntityWithSoftDelete<TEntity>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         return LocalCleanRegisterHelper.RegisterClean<SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>, TTag, TIdentifier, TEntity>(
             module,
+            false,
             ServiceLifetime.Scoped,
             Configure,
             methodName,
             filePath,
-            lineNumber
+            lineNumber,
+            featureInformation.Key
         );
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, SoftDeletionDatabaseEntityModule<TTag, TIdentifier, TEntity>> builder)
@@ -89,7 +93,8 @@ public static class SoftDeletionEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Storage.Database.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var node = new ActionRegistererNode(declarationContext, action);
 

@@ -25,11 +25,11 @@ public static class VersionedSignalRServerBuilderExtensions
         )
         {
             Debug.Assert(nameof(WithImmediateVersionedSink) == DslConstants.Extensions.Synchronization.Server.WithImmediateVersionedSink);
-
             methodName ??= nameof(WithImmediateVersionedSink);
 
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Server.Feature);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var featureBuilder = definition.SetSignalRSink<VersionedImmediateUpdateSignalRSink<THub, TIdentifier, TEntity>>(
                 null,

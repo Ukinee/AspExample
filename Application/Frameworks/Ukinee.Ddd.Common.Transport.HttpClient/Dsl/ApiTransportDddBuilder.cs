@@ -27,8 +27,9 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     public ApiTransportDddBuilder(
         ApiTransportEntityModule<TTag, TIdentifier, TEntity> module,
         DddDefinition<TIdentifier, TEntity> feature,
-        ServiceLifetime serviceLifetime
-    ) : base(module, feature, true, serviceLifetime) { }
+        ServiceLifetime serviceLifetime,
+        string featureKey
+    ) : base(module, feature, true, serviceLifetime, featureKey) { }
 
     ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse> IMapServiceRegisterer<TTag, TIdentifier, TEntity, TResponse>.WithMapper<TImplementation>(
         string? methodName,
@@ -38,7 +39,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(IMapServiceRegisterer<,,,>.WithMapper);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.Transport.MapService, declarationContext);
 
@@ -55,7 +57,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddEntityCreateFeature<
             ITransportEntityCreator<TEntity, TCreatePayload>,
@@ -90,7 +93,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddPayloadEntityUpdateFeature<
             ITransportEntityPayloadUpdater<TIdentifier, TEntity, TUpdatePayload>,
@@ -125,7 +129,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(AddEnsureExistsFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         AddEnsureExistsFeature<
             ITransportEntityEnsureExistsCreator<TIdentifier, TEntity, TCreatePayload>,
@@ -164,7 +169,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         methodName ??= nameof(SetRemoteReader);
         var key = DslConstants.Core.Storage.Ddd.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -209,7 +215,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     {
         methodName ??= nameof(SetRemover);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         OverwriteEntityRemover<
             ITransportEntityRemover<TIdentifier, TEntity>,

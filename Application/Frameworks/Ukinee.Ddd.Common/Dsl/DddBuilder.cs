@@ -11,7 +11,6 @@ using Ukinee.Dsl.Core.ServiceDefinitions;
 
 namespace Ukinee.Ddd.Common.Dsl;
 
-
 public abstract class DddBuilder<TTag, TIdentifier, TEntity>
 where TEntity : class, IEntity<TIdentifier>
 where TIdentifier : struct, IEquatable<TIdentifier>
@@ -20,16 +19,19 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         IEntityModuleNode moduleNode,
         DddDefinition<TIdentifier, TEntity> featureAggregate,
         bool throwOnTransaction,
-        ServiceLifetime serviceLifetime
+        ServiceLifetime serviceLifetime,
+        string featureKey
     )
     {
         ModuleNode = moduleNode;
         FeatureAggregate = featureAggregate;
         ThrowOnTransaction = throwOnTransaction;
         ServiceLifetime = serviceLifetime;
+        FeatureKey = featureKey;
     }
 
     public ServiceLifetime ServiceLifetime { get; }
+    public string FeatureKey { get; }
     public IEntityModuleNode ModuleNode { get; }
     public DddDefinition<TIdentifier, TEntity> FeatureAggregate { get; }
     public bool ThrowOnTransaction { get; }
@@ -46,7 +48,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddEntityCreateFeature);
         var key = DslConstants.Core.Storage.Ddd.CreatorFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -85,7 +88,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddPayloadEntityUpdateFeature);
         var key = DslConstants.Core.Storage.Ddd.PayloadUpdateFeature<TPayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -124,7 +128,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(OverwriteEntityRemover);
         var key = DslConstants.Core.Storage.Ddd.EntityRemover;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 
@@ -163,7 +168,8 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(AddEnsureExistsFeature);
         var key = DslConstants.Core.Storage.Ddd.EnsureExistsFeature<TCreatePayload>();
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(FeatureKey);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var definition = FeatureAggregate.GetOrCreate(key, declarationContext);
 

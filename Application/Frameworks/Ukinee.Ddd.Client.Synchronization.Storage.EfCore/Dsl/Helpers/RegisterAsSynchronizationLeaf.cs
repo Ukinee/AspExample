@@ -4,6 +4,7 @@ using Ukinee.Ddd.Client.Synchronization.Contracts;
 using Ukinee.Ddd.Client.Synchronization.Dsl;
 using Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Features;
 using Ukinee.Ddd.Client.Synchronization.Storage.EfCore.Services;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Storage.Dsl;
 using Ukinee.Ddd.Common.Storage.Dsl.Helpers;
@@ -36,17 +37,27 @@ public static class SynchronizationLeafRegistererHelper
         methodName ??= nameof(RegisterAsDatabaseSynchronizationLeaf);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Client.Feature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
         SynchronizationSotRegisterer<TEntity>.TryAdd(module.Parent, declarationContext);
 
-        return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(module, ServiceLifetime.Scoped, Configure, methodName, filePath, lineNumber);
+        return LocalCleanRegisterHelper.RegisterClean<TModule, TTag, TIdentifier, TEntity>(
+            module,
+            true,
+            ServiceLifetime.Scoped,
+            Configure,
+            methodName,
+            filePath,
+            lineNumber,
+            featureInformation.Key
+        );
 
         void Configure(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
         {
             builder.SetReadonlyRepository<DbService<TTag, TIdentifier, TEntity>>(null, null, methodName, filePath, lineNumber);
             builder.SetLocalReader<LocalReader<TIdentifier, TEntity>>(null, methodName, filePath, lineNumber);
 
-            var syncDefinition = builder.FeatureAggregate.GetOrCreate(LocalDatabaseDddConstants.SyncCursor, declarationContext);
+            var syncDefinition = builder.FeatureAggregate.GetOrCreate(DslConstants.Core.Storage.Database.SyncCursor, declarationContext);
 
             syncDefinition.AddService<EntityCursorFeature<TTag, TIdentifier, TEntity>, IDatabaseFeature<TTag>>(
                 declarationContext,

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Transport.Contracts;
@@ -30,7 +31,8 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Transport.ApiFeature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         RegisterClear<TResponse>(
             dddBuilder =>
@@ -73,12 +75,18 @@ where TEntity : class, IEntity<TIdentifier>
     {
         methodName ??= nameof(RegisterClear);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-        var declarationContext = new DeclarationContext(declarationPlace, null);
+        var featureInformation = new FeatureInformation(DslConstants.Core.Transport.ApiFeature);
+        var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
         var feature = new DddDefinition<TIdentifier, TEntity>(declarationContext, module);
         module.FeatureNodes.Add(feature);
 
-        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(module, feature, serviceLifeTime);
+        var builder = new ApiTransportDddBuilder<TTag, TIdentifier, TEntity, TResponse>(
+            module,
+            feature,
+            serviceLifeTime,
+            DslConstants.Core.Transport.ApiFeature
+        );
 
         action.Invoke(builder);
 
@@ -103,7 +111,8 @@ public static class ExternalEntityDefinitionExtensions
         {
             methodName ??= nameof(WithServices);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Core.Transport.ApiFeature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             var node = new ActionRegistererNode(declarationContext, action);
 

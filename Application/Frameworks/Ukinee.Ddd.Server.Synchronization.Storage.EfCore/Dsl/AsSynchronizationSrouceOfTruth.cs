@@ -76,10 +76,10 @@ public static class AsHardDeletionSynchronizationSourceOfTruthExtension
         )
         {
             Debug.Assert(DslConstants.Extensions.Synchronization.Server.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
-
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Server.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             SynchronizationSourceOfTruthHelper.Register<TTag, TIdentifier, TEntity, TModule>(builder.FeatureAggregate, declarationContext);
 
@@ -107,7 +107,8 @@ public static class AsSoftDeletionSynchronizationSourceOfTruthExtension
 
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Server.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
 
             SynchronizationSourceOfTruthHelper.Register<TTag, TIdentifier, TEntity, TModule>(builder.FeatureAggregate, declarationContext);
 

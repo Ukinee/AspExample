@@ -36,7 +36,8 @@ public static class ApiTransportDddBuilderExtensions
 
             methodName ??= nameof(AddLeafSynchronizationExecutor);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-            var declarationContext = new DeclarationContext(declarationPlace, null);
+            var featureInformation = new FeatureInformation(DslConstants.Extensions.Synchronization.Client.Feature);
+            var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
             SynchronizationSotRegisterer<TEntity>.TryAdd(dddDefinition.Parent.Parent, declarationContext);
 
             var feature = dddDefinition.GetOrCreate(DslConstants.Extensions.Synchronization.Client.Services, declarationContext);
