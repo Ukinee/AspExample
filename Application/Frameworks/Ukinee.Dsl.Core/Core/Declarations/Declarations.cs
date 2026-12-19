@@ -23,12 +23,17 @@ public readonly record struct FeatureInformation(string Key)
     {
         return $"{{Feature: {Key}}}";
     }
+
+    // public static implicit operator FeatureInformation(string key)
+    // {
+    //     return new FeatureInformation(key);
+    // }
 }
 public readonly record struct DeclarationContext(DeclarationPlace DeclarationPlace, FeatureInformation? Feature)
 {
     public override string ToString()
     {
-        return $"{DeclarationPlace.ToString()}:{Feature?.ToString() ?? "{Feature: null}"}";
+        return $"{DeclarationPlace.ToString()}:{Feature.ToString() ?? "{Feature: null}"}";
     }
 
     public string ToShortString()

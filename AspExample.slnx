@@ -37,6 +37,7 @@
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Versioning/Ukinee.Ddd.Common.Versioning.csproj" />
   </Folder>
   <Folder Name="/Application/Frameworks/Ddd/Common/Storage/">
+    <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage.Authorization/Ukinee.Ddd.Common.Storage.Authorization.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage.EfCore/Ukinee.Ddd.Common.Storage.EfCore.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage.InMemory/Ukinee.Ddd.Common.Storage.InMemory.csproj" />
     <Project Path="Application/Frameworks/Ukinee.Ddd.Common.Storage/Ukinee.Ddd.Common.Storage.csproj" />

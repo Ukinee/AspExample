@@ -11,7 +11,7 @@ where T : IExtensionNode
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => source;
-    public string Code => SotDiagnosticCodes.MultipleSourcesOfTruthAreNotSupported;
+    public string Code => DslConstants.Core.Dsl.Diagnostics.MultipleSourcesOfTruthAreNotSupported;
 
     public string Format()
     {
@@ -28,7 +28,7 @@ where T : IExtensionNode
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source => source;
-    public string Code => SotDiagnosticCodes.NoSourceOfTruthRegistered;
+    public string Code => DslConstants.Core.Dsl.Diagnostics.NoSourceOfTruthRegistered;
 
     public string Format()
     {

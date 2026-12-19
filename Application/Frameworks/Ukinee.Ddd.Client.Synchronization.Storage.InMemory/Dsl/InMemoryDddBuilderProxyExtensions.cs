@@ -33,7 +33,7 @@ public static class InMemoryDddBuilderProxyExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DddHints.Replication.RegisterAsSynchronizationLeaf);
+            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DslConstants.Extensions.Synchronization.Client.RegisterAsSynchronizationLeaf);
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

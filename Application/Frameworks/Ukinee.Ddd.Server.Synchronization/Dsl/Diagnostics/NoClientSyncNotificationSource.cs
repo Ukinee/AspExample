@@ -20,7 +20,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source => _storageModule;
-    public string Code => SyncServerDiagnosticsCodes.NoClientSyncNotificationSource;
+    public string Code => DslConstants.Extensions.Synchronization.Server.Diagnostics.NoClientSyncNotificationSource;
 
     public string Format()
     {
@@ -28,6 +28,6 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         return $"{moduleName} is registered as a synchronization source but does not declare a client notification source. "
                + $"Unless the client uses short polling, it has no way to be notified about new data. "
-               + $"For example, you can use {DddHints.Replication.WithImmediateVersionedSink} in SignalRNotificationServer.";
+               + $"For example, you can use {DslConstants.Extensions.Synchronization.Server.WithImmediateVersionedSink} in {DslConstants.Core.SignalR.SignalRNotificationServer}.";
     }
 }

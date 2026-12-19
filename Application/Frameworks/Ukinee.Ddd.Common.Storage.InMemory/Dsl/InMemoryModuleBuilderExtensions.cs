@@ -21,7 +21,7 @@ public static class InMemoryModuleBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(nameof(InMemoryStoreContext) == DddHints.Storage.InMemoryStoreContext);
+            Debug.Assert(nameof(InMemoryStoreContext) == DslConstants.Core.Storage.InMemoryStoreContext);
             methodName ??= nameof(InMemoryStoreContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

@@ -17,6 +17,7 @@
       <ProjectReference Include="..\Ukinee.Ddd.Common.EventBus\Ukinee.Ddd.Common.EventBus.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common.UnitOfWork\Ukinee.Ddd.Common.UnitOfWork.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Storage.Authorization\Ukinee.Ddd.Common.Storage.Authorization.csproj" />
       <ProjectReference Include="..\Ukinee.Dsl.Core\Ukinee.Dsl.Core.csproj" />
       <ProjectReference Include="..\Ukinee.Users.Common\Ukinee.Users.Common.csproj" />
     </ItemGroup>

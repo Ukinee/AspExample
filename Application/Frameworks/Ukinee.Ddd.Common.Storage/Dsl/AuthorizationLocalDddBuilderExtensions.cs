@@ -6,7 +6,7 @@ using Ukinee.Ddd.DependencyInjection.Core;
 
 namespace Ukinee.Ddd.Common.Storage.Dsl;
 
-public static class LocalDddBuilderExtensions
+public static class AuthorizationLocalDddBuilderExtensions
 {
     extension<TTag, TIdentifier, TEntity, TModule>(LocalStorageDddBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>
@@ -49,7 +49,7 @@ public static class LocalDddBuilderExtensions
             return typedBuilder;
         }
     }
-    
+
     extension<TTag, TIdentifier, TEntity, TModule>(ILocalDddIdentifierAccessValidatorBuilder<TTag, TIdentifier, TEntity, TModule> builder)
     where TEntity : class, IEntity<TIdentifier>
     where TIdentifier : struct, IEquatable<TIdentifier>

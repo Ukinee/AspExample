@@ -34,7 +34,7 @@ public static class ApiServerFeatureBuilderExtensions
             string? methodName = null
         )
         {
-            Debug.Assert(nameof(AddSynchronizationProviderForLeaves) == DddHints.Replication.AddSynchronizationProviderForLeaves);
+            Debug.Assert(nameof(AddSynchronizationProviderForLeaves) == DslConstants.Extensions.Synchronization.Server.AddSynchronizationProviderForLeaves);
             methodName ??= nameof(AddSynchronizationProviderForLeaves);
             var pattern = RelationalPathUtils.Sync<TEntity>(SyncCursor.Template);
 
@@ -56,7 +56,7 @@ public static class ApiServerFeatureBuilderExtensions
             string? methodName = null
         )
         {
-            Debug.Assert(nameof(AddReplicationSource) == DddHints.Replication.AddReplicationSource);
+            Debug.Assert(nameof(AddReplicationSource) == DslConstants.Extensions.Synchronization.Server.AddReplicationSource);
             
             methodName ??= nameof(AddReplicationSource);
             var pattern = RelationalPathUtils.TombstoneSync<TEntity>(SyncCursor.Template);
@@ -86,10 +86,10 @@ public static class ApiServerFeatureBuilderExtensions
 
             var feature = builder.Feature;
 
-            var hint = DddHints.Replication.MissingReplicationSource();
+            var hint = DslConstants.Extensions.Synchronization.Server.Hints.MissingReplicationSource();
 
             var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-                DddConstants.Versioning.VersioningFeature<TEntity, TTombstone>(),
+                DslConstants.Extensions.Versioning.VersioningFeature<TEntity, TTombstone>(),
                 hint,
                 EndpointType.CustomRequireDddFeature,
                 pattern,

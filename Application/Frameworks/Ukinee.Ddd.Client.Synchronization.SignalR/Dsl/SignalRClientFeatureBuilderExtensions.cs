@@ -27,7 +27,7 @@ public static class SignalRClientFeatureBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(nameof(RegisterSynchronizationNotificationSource) == DddHints.Replication.RegisterSynchronizationNotificationSource);
+            Debug.Assert(nameof(RegisterSynchronizationNotificationSource) == DslConstants.Extensions.Synchronization.Client.RegisterSynchronizationNotificationSource);
             methodName ??= nameof(RegisterSynchronizationNotificationSource);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

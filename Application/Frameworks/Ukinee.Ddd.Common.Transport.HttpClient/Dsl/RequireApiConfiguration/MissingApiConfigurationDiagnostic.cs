@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Dsl.Core;
 using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Diagnostics;
@@ -12,7 +13,7 @@ public class MissingApiConfigurationDiagnostic(
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source { get; } = moduleDefinition;
-    public string Code => HttpClientDiagnosticCodes.MissingApiConfigurationDiagnostic;
+    public string Code => DslConstants.Core.Transport.Diagnostics.MissingApiConfigurationDiagnostic;
 
     public string Format()
     {

@@ -31,13 +31,13 @@ public static class SynchronizationSourceOfTruthHelper
     {
         SyncServerConsistencyValidator<TTag, TIdentifier, TEntity>.TryAdd(feature.Parent, declarationContext);
 
-        var tombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
+        var tombstoneKey = DslConstants.Extensions.Versioning.VersioningFeature<TEntity, Tombstone<TIdentifier, TEntity>>();
         var tombstoneDef = feature.GetOrCreate(tombstoneKey, declarationContext);
 
-        var simpleTombstoneKey = DddConstants.Versioning.VersioningFeature<TEntity, SimpleTombstone<TIdentifier, TEntity>>();
+        var simpleTombstoneKey = DslConstants.Extensions.Versioning.VersioningFeature<TEntity, SimpleTombstone<TIdentifier, TEntity>>();
         var simpleDef = feature.GetOrCreate(simpleTombstoneKey, declarationContext);
 
-        var repositoryKey = DddConstants.Repository;
+        var repositoryKey = DslConstants.Core.Storage.Ddd.Repository;
         var repositoryDef = feature.GetOrCreate(repositoryKey, declarationContext);
 
         tombstoneDef.AddService<TombstoneSyncDataReader<TIdentifier, TEntity>, ISyncDataReader<TIdentifier, TEntity, Tombstone<TIdentifier, TEntity>>>(
@@ -75,7 +75,7 @@ public static class AsHardDeletionSynchronizationSourceOfTruthExtension
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(DddHints.Replication.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
+            Debug.Assert(DslConstants.Extensions.Synchronization.Server.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
 
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -103,7 +103,7 @@ public static class AsSoftDeletionSynchronizationSourceOfTruthExtension
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(DddHints.Replication.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
+            Debug.Assert(DslConstants.Extensions.Synchronization.Server.AsSynchronizationSourceOfTruth == nameof(AsSynchronizationSourceOfTruth));
 
             methodName ??= nameof(AsSynchronizationSourceOfTruth);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

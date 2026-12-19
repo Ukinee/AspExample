@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Entities;
 using Ukinee.Dsl.Core;
 using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Dsl.Core.Diagnostics;
@@ -14,7 +15,7 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => definition;
-    public string Code => ApiServerDiagnosticCodes.DuplicateEndpointsDiagnostic;
+    public string Code => DslConstants.Core.Storage.ApiServer.Diagnostics.DuplicateEndpointsDiagnostic;
 
     public string Format()
     {

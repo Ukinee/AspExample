@@ -40,7 +40,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.Api.MapService, declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.Transport.MapService, declarationContext);
 
         feature.AddService<TImplementation, IMapService<TResponse, TEntity>>(declarationContext, ServiceLifetime);
 
@@ -162,7 +162,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
     where TImplementation : class, ITransportReader<TIdentifier, TEntity>
     {
         methodName ??= nameof(SetRemoteReader);
-        var key = DddConstants.Reader;
+        var key = DslConstants.Core.Storage.Ddd.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 

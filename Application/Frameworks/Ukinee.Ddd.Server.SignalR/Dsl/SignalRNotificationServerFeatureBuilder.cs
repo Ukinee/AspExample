@@ -41,7 +41,7 @@ where THub : HubBase
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.GroupResolver, declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.GroupResolver, declarationContext);
 
         feature.AddService<TImplementation, IEntityRouteResolver<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
         extensions?.Invoke(feature);
@@ -61,7 +61,7 @@ where THub : HubBase
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.Sink, declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.Sink, declarationContext);
 
         feature.AddService<TImplementation, ISignalRSink<TIdentifier, TEntity>>(declarationContext, ServiceLifetime);
         extensions?.Invoke(feature);
@@ -84,7 +84,7 @@ where THub : HubBase
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var adaptersFeature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.DomainEventToSinkAdapters, declarationContext);
+        var adaptersFeature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.DomainEventToSinkAdapters, declarationContext);
 
         adaptersFeature.AddService<
             TImplementation,
@@ -112,7 +112,7 @@ where THub : HubBase
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
-        var feature = FeatureAggregate.GetOrCreate(DddConstants.SignalRNotificationServer.SubscriptionRequestFeature<TRequest>(), declarationContext);
+        var feature = FeatureAggregate.GetOrCreate(DslConstants.Core.SignalR.SubscriptionRequestFeature<TRequest>(), declarationContext);
 
         feature.AddService<HubService<TIdentifier, TEntity, TRequest>, IHubService<TIdentifier, TEntity, TRequest>>(declarationContext, ServiceLifetime);
         feature.AddService<TValidator, ISignalRAccessValidator<TRequest>>(declarationContext, ServiceLifetime);

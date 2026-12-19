@@ -130,10 +130,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindAll<TEntity>();
 
-        var hint = DddHints.ApiToDdd.Read();
+        var hint = DslConstants.Core.Storage.Hints.Read();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.Reader,
+            DslConstants.Core.Storage.Ddd.Reader,
             hint,
             EndpointType.Read,
             pattern,
@@ -183,10 +183,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.FindMany<TEntity>();
 
-        var hint = DddHints.ApiToDdd.Read();
+        var hint = DslConstants.Core.Storage.Hints.Read();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.Reader,
+            DslConstants.Core.Storage.Ddd.Reader,
             hint,
             EndpointType.Read,
             pattern,
@@ -237,10 +237,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Find<TEntity>(TIdentifier.RouteTemplate);
 
-        var hint = DddHints.ApiToDdd.Read();
+        var hint = DslConstants.Core.Storage.Hints.Read();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.Reader,
+            DslConstants.Core.Storage.Ddd.Reader,
             hint,
             EndpointType.Read,
             pattern,
@@ -291,8 +291,8 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var routePattern = RelationalPathUtils.Update<TEntity, TUpdatePayload>(TIdentifier.RouteTemplate);
-        var missingFeatureHint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
-        var featureKey = DddConstants.PayloadUpdateFeature<TUpdatePayload>();
+        var missingFeatureHint = DslConstants.Core.Storage.Hints.PayloadUpdateFeature<TUpdatePayload>();
+        var featureKey = DslConstants.Core.Storage.Ddd.PayloadUpdateFeature<TUpdatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
             featureKey,
@@ -348,10 +348,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.UpdateMany<TEntity, TUpdatePayload>();
 
-        var hint = DddHints.ApiToDdd.PayloadUpdateFeature<TUpdatePayload>();
+        var hint = DslConstants.Core.Storage.Hints.PayloadUpdateFeature<TUpdatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.PayloadUpdateFeature<TUpdatePayload>(),
+            DslConstants.Core.Storage.Ddd.PayloadUpdateFeature<TUpdatePayload>(),
             hint,
             EndpointType.Update,
             pattern,
@@ -403,10 +403,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Create<TEntity, TCreatePayload>();
 
-        var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
+        var hint = DslConstants.Core.Storage.Hints.CreatorFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.CreatorFeature<TCreatePayload>(),
+            DslConstants.Core.Storage.Ddd.CreatorFeature<TCreatePayload>(),
             hint,
             EndpointType.Create,
             pattern,
@@ -458,10 +458,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.CreateMany<TEntity, TCreatePayload>();
 
-        var hint = DddHints.ApiToDdd.CreatorFeature<TCreatePayload>();
+        var hint = DslConstants.Core.Storage.Hints.CreatorFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.CreatorFeature<TCreatePayload>(),
+            DslConstants.Core.Storage.Ddd.CreatorFeature<TCreatePayload>(),
             hint,
             EndpointType.Create,
             pattern,
@@ -513,10 +513,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
 
-        var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
+        var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EnsureExistsFeature<TCreatePayload>(),
+            DslConstants.Core.Storage.Ddd.EnsureExistsFeature<TCreatePayload>(),
             hint,
             EndpointType.Create,
             pattern,
@@ -568,10 +568,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
 
-        var hint = DddHints.ApiToDdd.EnsureExistsFeature<TCreatePayload>();
+        var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EnsureExistsFeature<TCreatePayload>(),
+            DslConstants.Core.Storage.Ddd.EnsureExistsFeature<TCreatePayload>(),
             hint,
             EndpointType.Create,
             pattern,
@@ -623,10 +623,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.Delete<TEntity>(TIdentifier.RouteTemplate);
 
-        var hint = DddHints.ApiToDdd.Delete();
+        var hint = DslConstants.Core.Storage.Hints.Delete();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EntityRemover,
+            DslConstants.Core.Storage.Ddd.EntityRemover,
             hint,
             EndpointType.Delete,
             pattern,
@@ -676,10 +676,10 @@ where TEntity : class, IEntity<TIdentifier>
         var declarationContext = new DeclarationContext(declarationPlace, null);
         var pattern = RelationalPathUtils.DeleteMany<TEntity>();
 
-        var hint = DddHints.ApiToDdd.Delete();
+        var hint = DslConstants.Core.Storage.Hints.Delete();
 
         var endpointDefinition = new ApiServerEndpointDefinition<TTag, TIdentifier, TEntity>(
-            DddConstants.EntityRemover,
+            DslConstants.Core.Storage.Ddd.EntityRemover,
             hint,
             EndpointType.Delete,
             pattern,

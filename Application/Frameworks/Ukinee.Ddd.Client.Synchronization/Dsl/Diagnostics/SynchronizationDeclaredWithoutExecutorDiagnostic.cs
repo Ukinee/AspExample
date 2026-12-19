@@ -15,11 +15,11 @@ public class SynchronizationDeclaredWithoutExecutorDiagnostic(
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source { get; } = definitionNode;
-    public string Code => SyncClientDiagnosticsCodes.SynchronizationDeclaredWithoutExecutorDiagnostic;
+    public string Code => DslConstants.Extensions.Synchronization.Client.Diagnostics.SynchronizationDeclaredWithoutExecutorDiagnostic;
 
     public string Format()
     {
         return $"The synchronization executor is not registered for this leaf: both {nameof(ICatchUpService<,>)} and {nameof(IEntityResyncService<,,>)} are required. "
-               + $"Register them by calling .{DddHints.Replication.AddLeafSynchronizationExecutor}() on the transport's DDD registration.";
+               + $"Register them by calling .{DslConstants.Extensions.Synchronization.Client.AddLeafSynchronizationExecutor}() on the transport's DDD registration.";
     }
 }

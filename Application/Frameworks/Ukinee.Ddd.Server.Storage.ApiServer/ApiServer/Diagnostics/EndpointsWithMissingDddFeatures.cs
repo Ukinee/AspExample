@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Ukinee.Ddd.Common.Dsl;
 using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Entities;
 using Ukinee.Dsl.Core;
@@ -17,7 +18,7 @@ where TEntity : class, IEntity<TIdentifier>
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => apiServerDefinition;
-    public string Code => ApiServerDiagnosticCodes.EndpointsWithMissingDddFeatures;
+    public string Code => DslConstants.Core.Storage.ApiServer.Diagnostics.EndpointsWithMissingDddFeatures;
 
     public string Format()
     {

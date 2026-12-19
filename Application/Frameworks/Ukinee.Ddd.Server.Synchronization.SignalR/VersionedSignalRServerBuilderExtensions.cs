@@ -24,7 +24,7 @@ public static class VersionedSignalRServerBuilderExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(nameof(WithImmediateVersionedSink) == DddHints.Replication.WithImmediateVersionedSink);
+            Debug.Assert(nameof(WithImmediateVersionedSink) == DslConstants.Extensions.Synchronization.Server.WithImmediateVersionedSink);
 
             methodName ??= nameof(WithImmediateVersionedSink);
 

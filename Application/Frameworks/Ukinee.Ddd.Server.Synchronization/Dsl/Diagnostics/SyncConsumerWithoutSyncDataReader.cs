@@ -24,7 +24,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source => _storageModule;
-    public string Code => SyncServerDiagnosticsCodes.SyncConsumerWithoutSyncDataReader;
+    public string Code => DslConstants.Extensions.Synchronization.Server.Diagnostics.SyncConsumerWithoutSyncDataReader;
 
     public string Format()
     {
@@ -38,7 +38,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
         return $"There are several consumers requiting {nameof(ISyncDataReader<,,>)} registered somewhere in {moduleName}. "
                + $"Currently InMemory implementations is not supported as synchronization source. "
-               + $"Make sure you configured your database ddd with {DddHints.Replication.AsSynchronizationSourceOfTruth}."
+               + $"Make sure you configured your database ddd with {DslConstants.Extensions.Synchronization.Server.AsSynchronizationSourceOfTruth}."
                + $"{Environment.NewLine}Consumers declared at:{Environment.NewLine}{contexts}";
     }
 }

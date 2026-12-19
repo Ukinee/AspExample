@@ -88,7 +88,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TRepository : class, IEditableLocalRepository<TIdentifier, TEntity>
     {
         methodName ??= nameof(SetRepository);
-        var key = DddConstants.Repository;
+        var key = DslConstants.Core.Storage.Ddd.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
@@ -117,7 +117,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TRepository : class, ILocalRepository<TIdentifier, TEntity>
     {
         methodName ??= nameof(SetReadonlyRepository);
-        var key = DddConstants.Repository;
+        var key = DslConstants.Core.Storage.Ddd.Repository;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 
@@ -143,7 +143,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, ICreateEntityFactory<TCreatePayload, TEntity>
     {
-        Debug.Assert(DddHints.ApiToDdd.AddCreateFeature == nameof(AddCreateFeature));
+        Debug.Assert(DslConstants.Core.Storage.Hints.AddCreateFeature == nameof(AddCreateFeature));
 
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -200,7 +200,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TValidator : class, IValidator<IEnumerable<TCreatePayload>>
     where TFactory : class, IEntityAsyncCreateFactory<TCreatePayload, TEntity>
     {
-        Debug.Assert(DddHints.ApiToDdd.AddCreateFeature == nameof(AddCreateFeature));
+        Debug.Assert(DslConstants.Core.Storage.Hints.AddCreateFeature == nameof(AddCreateFeature));
 
         methodName ??= nameof(AddAsyncCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -235,7 +235,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TValidator : class, IValidator<IEnumerable<TUpdatePayload>>
     where TFactory : class, IUpdateEntityFactory<TUpdatePayload, TEntity>
     {
-        Debug.Assert(DddHints.ApiToDdd.AddUpdateFeature == nameof(AddUpdateFeature));
+        Debug.Assert(DslConstants.Core.Storage.Hints.AddUpdateFeature == nameof(AddUpdateFeature));
 
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -285,7 +285,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     )
     where TIdentifierFactory : class, IEntityEnsureExistsIdentifierFactory<TIdentifier, TEntity, TCreatePayload>
     {
-        Debug.Assert(DddHints.ApiToDdd.AddEnsureExistsFeature == nameof(AddEnsureExistsFeature));
+        Debug.Assert(DslConstants.Core.Storage.Hints.AddEnsureExistsFeature == nameof(AddEnsureExistsFeature));
         methodName ??= nameof(AddEnsureExistsFeature);
 
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -364,7 +364,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     where TImplementation : class, ILocalReader<TIdentifier, TEntity>
     {
         methodName ??= nameof(SetLocalReader);
-        var key = DddConstants.Reader;
+        var key = DslConstants.Core.Storage.Ddd.Reader;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var declarationContext = new DeclarationContext(declarationPlace, null);
 

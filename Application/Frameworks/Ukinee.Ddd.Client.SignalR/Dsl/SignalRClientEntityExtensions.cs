@@ -22,7 +22,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>
         methodName ??= nameof(Register);
         var serviceLifetime = ServiceLifetime.Singleton;
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
-var declarationContext = new DeclarationContext(declarationPlace, null);
+        var declarationContext = new DeclarationContext(declarationPlace, null);
 
         var feature = new SignalRClientDefinition(declarationContext, definition);
         definition.FeatureNodes.Add(feature);

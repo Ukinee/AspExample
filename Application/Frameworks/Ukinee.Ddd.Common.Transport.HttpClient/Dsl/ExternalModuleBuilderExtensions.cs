@@ -22,7 +22,7 @@ public static class ExternalModuleBuilderExtensions
             string? methodName = null
         )
         {
-            Debug.Assert(nameof(ApiTransportContext) == DddHints.Transport.ApiTransportContext);
+            Debug.Assert(nameof(ApiTransportContext) == DslConstants.Core.Transport.ApiTransportContext);
             methodName ??= nameof(ApiTransportContext);
             var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
             var declarationContext = new DeclarationContext(declarationPlace, null);

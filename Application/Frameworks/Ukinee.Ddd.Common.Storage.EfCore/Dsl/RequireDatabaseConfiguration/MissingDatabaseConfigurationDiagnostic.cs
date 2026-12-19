@@ -1,4 +1,5 @@
-﻿using Ukinee.Ddd.Common.Dsl.Core;
+﻿using Ukinee.Ddd.Common.Dsl;
+using Ukinee.Ddd.Common.Dsl.Core;
 using Ukinee.Ddd.Common.Storage.EfCore.Context;
 using Ukinee.Dsl.Core;
 using Ukinee.Dsl.Core.Declarations;
@@ -13,7 +14,7 @@ public class MissingDatabaseConfigurationDiagnostic(
 {
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source { get; } = moduleDefinition;
-    public string Code => DatabaseDiagnosticCodes.MissingDatabaseConfigurationDiagnostic;
+    public string Code => DslConstants.Core.Storage.Ddd.Diagnostics.MissingDatabaseConfigurationDiagnostic;
 
     public string Format()
     {

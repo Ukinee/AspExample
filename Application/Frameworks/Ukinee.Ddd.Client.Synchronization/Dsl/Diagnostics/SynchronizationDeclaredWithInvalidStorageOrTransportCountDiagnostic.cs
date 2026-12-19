@@ -24,12 +24,12 @@ public class SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Error;
     public INode Source { get; }
-    public string Code => SyncClientDiagnosticsCodes.SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic;
+    public string Code => DslConstants.Extensions.Synchronization.Client.Diagnostics.SynchronizationDeclaredWithInvalidStorageOrTransportCountDiagnostic;
 
     public string Format()
     {
         return $"A synchronization leaf requires exactly 1 storage module and 1 transport module, but found {_storage.Count} storage and {_transport.Count} transport. "
-               + $"Storage is registered via .{DddHints.Storage.InMemoryStoreContext} / .{DddHints.Storage.SoftDeletionDatabaseStorageContext} / .{DddHints.Storage.HardDeletionDatabaseStorageContext} with .Ddd.{DddHints.Replication.RegisterAsSynchronizationLeaf}(...), "
-               + $"transport via .{DddHints.Transport.ApiTransportContext}(...).";
+               + $"Storage is registered via .{DslConstants.Core.Storage.InMemoryStoreContext} / .{DslConstants.Core.Storage.SoftDeletionDatabaseStorageContext} / .{DslConstants.Core.Storage.HardDeletionDatabaseStorageContext} with .Ddd.{DslConstants.Extensions.Synchronization.Client.RegisterAsSynchronizationLeaf}(...), "
+               + $"transport via .{DslConstants.Core.Transport.ApiTransportContext}(...).";
     }
 }

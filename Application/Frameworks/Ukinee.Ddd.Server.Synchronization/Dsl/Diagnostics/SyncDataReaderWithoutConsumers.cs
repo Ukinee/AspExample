@@ -21,13 +21,13 @@ where TIdentifier : struct, IEquatable<TIdentifier>
 
     public DiagnosticSeverity Severity => DiagnosticSeverity.Warning;
     public INode Source => _storageModule;
-    public string Code => SyncServerDiagnosticsCodes.SyncDataReaderWithoutConsumers;
+    public string Code => DslConstants.Extensions.Synchronization.Server.Diagnostics.SyncDataReaderWithoutConsumers;
 
     public string Format()
     {
         var moduleName = DescriberHelper.TypeName(_storageModule.GetType());
         
         return $"{moduleName} is registered as a synchronization source but does not declare consumers. "
-               + $"Consumer is service that uses {nameof(ISyncDataReader<,,>)}. For example, {DddHints.Replication.AddSynchronizationProviderForLeaves} on ApiServer for client synchronization or {DddHints.Replication.AddReplicationSource} for service replication";
+               + $"Consumer is service that uses {nameof(ISyncDataReader<,,>)}. For example, {DslConstants.Extensions.Synchronization.Server.AddSynchronizationProviderForLeaves} on ApiServer for client synchronization or {DslConstants.Extensions.Synchronization.Server.AddReplicationSource} for service replication";
     }
 }

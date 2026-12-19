@@ -25,7 +25,7 @@ public static class SoftDeletionDddBuilderProxyExtensions
             [CallerLineNumber] int lineNumber = 0
         )
         {
-            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DddHints.Replication.RegisterAsSynchronizationLeaf);
+            Debug.Assert(nameof(RegisterAsSynchronizationLeaf) == DslConstants.Extensions.Synchronization.Client.RegisterAsSynchronizationLeaf);
             methodName ??= nameof(RegisterAsSynchronizationLeaf);
 
             return SynchronizationLeafRegistererHelper.RegisterAsDatabaseSynchronizationLeaf<
