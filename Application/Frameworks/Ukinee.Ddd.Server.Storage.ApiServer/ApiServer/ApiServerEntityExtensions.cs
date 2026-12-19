@@ -25,7 +25,7 @@ where TDefinition : LocalEntityModule<TTag, TIdentifier, TEntity>
     )
     {
         if (!baseRoute.EndsWith($"/{suffix}", StringComparison.InvariantCultureIgnoreCase))
-            baseRoute += $"/v{suffix}";
+            baseRoute += $"/{suffix}";
 
         methodName ??= nameof(Register);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

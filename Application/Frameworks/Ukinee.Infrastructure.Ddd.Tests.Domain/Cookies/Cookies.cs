@@ -1,7 +1,7 @@
-﻿using Ukinee.Ddd.Common.Identifiers.Attributes;
-using Ukinee.Ddd.Common.Entities;
+﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.SignalR;
-using Ukinee.Ddd.Server.SignalR.Contracts;
+using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Server.Storage.Authorization.Contracts;
 using Ukinee.Users.Common.ValueObjects;
 
@@ -21,13 +21,16 @@ public readonly partial record struct CookieIdentifier
     }
 }
 
-public record CreateCookieRequest
+public record CreateCookieRequest : ITransportPayload
 {
+    public static string RouteKey => "create-cookie";
     public required int Calories { get; init; }
 }
 
-public record UpdateCookieRequest
+public record UpdateCookieRequest : ITransportPayload
 {
+    public static string RouteKey => "update-cookie-calories";
+
     public required int Calories { get; init; }
 }
 

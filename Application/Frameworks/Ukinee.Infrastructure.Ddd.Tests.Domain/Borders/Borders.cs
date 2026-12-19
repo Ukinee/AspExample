@@ -1,6 +1,7 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.SignalR;
+using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.Storage.Authorization.Contracts;
@@ -14,13 +15,15 @@ public readonly partial record struct BorderIdentifier
     public Guid Guid { get; init; }
 }
 
-public record CreateBorderRequest
+public record CreateBorderRequest : ITransportPayload
 {
+    public static string RouteKey => "create-border";
     public required int Size { get; init; }
 }
 
-public record UpdateBorderRequest
+public record UpdateBorderRequest : ITransportPayload
 {
+    public static string RouteKey => "update-border-size";
     public required int Size { get; init; }
 }
 

@@ -13,6 +13,7 @@
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
       <ProjectReference Include="..\Ukinee.Ddd.Common.Identifiers\Ukinee.Ddd.Common.Identifiers.csproj" />
+      <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient\Ukinee.Ddd.Common.Transport.HttpClient.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common\Ukinee.Ddd.Common.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common.Versioning\Ukinee.Ddd.Common.Versioning.csproj" />
       <ProjectReference Include="..\Ukinee.Ddd.Common.Transport.HttpClient.Domain\Ukinee.Ddd.Common.Transport.HttpClient.Domain.csproj" />

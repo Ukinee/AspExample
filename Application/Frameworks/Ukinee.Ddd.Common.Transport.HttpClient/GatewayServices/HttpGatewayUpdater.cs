@@ -19,6 +19,7 @@ public class HttpGatewayUpdater<TTag, TIdentifier, TPayload, TEntity, TResponse>
 ) : HttpGatewayBase<TTag, TIdentifier, TEntity>(jsonOptionsProvider, httpClientFactory), IExternalGatewayUpdater<TIdentifier, TPayload, TResponse>
 where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
 where TEntity : class, IEntity<TIdentifier>
+where TPayload : ITransportPayload
 {
     public async Task<TResponse?> UpdateAsync(
         UserContext userContext,

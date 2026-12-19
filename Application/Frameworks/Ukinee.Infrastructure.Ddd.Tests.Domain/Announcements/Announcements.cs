@@ -1,6 +1,8 @@
 ﻿using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Identifiers.Attributes;
 using Ukinee.Ddd.Common.SignalR;
+using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
+using Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 using Ukinee.Ddd.Common.Versioning.Contracts;
 using Ukinee.Ddd.Server.SignalR.Contracts;
 using Ukinee.Ddd.Server.Storage.Authorization.Contracts;
@@ -9,13 +11,17 @@ using Ukinee.Users.Common.ValueObjects;
 
 namespace Ukinee.Infrastructure.Ddd.Tests.Domain.Announcements;
 
-public class CreateAnnouncementRequest
+public class CreateAnnouncementRequest : ITransportPayload
 {
+    public static string RouteKey => "create-announcement";
+
     public required string Contents { get; init; }
 }
 
-public class UpdateAnnouncementContentsRequest
+public class UpdateAnnouncementContentsRequest : ITransportPayload
 {
+    public static string RouteKey => "update-announcement-contents";
+
     public required string Contents { get; init; }
 }
 

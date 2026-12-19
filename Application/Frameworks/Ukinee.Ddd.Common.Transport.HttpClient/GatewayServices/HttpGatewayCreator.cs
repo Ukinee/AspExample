@@ -21,6 +21,7 @@ public class HttpGatewayCreator<TTag, TIdentifier, TPayload, TEntity, TResponse>
     IExternalGatewayEnsureExistsCreator<TIdentifier, TPayload, TResponse>
 where TIdentifier : IRouteParams
 where TEntity : class, IEntity<TIdentifier>
+where TPayload : ITransportPayload
 {
     public async Task<IReadOnlyCollection<TResponse>> CreateAsync(
         UserContext userContext,
@@ -40,7 +41,7 @@ where TEntity : class, IEntity<TIdentifier>
         CancellationToken cancellationToken
     )
     {
-        var requestUri = RelationalPathUtils.EnsureExistsMany<TEntity>();
+        var requestUri = RelationalPathUtils.EnsureExistsMany<TEntity, TPayload>();
         using var request = CreateJsonRequest(userContext, HttpMethod.Post, requestUri, payloads);
 
         return await ReadJsonAsync<List<TResponse>>(request, false, cancellationToken) ?? throw new InvalidOperationException("No response returned.");

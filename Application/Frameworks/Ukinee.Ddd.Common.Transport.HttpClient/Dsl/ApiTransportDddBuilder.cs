@@ -54,6 +54,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(AddCreateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -90,6 +91,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TUpdatePayload : ITransportPayload
     {
         methodName ??= nameof(AddUpdateFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -126,6 +128,7 @@ where TIdentifier : struct, IEquatable<TIdentifier>, IRouteParams
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(AddEnsureExistsFeature);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);

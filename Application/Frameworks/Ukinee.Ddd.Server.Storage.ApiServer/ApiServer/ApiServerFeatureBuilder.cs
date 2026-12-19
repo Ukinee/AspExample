@@ -9,7 +9,6 @@ using Ukinee.Ddd.Common.Entities;
 using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 using Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 using Ukinee.Ddd.Common.UseCases.Contracts;
-using Ukinee.Ddd.DependencyInjection.Core;
 using Ukinee.Dsl.Core.Declarations;
 using Ukinee.Users.Domain.Models.Contracts;
 
@@ -59,6 +58,8 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TUpdatePayload : ITransportPayload
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(RegisterCrud);
 
@@ -75,6 +76,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TPayload : ITransportPayload
     {
         methodName ??= nameof(RegisterCrud);
 
@@ -91,6 +93,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TPayload : ITransportPayload
     {
         methodName ??= nameof(RegisterUpdate);
 
@@ -104,6 +107,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(RegisterCreate);
 
@@ -288,6 +292,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TUpdatePayload : ITransportPayload
     {
         methodName ??= nameof(AddUpdate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -346,6 +351,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TUpdatePayload : ITransportPayload
     {
         methodName ??= nameof(AddUpdateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -402,6 +408,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -458,6 +465,7 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(WithThrowingOnDuplicatesCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
@@ -514,12 +522,13 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(WithEnsureExistsCreate);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
         var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
-        var pattern = RelationalPathUtils.EnsureExists<TEntity>(TIdentifier.RouteTemplate);
+        var pattern = RelationalPathUtils.EnsureExists<TEntity, TCreatePayload>(TIdentifier.RouteTemplate);
 
         var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
 
@@ -570,12 +579,13 @@ where TEntity : class, IEntity<TIdentifier>
         [CallerFilePath] string filePath = "",
         [CallerLineNumber] int lineNumber = 0
     )
+    where TCreatePayload : ITransportPayload
     {
         methodName ??= nameof(WithEnsureExistsCreateMany);
         var declarationPlace = new DeclarationPlace(methodName, filePath, lineNumber);
         var featureInformation = new FeatureInformation(DslConstants.Core.Storage.ApiServer.Feature);
         var declarationContext = new DeclarationContext(declarationPlace, featureInformation);
-        var pattern = RelationalPathUtils.EnsureExistsMany<TEntity>();
+        var pattern = RelationalPathUtils.EnsureExistsMany<TEntity, TCreatePayload>();
 
         var hint = DslConstants.Core.Storage.Hints.EnsureExistsFeature<TCreatePayload>();
 

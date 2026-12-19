@@ -1,4 +1,5 @@
 ﻿using Ukinee.Ddd.Common.Entities;
+using Ukinee.Ddd.Common.Transport.HttpClient.Domain;
 
 namespace Ukinee.Ddd.Common.Transport.HttpClient.Utils;
 
@@ -39,38 +40,45 @@ public static class RelationalPathUtils
 
     public static string Create<TEntity, TPayload>()
     where TEntity : IEntity
+    where TPayload : ITransportPayload
     {
-        return $"{typeof(TEntity).Name}/createWith{typeof(TPayload).Name}";
+        return $"{typeof(TEntity).Name}/create/{TPayload.RouteKey}";
     }
 
     public static string CreateMany<TEntity, TPayload>()
     where TEntity : IEntity
+    where TPayload : ITransportPayload
+
     {
-        return $"{typeof(TEntity).Name}/createManyWith{typeof(TPayload).Name}";
+        return $"{typeof(TEntity).Name}/create-many/{TPayload.RouteKey}";
     }
 
-    public static string EnsureExists<TEntity>(string template)
+    public static string EnsureExists<TEntity, TPayload>(string template)
     where TEntity : IEntity
+    where TPayload : ITransportPayload
     {
-        return $"{typeof(TEntity).Name}/ensureExists/{template}";
+        return $"{typeof(TEntity).Name}/ensure-exists/{TPayload.RouteKey}/{template}";
     }
 
-    public static string EnsureExistsMany<TEntity>()
+    public static string EnsureExistsMany<TEntity, TPayload>()
     where TEntity : IEntity
+    where TPayload : ITransportPayload
     {
-        return $"{typeof(TEntity).Name}/ensureExistsMany";
+        return $"{typeof(TEntity).Name}/ensure-exists-many/{TPayload.RouteKey}";
     }
 
     public static string Update<TEntity, TPayload>(string template)
     where TEntity : IEntity
+    where TPayload : ITransportPayload
     {
-        return $"{typeof(TEntity).Name}/updateWith{typeof(TPayload).Name}/{template}";
+        return $"{typeof(TEntity).Name}/update/{TPayload.RouteKey}/{template}";
     }
 
     public static string UpdateMany<TEntity, TPayload>()
     where TEntity : IEntity
+    where TPayload : ITransportPayload
     {
-        return $"{typeof(TEntity).Name}/updateManyWith{typeof(TPayload).Name}";
+        return $"{typeof(TEntity).Name}/update-many/{TPayload.RouteKey}";
     }
 
     public static string Delete<TEntity>(string template)
@@ -82,13 +90,7 @@ public static class RelationalPathUtils
     public static string DeleteMany<TEntity>()
     where TEntity : IEntity
     {
-        return $"{typeof(TEntity).Name}/deleteMany";
-    }
-
-    public static string EffectMany<TEntity, TPayload>()
-    where TEntity : IEntity
-    {
-        return $"{typeof(TEntity).Name}/effectMany/{typeof(TPayload).Name}";
+        return $"{typeof(TEntity).Name}/delete-many";
     }
 
     public static string TombstoneSync<TEntity>(string template)
